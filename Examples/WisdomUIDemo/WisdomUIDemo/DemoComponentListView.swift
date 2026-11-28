@@ -197,6 +197,8 @@ private struct DemoCompositionSection: View {
       DemoRangeSliderCompositionView()
     case "expiredDate":
       DemoExpiredDatePickerCompositionView()
+    case "rowAccessoryClick":
+      DemoRowAccessoryClickCompositionView()
     default:
       EmptyView()
     }

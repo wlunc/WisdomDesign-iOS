@@ -204,6 +204,7 @@
       "WDSegmentedControl",
       "WDSkeleton",
       "WDSlider",
+      "WDStatusSelector",
       "WDStepper",
       "WDSwitch",
       "WDTabBar",

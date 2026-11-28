@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0",
+  "platform": "ios",
+  "component": "WDStatusSelector",
+  "canonicalParam": "selection",
+  "symbol": "WDStatusSelector.init(options:selection:label:positionText:positionSeparator:)",
+  "signature": "@MainActor init(options: [WDStatusOption], selection: Binding<String>, label: Text, positionText: ((Int, Int) -> Text)? = nil, positionSeparator: Text = Text(verbatim: \"\"))",
+  "callShape": "WDStatusSelector(options: options, selection: $selection, label: label)",
+  "evidence": "discovered",
+  "sourceRefs": [
+    "api/WisdomUI.api.json#WDStatusSelector.init(options:selection:label:positionText:positionSeparator:)",
+    "ai/skill-provider/api-cards/SOURCES.json#/baseline/apiSnapshotSha256"
+  ],
+  "limitations": [
+    "Public symbol graph only; overloads and associated types preserved verbatim.",
+    "iOS label mapping: options/selection/label/positionText/positionSeparator",
+    "options/label are the contract slots (contracts/WDStatusSelector.yaml); positionText injects caller-owned positional wording, the library ships zero copy.",
+    "Segment count must stay 2-4; each segment is an independent focus target (accessibilityElement(children: .contain))."
+  ]
+}

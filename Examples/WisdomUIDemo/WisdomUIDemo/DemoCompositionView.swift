@@ -455,6 +455,90 @@ struct DemoExpiredDatePickerCompositionView: View {
     }
   }
 }
+
+// MARK: - 行变体点击分流（iOS 测试证据宿主）
+
+/// 行变体点击分流场景（WDListRowWithAccessory 的端到端证据宿主）。
+///
+/// 断言口径（demo XCUITest `testListRowAccessoryClickRouting`）：
+/// - 点文字区 → 行 action 计数 +1；
+/// - 点 accessory 段 → 只改选择，行 action 计数不变；
+/// - 点 accessory 区空白（选择器热区外）→ 两者都不变。
+struct DemoRowAccessoryClickCompositionView: View {
+  @State private var selection = "full"
+  @State private var actionCount = 0
+
+  @Environment(\.wdColors) private var colors
+
+  private var options: [WDStatusOption] {
+    [
+      WDStatusOption(
+        id: "full", label: Text(verbatim: "充足"), icon: .statusAvailable, tone: .success),
+      WDStatusOption(
+        id: "low", label: Text(verbatim: "少量"), icon: .statusLimited, tone: .warning),
+      WDStatusOption(
+        id: "none", label: Text(verbatim: "没了"), icon: .statusUnavailable, tone: .danger),
+    ]
+  }
+
+  var body: some View {
+    ScrollView {
+      VStack(alignment: .leading, spacing: WDSpacing.s6) {
+        DemoCompositionHeader(
+          icon: .sort,
+          title: "行变体点击分流",
+          subtitle:
+            "WDListRowWithAccessory：文字区是行 action 热区，右侧 accessory 是另一个独立热区；点 accessory 不改行 action 计数。",
+          tags: ["WDListRowWithAccessory", "WDStatusSelector"]
+        )
+
+        DemoSection("行 + 状态选择器", subtitle: "点文字区触发行 action；点右侧状态段只改选择。") {
+          WDListRowWithAccessory(
+            title: Text(verbatim: "菠菜"),
+            subtitle: Text(verbatim: "冰箱 · 500 g"),
+            leading: .icon(.plant),
+            action: { actionCount += 1 }
+          ) {
+            VStack(alignment: .leading, spacing: 0) {
+              // 24pt 空白 accessory 区：UI 测试点它，验证不会触发行 action。
+              Color.clear
+                .frame(height: 24)
+                .accessibilityElement(children: .ignore)
+                .accessibilityIdentifier("row-accessory-blank")
+                .accessibilityLabel(Text(verbatim: "空白 accessory 区"))
+              WDStatusSelector(
+                options: options,
+                selection: $selection,
+                label: Text(verbatim: "库存状态")
+              )
+            }
+          }
+        }
+
+        DemoSection("可观测状态", subtitle: "UI 测试读取这两行：行点击次数与 accessory 当前选择分开计数。") {
+          VStack(alignment: .leading, spacing: WDSpacing.s2) {
+            Text(verbatim: "行点击次数：\(actionCount)")
+              .wdFont(WDType.subheadline)
+              .foregroundStyle(colors.textPrimary)
+              .accessibilityIdentifier("row-accessory-action-count")
+            Text(verbatim: "当前选择：\(selection)")
+              .wdFont(WDType.subheadline)
+              .foregroundStyle(colors.textSecondary)
+              .accessibilityIdentifier("row-accessory-selection")
+          }
+          .frame(maxWidth: .infinity, alignment: .leading)
+        }
+      }
+      .padding(.horizontal, WDSpacing.s5)
+      .padding(.top, WDSpacing.s2)
+      .padding(.bottom, WDSpacing.s8)
+    }
+    .background(colors.bgCanvas.ignoresSafeArea())
+    .navigationTitle(Text(verbatim: "行变体点击分流"))
+    .navigationBarTitleDisplayMode(.inline)
+  }
+}
+
 /// 组合场景的页头（B18 起跨文件复用 ⇒ 由 file-private 提为 internal）。
 struct DemoCompositionHeader: View {
   let icon: WDIconName

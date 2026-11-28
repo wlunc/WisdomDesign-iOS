@@ -1034,5 +1034,12 @@ enum DemoScenarioCatalog {
       subtitle: "已过期用 danger 色，并挂调用方给的读屏提示",
       icon: .calendar
     ),
+    // iOS3：行变体点击分流（文字区 / accessory 两个独立热区）的端到端证据宿主。
+    DemoScenario(
+      id: "rowAccessoryClick",
+      title: "行变体点击分流",
+      subtitle: "点文字区触发行 action；点 accessory 只改选择；accessory 区空白不触发行",
+      icon: .sort
+    ),
   ]
 }

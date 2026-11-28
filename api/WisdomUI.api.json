@@ -4746,6 +4746,24 @@
     },
     {
       "access" : "public",
+      "decl" : "case statusAvailable",
+      "kind" : "swift.enum.case",
+      "path" : "WDIconName.statusAvailable"
+    },
+    {
+      "access" : "public",
+      "decl" : "case statusLimited",
+      "kind" : "swift.enum.case",
+      "path" : "WDIconName.statusLimited"
+    },
+    {
+      "access" : "public",
+      "decl" : "case statusUnavailable",
+      "kind" : "swift.enum.case",
+      "path" : "WDIconName.statusUnavailable"
+    },
+    {
+      "access" : "public",
       "decl" : "case study",
       "kind" : "swift.enum.case",
       "path" : "WDIconName.study"
@@ -5055,6 +5073,120 @@
       "decl" : "case value(Text)",
       "kind" : "swift.enum.case",
       "path" : "WDListRowTrailing.value(_:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor struct WDListRowWithAccessory<Accessory> where Accessory : View",
+      "kind" : "swift.struct",
+      "path" : "WDListRowWithAccessory"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor var body: some View { get }",
+      "kind" : "swift.property",
+      "path" : "WDListRowWithAccessory.body"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor init(title: Text, subtitle: Text? = nil, leading: WDListRowLeading = .none, isSelected: Bool = false, swipeAction: WDListRowSwipeAction = .none, showsSeparator: Bool = true, action: (() -> Void)? = nil, @ViewBuilder accessory: () -> Accessory)",
+      "kind" : "swift.init",
+      "path" : "WDListRowWithAccessory.init(title:subtitle:leading:isSelected:swipeAction:showsSeparator:action:accessory:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func wdActionSheet(isPresented: Binding<Bool>, title: Text? = nil, message: Text? = nil, items: [WDActionSheetItem], onSelect: @escaping (WDActionSheetItem.ID) -> Void, onCancel: (() -> Void)? = nil) -> some View",
+      "kind" : "swift.method",
+      "path" : "WDListRowWithAccessory.wdActionSheet(isPresented:title:message:items:onSelect:onCancel:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func wdAlert(isPresented: Binding<Bool>, title: Text, message: Text? = nil, actions: [WDAlertAction], onDismiss: (() -> Void)? = nil) -> some View",
+      "kind" : "swift.method",
+      "path" : "WDListRowWithAccessory.wdAlert(isPresented:title:message:actions:onDismiss:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func wdAlert<Content>(isPresented: Binding<Bool>, title: Text, message: Text? = nil, actions: [WDAlertAction], onDismiss: (() -> Void)? = nil, @ViewBuilder content: @escaping () -> Content) -> some View where Content : View",
+      "kind" : "swift.method",
+      "path" : "WDListRowWithAccessory.wdAlert(isPresented:title:message:actions:onDismiss:content:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func wdAnnouncer(_ announcer: (@MainActor @Sendable (Text, WDAnnouncementPriority) -> Void)?) -> some View",
+      "kind" : "swift.method",
+      "path" : "WDListRowWithAccessory.wdAnnouncer(_:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func wdColors(_ colors: WDColorValues) -> some View",
+      "kind" : "swift.method",
+      "path" : "WDListRowWithAccessory.wdColors(_:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func wdDensity(_ density: WDLayoutDensity) -> some View",
+      "kind" : "swift.method",
+      "path" : "WDListRowWithAccessory.wdDensity(_:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func wdEffectsBudget(_ budget: WDEffectsBudget) -> some View",
+      "kind" : "swift.method",
+      "path" : "WDListRowWithAccessory.wdEffectsBudget(_:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func wdFont(_ style: WDTextStyle) -> some View",
+      "kind" : "swift.method",
+      "path" : "WDListRowWithAccessory.wdFont(_:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func wdLineBox(_ style: WDTextStyle, lines: Int = 1) -> some View",
+      "kind" : "swift.method",
+      "path" : "WDListRowWithAccessory.wdLineBox(_:lines:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func wdPullRefresh(isRefreshing: Binding<Bool>, label: Text? = nil, onRefreshError: (@MainActor @Sendable (any Error) -> Void)? = nil, timeout: Duration = .seconds(10), texts: WDPullRefreshTexts? = nil, onRefresh: @escaping @MainActor @Sendable () async throws -> Void) -> some View",
+      "kind" : "swift.method",
+      "path" : "WDListRowWithAccessory.wdPullRefresh(isRefreshing:label:onRefreshError:timeout:texts:onRefresh:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func wdScrollOffsetY(_ offset: CGFloat?) -> some View",
+      "kind" : "swift.method",
+      "path" : "WDListRowWithAccessory.wdScrollOffsetY(_:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func wdShadow(_ layers: [WDShadowLayer]) -> some View",
+      "kind" : "swift.method",
+      "path" : "WDListRowWithAccessory.wdShadow(_:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func wdSheet<Content, Footer>(isPresented: Binding<Bool>, detents: WDBottomSheetDetents = .all, initialDetent: WDBottomSheetDetent = .half, interactiveDismissDisabled: Bool = false, title: Text? = nil, closeButtonAccessibilityLabel: Text, onCloseButtonTap: (() -> Void)? = nil, onDismiss: (() -> Void)? = nil, @ViewBuilder content: @escaping () -> Content, @ViewBuilder footer: @escaping () -> Footer) -> some View where Content : View, Footer : View",
+      "kind" : "swift.method",
+      "path" : "WDListRowWithAccessory.wdSheet(isPresented:detents:initialDetent:interactiveDismissDisabled:title:closeButtonAccessibilityLabel:onCloseButtonTap:onDismiss:content:footer:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func wdTheme(_ theme: WDTheme) -> some View",
+      "kind" : "swift.method",
+      "path" : "WDListRowWithAccessory.wdTheme(_:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@ViewBuilder @MainActor func wdTheme(scheme: String) -> some View",
+      "kind" : "swift.method",
+      "path" : "WDListRowWithAccessory.wdTheme(scheme:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func wdToast(isPresented: Binding<Bool>, variant: WDToastVariant = .neutral, message: Text, action: WDToastAction? = nil, durationMilliseconds: Int = 3000, onDismiss: (() -> Void)? = nil) -> some View",
+      "kind" : "swift.method",
+      "path" : "WDListRowWithAccessory.wdToast(isPresented:variant:message:action:durationMilliseconds:onDismiss:)"
     },
     {
       "access" : "public",
@@ -7233,6 +7365,180 @@
       "decl" : "static let pressedBrightness: CGFloat",
       "kind" : "swift.type.property",
       "path" : "WDState.pressedBrightness"
+    },
+    {
+      "access" : "public",
+      "decl" : "struct WDStatusOption",
+      "kind" : "swift.struct",
+      "path" : "WDStatusOption"
+    },
+    {
+      "access" : "public",
+      "decl" : "let icon: WDIconName",
+      "kind" : "swift.property",
+      "path" : "WDStatusOption.icon"
+    },
+    {
+      "access" : "public",
+      "decl" : "let id: String",
+      "kind" : "swift.property",
+      "path" : "WDStatusOption.id"
+    },
+    {
+      "access" : "public",
+      "decl" : "init(id: String, label: Text, icon: WDIconName, tone: WDStatusTone)",
+      "kind" : "swift.init",
+      "path" : "WDStatusOption.init(id:label:icon:tone:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "let label: Text",
+      "kind" : "swift.property",
+      "path" : "WDStatusOption.label"
+    },
+    {
+      "access" : "public",
+      "decl" : "let tone: WDStatusTone",
+      "kind" : "swift.property",
+      "path" : "WDStatusOption.tone"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor struct WDStatusSelector",
+      "kind" : "swift.struct",
+      "path" : "WDStatusSelector"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor var body: some View { get }",
+      "kind" : "swift.property",
+      "path" : "WDStatusSelector.body"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor init(options: [WDStatusOption], selection: Binding<String>, label: Text, positionText: ((Int, Int) -> Text)? = nil, positionSeparator: Text = Text(verbatim: \"\"))",
+      "kind" : "swift.init",
+      "path" : "WDStatusSelector.init(options:selection:label:positionText:positionSeparator:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func wdActionSheet(isPresented: Binding<Bool>, title: Text? = nil, message: Text? = nil, items: [WDActionSheetItem], onSelect: @escaping (WDActionSheetItem.ID) -> Void, onCancel: (() -> Void)? = nil) -> some View",
+      "kind" : "swift.method",
+      "path" : "WDStatusSelector.wdActionSheet(isPresented:title:message:items:onSelect:onCancel:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func wdAlert(isPresented: Binding<Bool>, title: Text, message: Text? = nil, actions: [WDAlertAction], onDismiss: (() -> Void)? = nil) -> some View",
+      "kind" : "swift.method",
+      "path" : "WDStatusSelector.wdAlert(isPresented:title:message:actions:onDismiss:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func wdAlert<Content>(isPresented: Binding<Bool>, title: Text, message: Text? = nil, actions: [WDAlertAction], onDismiss: (() -> Void)? = nil, @ViewBuilder content: @escaping () -> Content) -> some View where Content : View",
+      "kind" : "swift.method",
+      "path" : "WDStatusSelector.wdAlert(isPresented:title:message:actions:onDismiss:content:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func wdAnnouncer(_ announcer: (@MainActor @Sendable (Text, WDAnnouncementPriority) -> Void)?) -> some View",
+      "kind" : "swift.method",
+      "path" : "WDStatusSelector.wdAnnouncer(_:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func wdColors(_ colors: WDColorValues) -> some View",
+      "kind" : "swift.method",
+      "path" : "WDStatusSelector.wdColors(_:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func wdDensity(_ density: WDLayoutDensity) -> some View",
+      "kind" : "swift.method",
+      "path" : "WDStatusSelector.wdDensity(_:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func wdEffectsBudget(_ budget: WDEffectsBudget) -> some View",
+      "kind" : "swift.method",
+      "path" : "WDStatusSelector.wdEffectsBudget(_:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func wdFont(_ style: WDTextStyle) -> some View",
+      "kind" : "swift.method",
+      "path" : "WDStatusSelector.wdFont(_:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func wdLineBox(_ style: WDTextStyle, lines: Int = 1) -> some View",
+      "kind" : "swift.method",
+      "path" : "WDStatusSelector.wdLineBox(_:lines:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func wdPullRefresh(isRefreshing: Binding<Bool>, label: Text? = nil, onRefreshError: (@MainActor @Sendable (any Error) -> Void)? = nil, timeout: Duration = .seconds(10), texts: WDPullRefreshTexts? = nil, onRefresh: @escaping @MainActor @Sendable () async throws -> Void) -> some View",
+      "kind" : "swift.method",
+      "path" : "WDStatusSelector.wdPullRefresh(isRefreshing:label:onRefreshError:timeout:texts:onRefresh:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func wdScrollOffsetY(_ offset: CGFloat?) -> some View",
+      "kind" : "swift.method",
+      "path" : "WDStatusSelector.wdScrollOffsetY(_:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func wdShadow(_ layers: [WDShadowLayer]) -> some View",
+      "kind" : "swift.method",
+      "path" : "WDStatusSelector.wdShadow(_:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func wdSheet<Content, Footer>(isPresented: Binding<Bool>, detents: WDBottomSheetDetents = .all, initialDetent: WDBottomSheetDetent = .half, interactiveDismissDisabled: Bool = false, title: Text? = nil, closeButtonAccessibilityLabel: Text, onCloseButtonTap: (() -> Void)? = nil, onDismiss: (() -> Void)? = nil, @ViewBuilder content: @escaping () -> Content, @ViewBuilder footer: @escaping () -> Footer) -> some View where Content : View, Footer : View",
+      "kind" : "swift.method",
+      "path" : "WDStatusSelector.wdSheet(isPresented:detents:initialDetent:interactiveDismissDisabled:title:closeButtonAccessibilityLabel:onCloseButtonTap:onDismiss:content:footer:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func wdTheme(_ theme: WDTheme) -> some View",
+      "kind" : "swift.method",
+      "path" : "WDStatusSelector.wdTheme(_:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@ViewBuilder @MainActor func wdTheme(scheme: String) -> some View",
+      "kind" : "swift.method",
+      "path" : "WDStatusSelector.wdTheme(scheme:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func wdToast(isPresented: Binding<Bool>, variant: WDToastVariant = .neutral, message: Text, action: WDToastAction? = nil, durationMilliseconds: Int = 3000, onDismiss: (() -> Void)? = nil) -> some View",
+      "kind" : "swift.method",
+      "path" : "WDStatusSelector.wdToast(isPresented:variant:message:action:durationMilliseconds:onDismiss:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "enum WDStatusTone",
+      "kind" : "swift.enum",
+      "path" : "WDStatusTone"
+    },
+    {
+      "access" : "public",
+      "decl" : "case danger",
+      "kind" : "swift.enum.case",
+      "path" : "WDStatusTone.danger"
+    },
+    {
+      "access" : "public",
+      "decl" : "case success",
+      "kind" : "swift.enum.case",
+      "path" : "WDStatusTone.success"
+    },
+    {
+      "access" : "public",
+      "decl" : "case warning",
+      "kind" : "swift.enum.case",
+      "path" : "WDStatusTone.warning"
     },
     {
       "access" : "public",

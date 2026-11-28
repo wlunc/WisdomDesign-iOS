@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 /**
- * Generate M2 iOS API cards from the checked-in public API snapshot only.
+ * Generate the iOS API cards from the checked-in public API snapshot only.
  *
- * The symbol snapshot is pinned to the M0 baseline commit (c3c32f3). If the iOS
- * repository has advanced since then (current HEAD 64539fe), the *current* API
- * file no longer matches the pin and regeneration must be replayed from the
- * baseline snapshot; see ai/skill-provider/SNAPSHOT.md.
+ * The pins below name the baseline this card set belongs to: iOS commit 201d2d35
+ * (0.1.0 provider release, 83 cards, 38 semantic components) with
+ * apiSnapshotSha256=5bdd7cff… and generatedIconNamesSha256=fc89ad39… (47 icons).
+ * Regenerating from any other API/icon pair fails on purpose instead of silently
+ * producing a card set that no commit can reproduce; see ai/skill-provider/SNAPSHOT.md.
  *
  * Usage:
  *   node ai/skill-provider/api-cards/generate_api_cards.js [--api PATH] [--out DIR]
@@ -23,8 +24,8 @@ const path = require("node:path");
 const ROOT = path.resolve(path.dirname(fs.realpathSync(__filename)), "..", "..", "..");
 const API = path.join(ROOT, "api", "WisdomUI.api.json");
 const OUT = path.join(ROOT, "ai", "skill-provider", "api-cards");
-const EXPECTED_API_SHA = "58fb3291f1180552994c9c0ae81331d81adcdea50b0572e8a5837628164c4ce1";
-const EXPECTED_ICON_SHA = "0b2761c4d73ba7e3f5086e7e948e8944c23b9888cc44b97369052f182a6ff761";
+const EXPECTED_API_SHA = "5bdd7cffc3dd20f39c3a62b797909a83f1eec2c0c3d1e480d1f6c604a3357100";
+const EXPECTED_ICON_SHA = "fc89ad39b8429e7c187c5ee1ce5941875af1d8ba6a5a5da91245701557a7b959";
 // All cards point at the same pinned snapshot evidence (M0 baseline); the
 // canonical per-card symbol evidence is the api/WisdomUI.api.json entry.
 const SOURCE_REF_SNAPSHOT = "ai/skill-provider/api-cards/SOURCES.json#/baseline/apiSnapshotSha256";
@@ -109,6 +110,11 @@ const CARD_SPECS = [
   ["View.wdAlert","WDAlert","presented","View.wdAlert(isPresented:title:message:actions:onDismiss:)","isPresented/title/message/actions/onDismiss","view.wdAlert(isPresented: $showing, title: title, message: message, actions: actions)",["Content overload also exists."]],
   ["View.wdActionSheet","WDActionSheet","presented","View.wdActionSheet(isPresented:title:message:items:onSelect:onCancel:)","isPresented/title/message/items/onSelect/onCancel","view.wdActionSheet(isPresented: $showing, items: items, onSelect: { item in })",[]],
   ["View.wdToast","WDToast","presented","View.wdToast(isPresented:variant:message:action:durationMilliseconds:onDismiss:)","isPresented/variant/message/action/durationMilliseconds/onDismiss","view.wdToast(isPresented: $showing, variant: .success, message: message)",[]],
+  // --- t3 candidate specs: types added by design 38 (WDStatusSelector) and 18-A (row variant) ---
+  ["WDStatusSelector.main","WDStatusSelector","selection","WDStatusSelector.init(options:selection:label:positionText:positionSeparator:)","options/selection/label/positionText/positionSeparator","WDStatusSelector(options: options, selection: $selection, label: label)",["options/label are the contract slots (contracts/WDStatusSelector.yaml); positionText injects caller-owned positional wording, the library ships zero copy.","Segment count must stay 2-4; each segment is an independent focus target (accessibilityElement(children: .contain))."]],
+  ["WDStatusSelector.option","WDStatusSelector","options","WDStatusOption.init(id:label:icon:tone:)","id/label/icon/tone","WDStatusOption(id: \"available\", label: Text(verbatim: label), icon: .statusAvailable, tone: .success)",["Value type for WDStatusSelector.options; Identifiable by id (String), Equatable, Sendable."]],
+  ["WDStatusSelector.tone","WDStatusSelector","options","WDStatusTone","enum success / warning / danger","WDStatusTone.success",["String rawValue + CaseIterable + Sendable; a new case is source-breaking (F-20).","Tone selects status.<tone> / status-soft.<tone>; semantic colors are never placed on glass."]],
+  ["WDListRowWithAccessory.main","WDListRow","accessory","WDListRowWithAccessory.init(title:subtitle:leading:isSelected:swipeAction:showsSeparator:action:accessory:)","title/subtitle/leading/isSelected/swipeAction/showsSeparator/action/@ViewBuilder accessory","WDListRowWithAccessory(title: Text(verbatim: title), leading: .icon(.task)) { WDStatusSelector(options: options, selection: $selection, label: label) }",["Generic Accessory: View. Contract family = WDListRow, variant 18-A (contracts/WDListRowWithAccessory.yaml) - it is not a new catalog component.","Row action covers the text area only; the accessory stays independently operable (two accessibility focus targets)."]],
 ];
 
 function sha256(filePath) {

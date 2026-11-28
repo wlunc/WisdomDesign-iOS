@@ -1,10 +1,10 @@
 // 本文件由 wisdomdesign/tools/token-build/build.js 生成，请勿手改。
 // 修改请编辑 wisdomdesign/contracts/icons.json 后重新生成。
-// contracts v1.0.0 · sha256:a4fcbf7d1113
+// contracts v1.1.0 · sha256:d403a955bd37
 
 import Foundation
 
-/// 图标语义名（44 条；契约真源 = contracts/icons.json）。
+/// 图标语义名（47 条；契约真源 = contracts/icons.json）。
 ///
 /// 本文件由设计仓生成器写入（R12）；**不要手改**。
 public enum WDIconName: String, CaseIterable, Sendable, Hashable {
@@ -52,6 +52,9 @@ public enum WDIconName: String, CaseIterable, Sendable, Hashable {
   case plant = "plant"
   case bill = "bill"
   case photo = "photo"
+  case statusAvailable = "statusAvailable"
+  case statusLimited = "statusLimited"
+  case statusUnavailable = "statusUnavailable"
 
   /// 本端实现符号（SF Symbols）；换符号属契约变更。
   public var symbolName: String {
@@ -100,6 +103,9 @@ public enum WDIconName: String, CaseIterable, Sendable, Hashable {
     case .plant: return "leaf.fill"
     case .bill: return "creditcard.fill"
     case .photo: return "photo"
+    case .statusAvailable: return "checkmark.circle.fill"
+    case .statusLimited: return "exclamationmark.circle.fill"
+    case .statusUnavailable: return "slash.circle.fill"
     }
   }
 

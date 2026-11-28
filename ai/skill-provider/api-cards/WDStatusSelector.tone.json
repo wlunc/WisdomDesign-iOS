@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0",
+  "platform": "ios",
+  "component": "WDStatusSelector",
+  "canonicalParam": "options",
+  "symbol": "WDStatusTone",
+  "signature": "enum WDStatusTone",
+  "callShape": "WDStatusTone.success",
+  "evidence": "discovered",
+  "sourceRefs": [
+    "api/WisdomUI.api.json#WDStatusTone",
+    "ai/skill-provider/api-cards/SOURCES.json#/baseline/apiSnapshotSha256"
+  ],
+  "limitations": [
+    "Public symbol graph only; overloads and associated types preserved verbatim.",
+    "iOS label mapping: enum success / warning / danger",
+    "String rawValue + CaseIterable + Sendable; a new case is source-breaking (F-20).",
+    "Tone selects status.<tone> / status-soft.<tone>; semantic colors are never placed on glass."
+  ]
+}

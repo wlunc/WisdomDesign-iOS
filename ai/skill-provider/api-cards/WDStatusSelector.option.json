@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "1.0",
+  "platform": "ios",
+  "component": "WDStatusSelector",
+  "canonicalParam": "options",
+  "symbol": "WDStatusOption.init(id:label:icon:tone:)",
+  "signature": "init(id: String, label: Text, icon: WDIconName, tone: WDStatusTone)",
+  "callShape": "WDStatusOption(id: \"available\", label: Text(verbatim: label), icon: .statusAvailable, tone: .success)",
+  "evidence": "discovered",
+  "sourceRefs": [
+    "api/WisdomUI.api.json#WDStatusOption.init(id:label:icon:tone:)",
+    "ai/skill-provider/api-cards/SOURCES.json#/baseline/apiSnapshotSha256"
+  ],
+  "limitations": [
+    "Public symbol graph only; overloads and associated types preserved verbatim.",
+    "iOS label mapping: id/label/icon/tone",
+    "Value type for WDStatusSelector.options; Identifiable by id (String), Equatable, Sendable."
+  ]
+}

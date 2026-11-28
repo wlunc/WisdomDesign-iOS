@@ -390,6 +390,122 @@ final class WisdomUIDemoUITests: XCTestCase {
     XCTAssertFalse(close.waitForExistence(timeout: 2), "关闭后组合面板应消失")
   }
 
+  /// 行变体点击分流（WDListRowWithAccessory）：文字区 / accessory 两焦点，点击互不串扰。
+  ///
+  /// 证据口径：
+  ///   · 两焦点 = 文字区 button 与 accessory 容器/三段是不同元素，且热区不重叠；
+  ///   · 点文字区 → 行 action 计数 +1（选择不变）；
+  ///   · 点 accessory 段 → 只改选择（行 action 计数不变）；
+  ///   · 点 accessory 区空白 → 行 action 与选择都不变。
+  func testListRowAccessoryClickRouting() {
+    let app = XCUIApplication()
+    app.launch()
+
+    let scenario = app.buttons["scenario-row-rowAccessoryClick"]
+    XCTAssertTrue(scenario.waitForExistence(timeout: 20), "行变体点击分流场景未出现")
+    if !scenario.isHittable { app.swipeUp() }
+    scenario.tap()
+    XCTAssertTrue(app.navigationBars["行变体点击分流"].waitForExistence(timeout: 20), "场景页未出现")
+
+    let actionCount = app.staticTexts["row-accessory-action-count"]
+    let selection = app.staticTexts["row-accessory-selection"]
+    XCTAssertTrue(actionCount.waitForExistence(timeout: 20), "行点击计数未出现")
+    XCTAssertTrue(selection.waitForExistence(timeout: 20), "accessory 选择未出现")
+    XCTAssertEqual(actionCount.label, "行点击次数：0")
+    XCTAssertEqual(selection.label, "当前选择：full")
+    print(
+      "CLICK-ROUTING-APP app=\(app.frame) window=\(app.windows.firstMatch.frame) "
+        + "screen=\(XCUIScreen.main.screenshot().image.size)")
+
+    // 两焦点：文字区是 button；accessory 是带组标签的独立容器（非行按钮）。
+    let textButton = app.buttons.matching(
+      NSPredicate(format: "label CONTAINS %@", "菠菜")
+    ).firstMatch
+    XCTAssertTrue(textButton.waitForExistence(timeout: 20), "行文字区未作为独立 button 暴露")
+    XCTAssertEqual(
+      app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "菠菜")).count, 1,
+      "行文字区不应重复暴露")
+    XCTAssertFalse(
+      app.buttons.matching(NSPredicate(format: "label == %@", "库存状态")).firstMatch.exists,
+      "accessory 容器不应被并成行按钮（两焦点）")
+
+    let accessory = app.descendants(matching: .any)
+      .matching(NSPredicate(format: "label == %@", "库存状态")).firstMatch
+    XCTAssertTrue(accessory.waitForExistence(timeout: 20), "accessory 未作为独立元素暴露")
+    XCTAssertFalse(
+      textButton.frame.intersects(accessory.frame),
+      "文字区热区与 accessory 热区不得重叠：text=\(textButton.frame) accessory=\(accessory.frame)")
+
+    let options = ["充足", "少量", "没了"].map { app.buttons[$0] }
+    for option in options {
+      XCTAssertTrue(option.waitForExistence(timeout: 5), "accessory 段未作为独立 button 暴露")
+      XCTAssertFalse(
+        textButton.frame.intersects(option.frame),
+        "accessory 段与文字区热区不得重叠：\(option.frame)")
+    }
+
+    // ① 点文字区 → 行 action 触发
+    textButton.tap()
+    waitForLabel(actionCount, "行点击次数：1")
+    XCTAssertEqual(actionCount.label, "行点击次数：1", "点文字区必须触发行 action")
+    XCTAssertEqual(selection.label, "当前选择：full", "点文字区不得改变 accessory 选择")
+
+    // ② 点 accessory 段 → 只改选择，不触发行 action
+    options[1].tap()
+    waitForLabel(selection, "当前选择：low")
+    XCTAssertEqual(selection.label, "当前选择：low", "点 accessory 段必须改选择")
+    XCTAssertEqual(actionCount.label, "行点击次数：1", "点 accessory 不得触发行 action")
+
+    // ③ 点 accessory 区空白 → 行 action 与选择都不变。
+    // 空白取样 = demo 在 accessory 顶部留的 24pt 空白带（identifier = row-accessory-blank）；
+    // 它不在文字区 button 上、不在任何 accessory 段上，并位于 accessory 容器内部。
+    // 说明：不取「文字区与 accessory 之间的间距带」——实测相邻 Button 的热区会外扩，
+    // 8pt 间距带两侧各被吃掉约 4pt，在那里点击会落到文字区或某个 accessory 段上。
+    print(
+      "CLICK-ROUTING-FRAMES text=\(textButton.frame) accessory=\(accessory.frame) "
+        + "options=\(options.map { $0.frame })"
+    )
+    let blankAccessory = app.descendants(matching: .any)
+      .matching(identifier: "row-accessory-blank").firstMatch
+    XCTAssertTrue(blankAccessory.waitForExistence(timeout: 10), "空白 accessory 区未暴露")
+    // 空白带与 accessory 列同宽同起点（在行纵排时它就位于选择器上方；横排时同一列）。
+    XCTAssertEqual(
+      blankAccessory.frame.minX, accessory.frame.minX, accuracy: 0.5,
+      "空白带与 accessory 不同列：blank=\(blankAccessory.frame) accessory=\(accessory.frame)")
+    XCTAssertEqual(
+      blankAccessory.frame.width, accessory.frame.width, accuracy: 0.5,
+      "空白带宽度应与 accessory 一致：blank=\(blankAccessory.frame) accessory=\(accessory.frame)")
+    XCTAssertFalse(
+      textButton.frame.intersects(blankAccessory.frame),
+      "空白 accessory 区不应与文字区热区重叠")
+    XCTAssertFalse(
+      blankAccessory.frame.intersects(accessory.frame),
+      "空白 accessory 区不应与 accessory 主元素重叠：blank=\(blankAccessory.frame) accessory=\(accessory.frame)")
+    for option in options {
+      XCTAssertFalse(
+        blankAccessory.frame.intersects(option.frame),
+        "空白 accessory 区不应与 accessory 段热区重叠：\(option.frame)")
+    }
+    blankAccessory.tap()
+    XCTAssertEqual(actionCount.label, "行点击次数：1", "点 accessory 区空白不得触发行 action")
+    XCTAssertEqual(selection.label, "当前选择：low", "点 accessory 区空白不得改选择")
+
+    let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+    shot.name = "row-accessory-click-routing"
+    shot.lifetime = .keepAlways
+    add(shot)
+  }
+
+  /// 等元素的 label 更新成目标值（XCUITest 的 label 快照是异步刷新的）。
+  private func waitForLabel(
+    _ element: XCUIElement, _ expected: String, timeout: TimeInterval = 10
+  ) {
+    let predicate = NSPredicate(format: "label == %@", expected)
+    let exp = expectation(for: predicate, evaluatedWith: element)
+    wait(for: [exp], timeout: timeout)
+    XCTAssertEqual(element.label, expected, "等 label 更新超时")
+  }
+
   /// ActionSheet：从目录进入详情、打开、点取消关闭；截图附在 result bundle 里供人工核对透明背景。
   func testActionSheetPresentsAndDismisses() {
     let app = XCUIApplication()

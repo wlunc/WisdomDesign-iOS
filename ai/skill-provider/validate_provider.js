@@ -461,8 +461,29 @@ function main() {
     "provider source dirty flag != M0 baseline dirty flag");
   requireCondition(setsEqual(provider.source.dirtyFiles ?? [], iosBaseline.dirtyFiles),
     "provider source dirtyFiles drift");
+  // contentHash recipe (option B, 2026-11-29): sha256 over sorted "<path>\0<sha256>" lines for the
+  // ai/skill-provider subtree, EXCLUDING provider metadata that declares provenance:
+  //   ai/skill-provider/provider.json            (declares source.commit + this very hash)
+  //   ai/skill-provider/verification.json        (evidence record, rewritten per re-baseline)
+  //   ai/skill-provider/api-cards/SOURCES.json   (snapshot provenance / drift policy)
+  //   ai/skill-provider/SNAPSHOT.md              (stale/replay declaration)
+  // Why: the provider ships in two commits. A = source content (api/WisdomUI.api.json baseline,
+  // api-cards/*, capabilities, templates, scaffolder, tools); B = the metadata above plus
+  // libraryVersion/tag, with provider.source.commit pointing at A. The hash must describe A only.
+  // Hashing the metadata made the value self-referential: provider.json records the hash of a tree
+  // that contains provider.json, so "declared == baseline" could only hold for a tree that no longer
+  // existed (ce8f39d declared e4397bba while its own tree hashed 2b9f59d after the declaration).
+  // With metadata excluded, R1 (source.commit == baseline commit) and R4 (contentHash == baseline
+  // trackedContentHash) can both hold, and a pure re-baseline edit (commit B) cannot invalidate the
+  // hash it records. Content that tracks the API — every api-cards card, capabilities.json,
+  // templates/**, tools/** — still contributes.
+  // Recipe: wisdomdesign/tools/ai-skill/lib/manifest.js#REPOSITORIES.ios.exclude; recomputed from the
+  // baseline commit by wisdomdesign/tools/ai-skill/tests/provenance-hash.test.js.
   requireCondition(provider.source.contentHash === iosBaseline.trackedContentHash,
-    "provider source contentHash != baseline trackedContentHash");
+    "provider source contentHash (" + provider.source.contentHash + ") != baseline trackedContentHash ("
+    + iosBaseline.trackedContentHash + "); recipe = hash of ai/skill-provider excluding provider.json, "
+    + "verification.json, api-cards/SOURCES.json and SNAPSHOT.md (metadata is not hashed); "
+    + "see tools/ai-skill/lib/manifest.js#REPOSITORIES.ios.exclude");
   const snapshot = verification.snapshot ?? {};
   requireCondition(snapshot.baselineCommit === iosBaseline.commit, "verification.snapshot.baselineCommit mismatch");
   requireCondition(snapshot.baselineApiSnapshotSha256 === sources.baseline.apiSnapshotSha256,
