@@ -63,7 +63,7 @@
     "computedBy": "ai/skill-provider/validate_provider.js",
     "command": "node iOS/ai/skill-provider/validate_provider.js",
     "cwd": ".",
-    "computedAt": "2026-11-27T20:00:00+08:00",
+    "computedAt": "2026-11-29T00:25:00+08:00",
     "derivedEffective": "experimental",
     "inputs": [
       "api-cards/index.json + api-cards/*.json evidence",
@@ -76,12 +76,12 @@
   },
   "snapshot": {
     "status": "current",
-    "baselineCommit": "ce8f39dce51b4d53c9ed870f29f1c68efd15ed8f",
+    "baselineCommit": "d33fc832a52e4f5cfd30a7988e4a1e1b48d59f2c",
     "baselineDirty": false,
     "baselineDirtyFiles": [],
-    "baselineApiSnapshotSha256": "58fb3291f1180552994c9c0ae81331d81adcdea50b0572e8a5837628164c4ce1",
-    "currentRepoHead": "ce8f39dce51b4d53c9ed870f29f1c68efd15ed8f",
-    "currentApiSnapshotSha256": "58fb3291f1180552994c9c0ae81331d81adcdea50b0572e8a5837628164c4ce1",
+    "baselineApiSnapshotSha256": "5bdd7cffc3dd20f39c3a62b797909a83f1eec2c0c3d1e480d1f6c604a3357100",
+    "currentRepoHead": "d33fc832a52e4f5cfd30a7988e4a1e1b48d59f2c",
+    "currentApiSnapshotSha256": "5bdd7cffc3dd20f39c3a62b797909a83f1eec2c0c3d1e480d1f6c604a3357100",
     "replayCommand": "node iOS/ai/skill-provider/api-cards/generate_api_cards.js",
     "replayExitCode": 0,
     "toolchain": {
@@ -92,21 +92,21 @@
     }
   },
   "distAudit": {
-    "auditedAt": "2026-11-22T10:32:00+08:00",
+    "auditedAt": "2026-11-29T00:25:00+08:00",
     "readOnly": true,
-    "manifestPath": "wisdomdesign/dist/ai-skill/v1.0.0/wisdom-page-ios/manifest.json",
-    "sourcesIosCommit": "64539fe78d9a036a6e34cbfa01c72e4430c0e2b0",
-    "apiCardFiles": 35,
-    "actualCards": 33,
+    "manifestPath": "wisdomdesign/dist/ai-skill/v1.0.0/checksums.json",
+    "sourcesIosCommit": "d33fc832a52e4f5cfd30a7988e4a1e1b48d59f2c",
+    "apiCardFiles": 83,
+    "actualCards": 83,
     "embeddedProviderSha256": "9f26ee666c6325aef30476a30257918e866d7eda1c3b19b0df9734a09453ce50",
     "sourceProviderSha256": "9ac92d77d5b1da3e62cbc3cfa09ef269752d12c6580f592f6c8afd2307a4333a",
-    "status": "stale-not-rebuilt",
-    "note": "Dist embeds the pre-fix provider (c3c32f3 snapshot) while sources.ios.commit records 64539fe, and apiCardFiles counts index.json+SOURCES.json (35) instead of 33 cards. Not rewritten during the t4 packaging review; pipeline owner should fix the count and rebuild after provider re-baseline."
+    "status": "core-only-not-embedded",
+    "note": "dist/ai-skill/v1.0.0 is a core-only build (packages/wisdom-page-core.zip); the iOS provider payload is not embedded there yet, so the old wisdom-page-ios manifest audit no longer applies. Pipeline owner rebuilds platform payloads after this re-baseline."
   },
   "apiCardCoverage": {
-    "cards": 79,
-    "catalogComponentsTotal": 37,
-    "catalogComponentsWithCards": 36,
+    "cards": 83,
+    "catalogComponentsTotal": 38,
+    "catalogComponentsWithCards": 37,
     "catalogComponentsWithoutCards": 1,
     "foundationEntryPoints": 5,
     "withCards": [
@@ -140,6 +140,7 @@
       "WDSegmentedControl",
       "WDSkeleton",
       "WDSlider",
+      "WDStatusSelector",
       "WDStepper",
       "WDSwitch",
       "WDTabBar",
@@ -150,7 +151,7 @@
     "withoutCards": [
       "WDAssigneePicker"
     ],
-    "note": "36/37 catalog components have iOS API cards plus 5 Foundation entry points. WDAssigneePicker has no card in this slice; a page needing it must stop rather than guess the signature."
+    "note": "37/38 catalog components have API cards (3 new WDStatusSelector cards + the 18-A row variant card under component WDListRow) plus 5 Foundation entry points. WDAssigneePicker still has no card in this slice; a page needing it must stop rather than guess the signature."
   },
   "ciIntegration": {
     "status": "exempt-registered",

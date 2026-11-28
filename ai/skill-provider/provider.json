@@ -3,13 +3,13 @@
   "id": "ios",
   "displayName": "WisdomDesign iOS SwiftUI Provider",
   "library": "WisdomUI",
-  "libraryVersion": "0.0.1 (source baseline ce8f39dce51b4d53c9ed870f29f1c68efd15ed8f)",
+  "libraryVersion": "0.1.0 (source baseline d33fc832a52e4f5cfd30a7988e4a1e1b48d59f2c)",
   "source": {
     "repository": "iOS",
-    "commit": "ce8f39dce51b4d53c9ed870f29f1c68efd15ed8f",
+    "commit": "d33fc832a52e4f5cfd30a7988e4a1e1b48d59f2c",
     "dirty": false,
     "dirtyFiles": [],
-    "contentHash": "e4397bba7d64adde20670069001e60c294656247fd698662d3e8ea1565267a7f"
+    "contentHash": "b37be91ee04ca0e7c6fbca271fd2763c82ac0a73dfe02f831c0476adf20d9a54"
   },
   "adapters": {
     "api": "ai/skill-provider/api-cards/generate_api_cards.js (reads api/WisdomUI.api.json only)",
@@ -22,7 +22,7 @@
   "status": {
     "effective": "experimental",
     "declared": "experimental",
-    "reason": "Effective status is recomputed from evidence by ai/skill-provider/validate_provider.js (cards=discovered, consumer build+typecheck passed, UI matrix blocked, library gate not-run); provider snapshot pinned to c3c32f3 is stale vs HEAD 64539fe, see SNAPSHOT.md.",
+    "reason": "Recomputed from evidence by validate_provider.js: 83 cards=discovered, consumer build+typecheck passed, UI matrix blocked, library gate not-run. Baseline iOS 201d2d35, api 5bdd7cff, 38 components; contentHash covers the content commit only (metadata excluded).",
     "evidenceRefs": [
       "api/WisdomUI.api.json",
       "ai/skill-provider/api-cards/index.json",

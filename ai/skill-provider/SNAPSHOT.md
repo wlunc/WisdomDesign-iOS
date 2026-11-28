@@ -1,54 +1,84 @@
-# iOS Provider 快照与 dist 一致性（只读核对）
+# iOS Provider 快照与复现（0.1.0）
 
-> 维护者：iOS Provider（ai/skill-provider）；本文件是 F6 的显式 stale 登记与复现说明。
-> 复核来源：`wisdomdesign/AIOptimize/review/02-ios.md` IOS-R2-F6。
+> 维护者：iOS Provider（`ai/skill-provider`）。本文件登记**当前基线、复现命令、两提交发布模型与已知偏差**。
+> 2026-11-29 按 0.1.0 发布重写；旧的 `c3c32f3 / 64539fe / 33 张卡 / stale` 记录作废。
 
-## 1. 当前快照状态：stale（已显式声明）
+## 1. 当前快照状态：current
 
 | 项 | 值 |
 | --- | --- |
-| Provider 快照 commit | `c3c32f3c81f66444abd10614acfc0095f80aebd6`（dirty=true，5 个文件） |
-| 快照捕获时 API 哈希 | `123136bdf1f5299d740e1e220c7973eb82914c5df53eb093053ac51469158c34` |
-| 当前 iOS HEAD | `64539fe78d9a036a6e34cbfa01c72e4430c0e2b0`（clean） |
-| 当前 API 哈希 | `1d3be9d703f9ea54710905a6d90db2e9ef7c05b55ab8d8f529c9b2843b725348` |
-| 生成器 pin | `EXPECTED_API_SHA = 123136bd…`（见 `api-cards/generate_api_cards.js`） |
-| 声明位置 | `verification.json#/snapshot`（status=stale）与 `api-cards/SOURCES.json#/baseline`（stale=true） |
+| 内容提交 A | `d33fc832a52e4f5cfd30a7988e4a1e1b48d59f2c`（clean） |
+| API 快照 | `api/WisdomUI.api.json` sha256 `5bdd7cff…3357100`（1455 symbols） |
+| 图标生成物 | `WDIconName.swift` sha256 `fc89ad39…57b959`（契约 v1.1.0，47 图标） |
+| 卡片 | **83 张**（79 张既有 + `WDStatusSelector` ×3 + `WDListRowWithAccessory` ×1），index 与磁盘一致 |
+| 语义组件 | **38**（`WDStatusSelector` 为第 38；`WDListRowWithAccessory` 是 18-A 行变体，不单列组件） |
+| 生成器 pin | `EXPECTED_API_SHA = 5bdd7cff…`、`EXPECTED_ICON_SHA = fc89ad39…` |
+| 内容哈希 | `2cc8d83f…72daa0d` = 对 `ai/skill-provider` 子树在**提交 A** 上按配方计算的哈希（见 §3） |
+| 声明位置 | `provider.json#/source`、`verification.json#/snapshot`（status=current）、`api-cards/SOURCES.json#/baseline`（stale=false）、`wisdomdesign/ai/skill/m0/baseline.json#/repositories/ios` |
 
-原因：iOS 仓在 provider 快照（2026-11-21 18:xx）之后前进了 `64539fe`（A-11/A-13/A-14 组件收口），
-`api/WisdomUI.api.json` 已变化；生成器的防漂移 pin 因此拒绝当前 HEAD 快照。这是**有意拒绝**，不是生成失败。
-
-## 2. 可复现性证据（对声明快照重放）
+## 2. 复现（对当前 API 重放）
 
 ```bash
-git -C iOS show c3c32f3:api/WisdomUI.api.json > /tmp/wisdom-api-baseline.json
-node iOS/ai/skill-provider/api-cards/generate_api_cards.js \
-  --api /tmp/wisdom-api-baseline.json \
-  --out iOS/ai/skill-provider/api-cards
-# exit 0; wrote 33 API cards (api sha256=123136bd…)
+node iOS/ai/skill-provider/api-cards/generate_api_cards.js
+# exit 0 → "wrote 83 API cards … (api sha256=5bdd7cff…)"
+git -C iOS status --short -- ai/skill-provider/api-cards   # 卡片零 diff（index.json 也逐字节一致）
+node iOS/ai/skill-provider/validate_provider.js            # exit 0
 ```
 
-- 重放结果与仓库 33 张卡、index.json 逐字节一致（2026-11-22 复核：排除仓库内生成器脚本与 SOURCES.json 后 `diff -r` rc=0）。
-- 用当前 HEAD API 重放：`EXPECTED_API_SHA` 不匹配，exit 1，并提示本文件。
-- 33 张卡都不再包含非法的 `iosLabel` 属性；iOS 标签映射保留在允许字段 `limitations`（"iOS label mapping: …"），
-  精确参数标签仍在 `signature` 中。
+- 生成器 pin 与 API/图标哈希不符时**故意 exit 1**（防漂移），而不是产出无法复现的卡集。
+- 83 张卡全部来自公开符号快照：`sourceRefs` 指向 `api/WisdomUI.api.json#<symbol>` 与
+  `ai/skill-provider/api-cards/SOURCES.json#/baseline/apiSnapshotSha256`；参数标签在 `signature` 逐字保留，
+  iOS 标签映射写在允许字段 `limitations`（`iOS label mapping: …`）。
 
-## 3. 刷新（re-baseline）步骤
+## 3. 两提交发布模型与 contentHash 配方（口径 B，2026-11-29）
 
-1. 在 iOS 仓确认目标 commit 与干净/脏状态，记录 `git rev-parse HEAD` 与 `git status --short`。
-2. 更新 `generate_api_cards.js` 的 `EXPECTED_API_SHA` 与 `EXPECTED_ICON_SHA`。
-3. 更新 `provider.json#/source`（commit/dirty/dirtyFiles/contentHash）与 `SOURCES.json#/baseline`。
-4. 重跑生成器与 `node iOS/ai/skill-provider/validate_provider.js`，确认退出码 0。
-5. 更新 `verification.json#/snapshot` 为 current（或删除 stale 标记），重新构建包（须在 t4 打包复核结束后由流水线负责人执行）。
+Provider 用两个提交发布，**哈希只覆盖内容提交 A**：
 
-## 4. dist 一致性（只读核对；本轮**未**重写 dist）
+| 提交 | 内容 | 是否入哈希 |
+| --- | --- | --- |
+| **A（内容）** | 组件源码与 `api/WisdomUI.api.json` 基线、`api-cards/*`、`capabilities.json`、`templates/**`、`tools/**`、生成器 | ✅ |
+| **B（metadata）** | `provider.json`、`verification.json`、`api-cards/SOURCES.json`、`SNAPSHOT.md`、`libraryVersion` 与 tag | ❌（排除） |
 
-复核时 `wisdomdesign/dist/ai-skill/v1.0.0/wisdom-page-ios/manifest.json`：
+配方：`sha256` over 排序后的 `"<path>\\0<file sha256>"` 行，范围 `ai/skill-provider`，排除上述四个 metadata 文件。
+实现 = `wisdomdesign/tools/ai-skill/lib/manifest.js#REPOSITORIES.ios.exclude`，重算断言 =
+`wisdomdesign/tools/ai-skill/tests/provenance-hash.test.js`（从 `baseline.repositories.ios.commit` 复算并比对）。
 
-| 项 | dist 当前值 | Provider 源当前值 | 结论 |
-| --- | --- | --- | --- |
-| `sources.ios.commit` | `64539fe…` | 快照 `c3c32f3…`（stale） | 不一致；dist 是 09:57 打包时 INPUT HEAD，provider 是基线快照；需在 re-baseline 或重打包时对齐 |
-| `coverage.ios.apiCardFiles` | `35` | 实际卡片 33（另有 index.json + SOURCES.json） | 计数口径错误（package.py 统计 `api-cards/*.json`）；应由流水线负责人改为仅计卡片或改名 `apiCardJsonFiles` |
-| `coverage.ios.status` | `experimental`（`computedAtBuild:true`，含 evidenceRefs） | `experimental`（validate_provider.js 重算） | 值一致；但 dist 是复制值，不证明重算；建议 package.py 调用/读取 `verification.statusComputation` 后写入 |
-| provider 文件 | 内嵌 `c3c32f3` 的 provider.json/verification.json | 同上 | 与 `sources.ios.commit=64539fe` 组合会误导读者 |
+理由：`provider.json` 记录的就是这个哈希，把它自己算进去会自指（历史事故：`ce8f39d` 声明 `e4397bba`，而写入声明后
+自身树哈希为 `2b9f59d`），使 R1（`source.commit == baseline.commit`）与 R4（`contentHash == baseline hash`）无法同时成立。
+排除 metadata 后，重跑 re-baseline 只改 B，不会让它自己失效。
 
-> 约束：t4（打包/CI 复核）进行中，本任务**不重写 dist**。以上为核对结论，修复动作留给流水线负责人或 re-baseline 后重打包。
+## 4. ⚠️ 已知偏差：B 期还有两个“内容”编辑未并入 A
+
+本 metadata 提交期间还改了两个**内容**文件（rebaseline 验证要求：生成器 pin 与能力覆盖）：
+
+- `api-cards/generate_api_cards.js`（`EXPECTED_API_SHA/EXPECTED_ICON_SHA` → 新值 + 追加 4 条新类型卡定义；
+  没有它无法复现 83 张卡，validator 的 pin 检查也不会通过）
+- `capabilities.json#/componentCoverage/experimental`（补 `WDStatusSelector`；38 组件目录下覆盖率必须为 37）
+
+后果：**工作区**按同配方计算为 `b37be91e…9a54`，而 `provider.json`/`baseline` 声明的是提交 A 的 `2cc8d83f…`。
+两者在 `validate_provider.js` 里都能通过（它比较声明值），但在打 tag 前必须二选一收口：
+
+1. **推荐**：把这两个内容文件并入内容提交（amend A 或新开 A′），由设计侧重 pin
+   `baseline.repositories.ios`（commit=A′、`trackedContentHash=b37be91e…`），再把 `provider.json#/source.contentHash`
+   改成同一值；此时 R1/R4 与实际树三者一致，`provenance-hash.test.js` 也会对 A′ 复算通过。
+2. 或把生成器视作 metadata 并扩展排除配方（需 t7 口径变更 + 设计侧重 pin）；`capabilities.json` 仍属内容，
+   仍需要 A′。
+
+## 5. dist 状态
+
+`wisdomdesign/dist/ai-skill/v1.0.0/` 当前是 **core-only**（`packages/wisdom-page-core.zip`，97 files / 38 cards）；
+iOS provider payload 尚未嵌入，旧记录里的 `wisdom-page-ios/manifest.json` 已不存在，
+`verification.json#/distAudit` 因此改为 “core-only-not-embedded”。平台 payload 由流水线负责人在本基线之后重打包。
+
+## 6. 刷新（re-baseline）步骤
+
+1. iOS 侧先落**内容提交 A′**（含生成器 pin、能力覆盖、卡片），确认 `git status --short` 在 `ai/skill-provider` 下只剩 metadata 编辑。
+2. 设计侧重 pin `ai/skill/m0/baseline.json#/repositories/ios`（commit、dirty=false、`trackedContentHash` 用 §3 配方在 A′ 上重算、`apiSnapshotSha256`）。
+3. 更新 `provider.json#/source`（commit/contentHash/libraryVersion）与 `verification.json#/snapshot`、`api-cards/SOURCES.json#/baseline`。
+4. `node iOS/ai/skill-provider/validate_provider.js` 必须 exit 0；`node iOS/ai/skill-provider/api-cards/generate_api_cards.js` 必须零 diff。
+5. 打 tag（`libraryVersion` 与 tag 同提交，packager 的 `assertProviderTagAlignment` 会强制）。
+
+## 7. 未验证
+
+- 真机/模拟器 UI 矩阵、VoiceOver 焦点顺序（见 `verification.json#/unverified`）。
+- 平台 provider payload 的重新打包与 dist 校验（本文件不重写 dist）。
