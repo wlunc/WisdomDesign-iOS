@@ -5,7 +5,7 @@
   "policy": "Only public symbols from api/WisdomUI.api.json; no Sources/WisdomUI/Internal/**; no private Demo helpers; no design token values copied into provider cards.",
   "labelPolicy": "iOS parameter labels are preserved verbatim in card.signature; the former non-conformant iosLabel property is recorded in card.limitations as 'iOS label mapping: ...' because api-card.schema.json has additionalProperties:false.",
   "baseline": {
-    "iosCommit": "d33fc832a52e4f5cfd30a7988e4a1e1b48d59f2c",
+    "iosCommit": "6c67b27761406d94503b6b21d428105b22369fdb",
     "iosDirty": false,
     "apiSnapshotSha256": "5bdd7cffc3dd20f39c3a62b797909a83f1eec2c0c3d1e480d1f6c604a3357100",
     "generatedIconNamesSha256": "fc89ad39b8429e7c187c5ee1ce5941875af1d8ba6a5a5da91245701557a7b959",
@@ -16,7 +16,7 @@
       "swift": "6.4.2",
       "generator": "Scripts/canonicalize-api.swift"
     },
-    "currentRepoHead": "d33fc832a52e4f5cfd30a7988e4a1e1b48d59f2c",
+    "currentRepoHead": "6c67b27761406d94503b6b21d428105b22369fdb",
     "currentApiSnapshotSha256": "5bdd7cffc3dd20f39c3a62b797909a83f1eec2c0c3d1e480d1f6c604a3357100",
     "stale": false,
     "note": "Re-pinned on 2026-11-29 for the 0.1.0 provider release: iOS A=201d2d35 is clean and carries 83 API cards for 38 semantic components. trackedContentHash covers that content commit only; provider metadata is excluded (two-commit model, see SNAPSHOT.md)."

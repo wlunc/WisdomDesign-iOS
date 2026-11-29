@@ -3,10 +3,10 @@
   "id": "ios",
   "displayName": "WisdomDesign iOS SwiftUI Provider",
   "library": "WisdomUI",
-  "libraryVersion": "0.1.0 (source baseline d33fc832a52e4f5cfd30a7988e4a1e1b48d59f2c)",
+  "libraryVersion": "0.1.1 (source baseline 6c67b27761406d94503b6b21d428105b22369fdb)",
   "source": {
     "repository": "iOS",
-    "commit": "d33fc832a52e4f5cfd30a7988e4a1e1b48d59f2c",
+    "commit": "6c67b27761406d94503b6b21d428105b22369fdb",
     "dirty": false,
     "dirtyFiles": [],
     "contentHash": "b37be91ee04ca0e7c6fbca271fd2763c82ac0a73dfe02f831c0476adf20d9a54"
@@ -22,7 +22,7 @@
   "status": {
     "effective": "experimental",
     "declared": "experimental",
-    "reason": "Recomputed from evidence by validate_provider.js: 83 cards=discovered, consumer build+typecheck passed, UI matrix blocked, library gate not-run. Baseline iOS 201d2d35, api 5bdd7cff, 38 components; contentHash covers the content commit only (metadata excluded).",
+    "reason": "Recomputed from evidence by validate_provider.js: 83 cards=discovered, consumer build+typecheck passed, UI matrix blocked, library gate not-run. Baseline iOS 6c67b27761406d94503b6b21d428105b22369fdb, api 5bdd7cff, 38 components; contentHash covers the content commit only (metadata excluded).",
     "evidenceRefs": [
       "api/WisdomUI.api.json",
       "ai/skill-provider/api-cards/index.json",

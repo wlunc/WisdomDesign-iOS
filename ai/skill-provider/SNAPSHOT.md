@@ -1,13 +1,13 @@
-# iOS Provider 快照与复现（0.1.0）
+# iOS Provider 快照与复现（0.1.1）
 
 > 维护者：iOS Provider（`ai/skill-provider`）。本文件登记**当前基线、复现命令、两提交发布模型与已知偏差**。
-> 2026-11-29 按 0.1.0 发布重写；旧的 `c3c32f3 / 64539fe / 33 张卡 / stale` 记录作废。
+> 2026-11-29 按 0.1.1 发布重写；旧的 `c3c32f3 / 64539fe / 33 张卡 / stale` 记录作废。
 
 ## 1. 当前快照状态：current
 
 | 项 | 值 |
 | --- | --- |
-| 内容提交 A | `d33fc832a52e4f5cfd30a7988e4a1e1b48d59f2c`（clean） |
+| 内容提交 A | `6c67b27761406d94503b6b21d428105b22369fdb`（clean） |
 | API 快照 | `api/WisdomUI.api.json` sha256 `5bdd7cff…3357100`（1455 symbols） |
 | 图标生成物 | `WDIconName.swift` sha256 `fc89ad39…57b959`（契约 v1.1.0，47 图标） |
 | 卡片 | **83 张**（79 张既有 + `WDStatusSelector` ×3 + `WDListRowWithAccessory` ×1），index 与磁盘一致 |
