@@ -8,9 +8,9 @@ import UIKit
 @MainActor
 @Suite("图标契约生成物")
 struct WDIconNameTests {
-  @Test("条数 == 44（契约计数）")
+  @Test("条数 == 47（契约计数）")
   func count() {
-    #expect(WDIconName.allCases.count == 44)
+    #expect(WDIconName.allCases.count == 47)
   }
 
   @Test("每个语义名在本平台都有对应符号（SF Symbols 存在性）")

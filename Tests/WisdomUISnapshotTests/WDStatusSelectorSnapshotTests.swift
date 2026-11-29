@@ -15,9 +15,12 @@ struct WDStatusSelectorSnapshotTests {
       VStack(alignment: .leading, spacing: WDSpacing.s4) {
         WDStatusSelector(
           options: [
-            WDStatusOption(id: "full", label: Text(verbatim: "充足"), icon: .statusAvailable, tone: .success),
-            WDStatusOption(id: "low", label: Text(verbatim: "少量"), icon: .statusLimited, tone: .warning),
-            WDStatusOption(id: "none", label: Text(verbatim: "没了"), icon: .statusUnavailable, tone: .danger),
+            WDStatusOption(
+              id: "full", label: Text(verbatim: "充足"), icon: .statusAvailable, tone: .success),
+            WDStatusOption(
+              id: "low", label: Text(verbatim: "少量"), icon: .statusLimited, tone: .warning),
+            WDStatusOption(
+              id: "none", label: Text(verbatim: "没了"), icon: .statusUnavailable, tone: .danger),
           ],
           selection: .constant("full"),
           label: Text(verbatim: "库存状态"),
@@ -26,18 +29,24 @@ struct WDStatusSelectorSnapshotTests {
         )
         WDStatusSelector(
           options: [
-            WDStatusOption(id: "full", label: Text(verbatim: "充足"), icon: .statusAvailable, tone: .success),
-            WDStatusOption(id: "low", label: Text(verbatim: "少量"), icon: .statusLimited, tone: .warning),
-            WDStatusOption(id: "none", label: Text(verbatim: "没了"), icon: .statusUnavailable, tone: .danger),
+            WDStatusOption(
+              id: "full", label: Text(verbatim: "充足"), icon: .statusAvailable, tone: .success),
+            WDStatusOption(
+              id: "low", label: Text(verbatim: "少量"), icon: .statusLimited, tone: .warning),
+            WDStatusOption(
+              id: "none", label: Text(verbatim: "没了"), icon: .statusUnavailable, tone: .danger),
           ],
           selection: .constant("low"),
           label: Text(verbatim: "库存状态")
         )
         WDStatusSelector(
           options: [
-            WDStatusOption(id: "full", label: Text(verbatim: "充足"), icon: .statusAvailable, tone: .success),
-            WDStatusOption(id: "low", label: Text(verbatim: "少量"), icon: .statusLimited, tone: .warning),
-            WDStatusOption(id: "none", label: Text(verbatim: "没了"), icon: .statusUnavailable, tone: .danger),
+            WDStatusOption(
+              id: "full", label: Text(verbatim: "充足"), icon: .statusAvailable, tone: .success),
+            WDStatusOption(
+              id: "low", label: Text(verbatim: "少量"), icon: .statusLimited, tone: .warning),
+            WDStatusOption(
+              id: "none", label: Text(verbatim: "没了"), icon: .statusUnavailable, tone: .danger),
           ],
           selection: .constant("none"),
           label: Text(verbatim: "库存状态")

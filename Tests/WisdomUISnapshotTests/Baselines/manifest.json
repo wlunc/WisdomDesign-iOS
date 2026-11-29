@@ -4,7 +4,7 @@
     "runtime": "iOS 26.5",
     "runtimeIdentifier": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
     "sdk": "26.5",
-    "xcode": "Xcode 26.6"
+    "xcode": "Xcode 27.2"
   },
   "pixelDiffTolerance": 0.002,
   "sha256": {
@@ -376,21 +376,21 @@
     "typography-light-ax3-rtl": "3a2c2112d7fe49383570ec2ae7acc4013256b50523a7902f54c45df86c033754",
     "typography-light-default-ltr": "3670a6d69958cd1304d68cc57b71e6b7d2a8fa01a61f472ac04af8809eb868e6",
     "typography-light-default-rtl": "2eaa3da1a52d523f2b57e00449c75358d03ed52308bf8e73c141fc4b107933a0",
-    "listrow-with-accessory-dark-ax3-ltr": "cf3d5d93d36392da21b3d04a12cf58cdba7fbb702fe5b96af8c261ceb6e02e48",
-    "listrow-with-accessory-dark-ax3-rtl": "6338fcfa7166675f431e7a4dde1c06df55ce26d6e5755c37a615ba731312a733",
-    "listrow-with-accessory-dark-default-ltr": "eacbc588f271d5bfc0533ec79dba9e8f9128058c08b6ec27ab3123e16ee406ac",
-    "listrow-with-accessory-dark-default-rtl": "95dc871ecfc834b4550631e6e0070570745173afb15ebabce35fcde2c7bdec36",
-    "listrow-with-accessory-light-ax3-ltr": "ee664d94d6bb2da9d09beef95b9939bbd8bab1c34fba7c88ad55e349442860af",
-    "listrow-with-accessory-light-ax3-rtl": "eb4a0a9accd7c84d90720a0b5bb5ed9bcd7e27562fa21e8bc010006ff20dbdc4",
-    "listrow-with-accessory-light-default-ltr": "0a08a5c0f26e31857d559827ade68b0220c95032b9e1f51d853412e4b1bf6ff2",
-    "listrow-with-accessory-light-default-rtl": "83d637be2d9b30e3e9d632f689d120d0cf276b237f829eb70a7439086737ae4e",
-    "statusselector-dark-ax3-ltr": "1ce9acb2f70e1abdc07ec0c483e9c365cac8129223c219548556eaa48da6266e",
-    "statusselector-dark-ax3-rtl": "f099f77c7ece4f666d60ed0e02dab1ee82a8dbb001b5ba0f623d9abf8fe9644a",
-    "statusselector-dark-default-ltr": "48898842099e3cc9e4745da95474e6929d99019513e93ddec4ae260e45714bc8",
-    "statusselector-dark-default-rtl": "096ec8454697cf173d8c1c2dded4654cef9d6f1557d4067bf91db74b5a9ab364",
-    "statusselector-light-ax3-ltr": "5253471d30a11c689ad6225bf292ddd9661786aea7c3e5c8a2870c3c7001c994",
-    "statusselector-light-ax3-rtl": "f886029e869fb07ae6076fcd0554d2e3860e2754428688d6ed98979c4a644785",
-    "statusselector-light-default-ltr": "9ca4c878ee3e7ad2740a4c2230e24ad1db346da4c4b419dddf492dc7ba68b4ba",
-    "statusselector-light-default-rtl": "1dd9d517bc687a65fbd6c7e4fc5558303c4f7843cdc25a9e4422eaf04516474c"
+    "listrow-with-accessory-dark-ax3-ltr": "f6c85067c2a6f2c92020a449a6473b7a90c83d02cdf7d2d5595d644d0a8fb336",
+    "listrow-with-accessory-dark-ax3-rtl": "6ea579521a1e26d8773a746bc41785ce8d93ff12c2a9e7e4df14c0986f512338",
+    "listrow-with-accessory-dark-default-ltr": "e7ec2f67a9a1bc9211e840a181f6988c8b9b53d4f727a75293197859dde36a33",
+    "listrow-with-accessory-dark-default-rtl": "df7b1807b524754a34e058cba9e0583ce45be1692af582b0b43fab632516cef3",
+    "listrow-with-accessory-light-ax3-ltr": "65d335835791678dd3e0608cdad4612bc44c92e48ccf9a20adaaaa02816810af",
+    "listrow-with-accessory-light-ax3-rtl": "c0386248b640e21bd1dfa638201a6a0e5fa309c99d5e6263bba5df7eb36a1aac",
+    "listrow-with-accessory-light-default-ltr": "ec904b8e8ed1d85ee92c0866fe032c75987fd2b151fc397ea0036a1378ca90e2",
+    "listrow-with-accessory-light-default-rtl": "9214e82411b7b10813f8ab5dc3793296fe2b1d6e9796a47b2ee43056fcdde934",
+    "statusselector-dark-ax3-ltr": "963a840cb44b97f5cd27eb5502aaf8ca1800a51153ff0ce54e73293dd32177d5",
+    "statusselector-dark-ax3-rtl": "0b058a75442086842cfe40a5be639b79f98df001e13f0922c23918a24509caf3",
+    "statusselector-dark-default-ltr": "dc654a85937b11e6b72d1509702150fae66daa5bcfb341b4348371d4a7929e50",
+    "statusselector-dark-default-rtl": "81a08cc1497a21e929a4d0187b6e6747086b9eb110f2b371e8529f90daba497f",
+    "statusselector-light-ax3-ltr": "19a5b92b9a0400dfcca3b99128c3bb4f6e1fce1919148f5086d487aeb29a02f3",
+    "statusselector-light-ax3-rtl": "19644577c495aee7e24342bf2e73fcad3f4bb465f55579461a8e2662e189d453",
+    "statusselector-light-default-ltr": "b210d7565694d50276fe86c922b36644e1783ccf64745e51a1d4078ad275a8ae",
+    "statusselector-light-default-rtl": "1d5328d5aff873621dd41de8e57bcd76378acf14b4232573da6525234506c516"
   }
 }

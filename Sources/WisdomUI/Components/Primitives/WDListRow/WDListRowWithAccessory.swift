@@ -148,7 +148,8 @@ public struct WDListRowWithAccessory<Accessory: View>: View {
         if isSelected {
           Circle()
             .fill(colors.textBrand)
-            .frame(width: RowAccessoryMetrics.indicatorInner, height: RowAccessoryMetrics.indicatorInner)
+            .frame(
+              width: RowAccessoryMetrics.indicatorInner, height: RowAccessoryMetrics.indicatorInner)
         }
       }
   }

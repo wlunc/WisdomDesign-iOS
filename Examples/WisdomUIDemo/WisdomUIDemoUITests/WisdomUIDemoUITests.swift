@@ -480,7 +480,8 @@ final class WisdomUIDemoUITests: XCTestCase {
       "空白 accessory 区不应与文字区热区重叠")
     XCTAssertFalse(
       blankAccessory.frame.intersects(accessory.frame),
-      "空白 accessory 区不应与 accessory 主元素重叠：blank=\(blankAccessory.frame) accessory=\(accessory.frame)")
+      "空白 accessory 区不应与 accessory 主元素重叠：blank=\(blankAccessory.frame) accessory=\(accessory.frame)"
+    )
     for option in options {
       XCTAssertFalse(
         blankAccessory.frame.intersects(option.frame),

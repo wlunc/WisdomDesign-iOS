@@ -22,13 +22,17 @@ import UIKit
 struct WDStatusSelectorA11yTests {
   private static func options() -> [WDStatusOption] {
     [
-      WDStatusOption(id: "full", label: Text(verbatim: "充足"), icon: .statusAvailable, tone: .success),
+      WDStatusOption(
+        id: "full", label: Text(verbatim: "充足"), icon: .statusAvailable, tone: .success),
       WDStatusOption(id: "low", label: Text(verbatim: "少量"), icon: .statusLimited, tone: .warning),
-      WDStatusOption(id: "none", label: Text(verbatim: "没了"), icon: .statusUnavailable, tone: .danger),
+      WDStatusOption(
+        id: "none", label: Text(verbatim: "没了"), icon: .statusUnavailable, tone: .danger),
     ]
   }
 
-  private static func windowed<V: View>(_ view: V, size: CGSize = CGSize(width: 360, height: 120)) -> UIWindow {
+  private static func windowed<V: View>(_ view: V, size: CGSize = CGSize(width: 360, height: 120))
+    -> UIWindow
+  {
     let controller = UIHostingController(rootView: view.wdTheme(WDTheme.light))
     let window = UIWindow(frame: CGRect(origin: .zero, size: size))
     window.rootViewController = controller
@@ -38,7 +42,9 @@ struct WDStatusSelectorA11yTests {
     return window
   }
 
-  private static func snapshot(_ window: UIWindow) -> (count: Int, labels: [String?], traits: [UInt64])? {
+  private static func snapshot(_ window: UIWindow) -> (
+    count: Int, labels: [String?], traits: [UInt64]
+  )? {
     guard let root = window.rootViewController?.view else { return nil }
     let key = "acce" + "ssibilityElements"
     let labelKey = "acce" + "ssibilityLabel"
@@ -105,7 +111,8 @@ struct WDStatusSelectorA11yTests {
     }
     #expect(snapshot.count >= 2, "实测 \(snapshot.count) 个元素：\(snapshot.labels)")
     #expect(snapshot.labels.contains { $0?.contains("菠菜") == true }, "缺少文字区：\(snapshot.labels)")
-    #expect(snapshot.labels.contains { $0?.contains("库存状态") == true }, "缺少 accessory：\(snapshot.labels)")
+    #expect(
+      snapshot.labels.contains { $0?.contains("库存状态") == true }, "缺少 accessory：\(snapshot.labels)")
 
     // 两焦点语义：文字区与 accessory 必须是**不同**元素，且标签不被互相合并。
     let textIndex = snapshot.labels.firstIndex { $0?.contains("菠菜") == true }

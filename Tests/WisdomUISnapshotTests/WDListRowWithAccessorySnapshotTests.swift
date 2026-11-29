@@ -57,9 +57,12 @@ struct WDListRowWithAccessorySnapshotTests {
 
     private var options: [WDStatusOption] {
       [
-        WDStatusOption(id: "full", label: Text(verbatim: "充足"), icon: .statusAvailable, tone: .success),
-        WDStatusOption(id: "low", label: Text(verbatim: "少量"), icon: .statusLimited, tone: .warning),
-        WDStatusOption(id: "none", label: Text(verbatim: "没了"), icon: .statusUnavailable, tone: .danger),
+        WDStatusOption(
+          id: "full", label: Text(verbatim: "充足"), icon: .statusAvailable, tone: .success),
+        WDStatusOption(
+          id: "low", label: Text(verbatim: "少量"), icon: .statusLimited, tone: .warning),
+        WDStatusOption(
+          id: "none", label: Text(verbatim: "没了"), icon: .statusUnavailable, tone: .danger),
       ]
     }
   }
