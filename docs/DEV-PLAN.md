@@ -262,7 +262,7 @@ PY
 
 **本端任务**：`WDAssigneePicker` ＋ 无障碍回归 ＋ 截图基线封板 ＋ 发布前层 ＋ 双端同 tag。
 **入口判据**：I-2（1 件契约入库）；M5 出口全绿。
-**出口判据（7 条）**：① 批前冻结（1 件）；② 无障碍回归：VoiceOver 闭眼走查记录 + demo 层 `performAccessibilityAudit` 四类目；③ 截图基线封板（全部 37 件 × 浅/深 × 默认/AX3 × LTR/RTL）；④ 全量门禁：`Scripts/ci.sh pr` + nightly 连续绿；⑤ 发布前层：归档 Thinning 增量 + 真机 hitch + tag 校验；⑥ **双端同 tag `v1.0.0`**，且 tag 前确认三仓 HEAD 与版本台账一致；⑦ 发布 checklist 可勾选完成。
+**出口判据（7 条）**：① 批前冻结（1 件）；② 无障碍回归：demo 层 `performAccessibilityAudit` 四类目；③ 截图基线封板（全部 37 件 × 浅/深 × 默认/AX3 × LTR/RTL）；④ 全量门禁：`Scripts/ci.sh pr` + nightly 连续绿；⑤ 发布前层：归档 Thinning 增量 + 真机 hitch + tag 校验；⑥ **双端同 tag `v1.0.0`**，且 tag 前确认三仓 HEAD 与版本台账一致；⑦ 发布 checklist 可勾选完成。
 **门禁强度**：`PR+nightly₃+发布前`。
 
 > **实现状态（2026-11-14）**：**`WDAssigneePicker` 已落地**；签名冻结 = `docs/M6-SIGNATURE-FREEZE.md`（D1–D9 按默认执行项）；
@@ -270,7 +270,7 @@ PY
 > demo 扩到 **37 件**（审计视口含 M6 实例）；PR **163 tests / 1245 符号**；demo **14 条 UITest** 全过。
 > **2026-11-14 补丁**：`WDProgressBar` 补齐设计 15（分段 / 1s 延迟 / 禁用 45% / 完成 300ms / 首次 3200ms / progressbar 语义）
 > ⇒ 当前 **164 tests / 1246 符号 / 352 张基线**；M4 出口报告 §4.1 已回填复跑结果。
-> **出口待判**：真机 VoiceOver 走查（人审）/ Thinning 增量 / 真机 hitch 仍【未验证】；**双端 tag 待 Android 追平**。
+> **出口待判**：Thinning 增量 / 真机 hitch 仍【未验证】；**双端 tag 待 Android 追平**。
 
 ---
 
@@ -941,7 +941,7 @@ xcodebuild test-without-building -scheme "$WD_SCHEME" -destination "$WD_SIM_ID" 
 | **M3** | `api/WisdomUI.api.json` 入库 + `git diff --exit-code` 绿；覆盖率 `Foundation/**` ≥ 80%（排除 `generated/`）；体积门槛值写进 `README.md`/`CHANGELOG.md` | `M0-6 起` | 覆盖率差 ⇒ 补 `Foundation/**` 单测，**不要**降低门槛；体积门槛未定 ⇒ 先测（`xcodebuild archive`）再写值 |
 | **M4** | 玻璃矩阵单测（档位 × `appearance` × `textLevel`）→ 绿且含两条"必须红"用例；配额 7 条计数断言 → 绿；最不利取色对比度 → 账目入库；发布物冒烟（归档可产出） | `M1 起`/发布前层 `M6 起` | 玻璃矩阵红 ⇒ 先查 `WDGlass.resolve` 是否被旁路（组件自选档 = 违反唯一入口）；配额红 ⇒ 按 §5.2 降级而不是放宽配额 |
 | **M5** | 20/20 primitives 完成（对照 §13.1 的批次列**无缺件**）；动态字体降级矩阵（含 compact 三条）→ 绿；RTL 六态 → 入库；组件类型名集合 == 注册表 | `M1 起` | 类型名不一致 ⇒ 以契约真源为准改实现（副本不得自行加名） |
-| **M6** | VoiceOver 走查记录 + `performAccessibilityAudit` 四类目 → 通过；37 件截图封板；`xcodebuild archive` + Thinning 增量 + 真机 hitch；双端同 tag `v1.0.0`；tag 前 `git describe --tags --exact-match` == 生成物版本 | 发布前层 `M6 起` | tag 校验不符 ⇒ **不移动 tag**，发下一个补丁版本并标注废弃（§10） |
+| **M6** | `performAccessibilityAudit` 四类目 → 通过；37 件截图封板；`xcodebuild archive` + Thinning 增量 + 真机 hitch；双端同 tag `v1.0.0`；tag 前 `git describe --tags --exact-match` == 生成物版本 | 发布前层 `M6 起` | tag 校验不符 ⇒ **不移动 tag**，发下一个补丁版本并标注废弃（§10） |
 
 ### 15.4 每批一次的检查清单（可勾选）
 

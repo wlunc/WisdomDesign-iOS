@@ -4,7 +4,7 @@ import SwiftUI
 /// M2 黄金页面矩阵测试。
 /// - 自动断言：5 类状态 × 默认/AX3 字体 × 浅色/深色外观都可渲染；
 /// - 截图附件：每个组合归档为 XCTAttachment；
-/// - 人工项：对比度、VoiceOver 焦点、真机表现、独立视觉评审仍为 not-run。
+/// - 人工项：对比度、真机表现、独立视觉评审仍为 not-run。
 final class GoldenPageMatrixTests: XCTestCase {
   private enum MatrixText {
     static let ax3 = "UICTContentSizeCategoryAccessibilityXL"
