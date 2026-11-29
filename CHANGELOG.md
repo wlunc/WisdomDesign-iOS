@@ -4,7 +4,52 @@
 **三层版本台账**（`docs/DEV-PLAN.md` §10）：① 令牌数据（设计仓生成物）② 契约（`contracts/`）
 ③ **库**（本文件）。三者不一致时**先对齐再发版**。
 
+
 ## [Unreleased]
+
+### Changed
+
+- **无障碍验收策略调整（2026-11-29；`docs(a11y): remove manual screen-reader gates`，`49c40d4`）**：
+  手动读屏（VoiceOver / TalkBack）从 M6 与黄金矩阵的**主动验收**流程中移除，**自动无障碍审计保留**。
+  后果：组件验收记录不得再写「读屏已通过」；依赖手动 gate 的历史结论只能标「未验证」。
+
+## [0.1.1] - 2026-11-29
+
+### Fixed
+
+- **CI 恢复 26.5 金标全量 iOS 门禁（`6c67b27`）**：对齐 7 个文件格式；同步 39 组件 / 47 图标断言；
+  16 张新基线在 iOS 26.5 重录并更新快照 manifest 环境；全套 454（452 passed + 2 known expected failures），
+  demo 无障碍审计在 26.5 通过。27.2 漂移仍为**非金标**已知差异。
+
+### Changed
+
+- **Provider 重新基线到 0.1.1（`1217016`）**：`ai/skill-provider/provider.json#/libraryVersion` 与 tag `0.1.1` 对齐。
+
+### 兼容性
+
+- 无源级 breaking：0.1.1 只恢复 CI 门禁与 provider 基线，公开 API 与 tag `0.1.0` 相同。
+
+## [0.1.0] - 2026-11-29
+
+### Added
+
+- **M7 组件批：38 · StatusSelector + 18-A · ListRowWithAccessory（`d33fc83`）**
+  - **`WDStatusSelector`（38）**：`init(options:selection:label:positionText:positionSeparator:)`；2–4 段等分（视觉高 32 / 热区 ≥44）；
+    选中段 `status-soft.<tone>` 底 + `status.<tone>` 图标 + `text.on-soft` 600；每段独立焦点、点已选项不重复回调、禁用 40%；
+    配套 `WDStatusOption`（id / label / icon / tone）与 `WDStatusTone`。
+  - **`WDListRowWithAccessory<Accessory>`（18-A，契约 family = `WDListRow`，不新增语义组件编号）**：行尾挂一个可独立操作的 accessory；
+    外层 `.accessibilityElement(children: .contain)` 形成两个焦点，行 `action` 只覆盖文字区；44/60 横排，AX3 / 窄屏经 `ViewThatFits` 转纵排。
+  - **契约**：37 → **39 个 YAML**（38 语义组件 + 1 行变体）；**图标契约 1.0.0 → 1.1.0**（`statusAvailable` / `statusLimited` / `statusUnavailable`，44 → 47）。
+  - **快照**：基线 +16（`statusselector-*` ×8、`listrow-with-accessory-*` ×8，既有基线零改动）；**公共 API 1404 → 1455（+51 符号 / −0）**。
+- **Provider 重新基线到 0.1.0（`9f6f5ae`）**。
+
+### Breaking（源级）
+
+- **`WDIconName` 新增 3 个 case（44 → 47）**：对枚举做穷尽 `switch` 的调用方会编译失败；补
+  `case .statusAvailable:` / `.statusLimited:` / `.statusUnavailable:`。迁移步骤见 `UPGRADING.md`。
+
+## [0.0.1] - 2026-11-28
+
 
 ### Added
 
@@ -438,6 +483,9 @@
 
 ### Breaking
 
+- **`WDCardStyle` 新增 `.media`（A-13，2026-11-21）**：穷尽 `switch` 的调用方需补 `case .media:`。
+- **`WDAvatar.init` / `WDToolbar.init` 符号路径变化（A-11 / A-14，2026-11-21）**：新参数均带默认值，**源码兼容**；
+  但符号快照 `−2` 属路径变化，按符号名做运行时查找的代码会失配——不是功能删除。
 - **`WDIconButtonVariant` 新增 4 个 case**（pre-1.0 源级 breaking，2026-11-15；设计 02 §4）：
   按 F-20，新增枚举 case 属源级 breaking（minor + 本段 + 迁移片段）。迁移 = 一般无需改代码；
   仅当调用方对该枚举做**穷举 `switch`** 时补 filled/tonal/glass/outline 分支。
@@ -493,13 +541,14 @@
   `.` ⇒ 与 SPEC §3.7 的 I41"其余只允许标识符/键名"冲突。加键名形态白名单 + 正例样本
   （`R15_key_name_literal.swift`），反例（`、` 与词序模板）仍必须命中。
 
-### 版本台账（发布时填）
+## 版本台账（发布时填）
 
 | 层 | 值 | 来源 |
 | --- | --- | --- |
-| 令牌数据 | `1.0.0`（sha12 `e552bb87e270`） | `../wisdomdesign/dist/tokens.manifest.json` |
-| 契约 | 未落库（M0-5 交付） | `../wisdomdesign/contracts/` |
-| 库 | 未发布（无 tag） | 本仓 SPM tag |
+| 令牌数据 | `1.1.0`（sha12 `953044a85a8e`） | `../wisdomdesign/dist/tokens.manifest.json` |
+| 契约 | `39` 个 YAML（38 语义组件 + 18-A 行变体） | `../wisdomdesign/contracts/` |
+| 库 | `0.1.1`（tag `0.1.1` → `1217016`） | 本仓 SPM tag |
+| iOS API 基线 | `1455` 符号 | `api/WisdomUI.api.json` |
 
 ## 发布 checklist（逐条可勾；口径 = `docs/DEV-PLAN.md` §10）
 
@@ -508,6 +557,6 @@
 - [ ] **3. 两端门禁绿**：`Scripts/ci.sh pr` + nightly **连续 3 日绿**
 - [ ] **4. 发布前层**：真机 hitch（`scrollDecelerationMetric`）、首帧；归档 Thinning 增量
       （分母 = `Examples/BaselineShell/`）与体积门槛断言（U-09）
-- [ ] **5. 双端同 tag** `v1.0.0`（**平台 tag 永远在最后**；tag 前核对三仓 HEAD 与版本台账）
-- [ ] **6. 本文件写明 Breaking 段与迁移片段**（若追加/改签名）
+- [ ] **5. 双端同 tag**（**平台 tag 永远在最后**；tag 前核对三仓 HEAD 与版本台账；tag 名与各仓 provider 声明的 `libraryVersion` 一致，`v` 前缀归一化）
+- [ ] **6. 本文件写明 Breaking 段，`UPGRADING.md` 写对应迁移片段**（若追加/改签名）；由 `Scripts/check-changelog.sh` 自动校验
 - [ ] **7. 打错 tag 不移动不删除** ⇒ 发下一个补丁版本，并在本文件标注"废弃 vX.Y.Z"

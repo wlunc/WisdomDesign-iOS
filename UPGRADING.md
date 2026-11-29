@@ -1,0 +1,63 @@
+# 升级指南（UPGRADING）
+
+> 面向**升级 WisdomUI 的产品**：每个 minor 一节，只写「升级到该版本要改什么」。
+> 每条按 **症状 → 改法 → 验证** 三段写；设计语义与令牌值不在这里（以 skill 包与 `docs/SPEC.md` 为准）。
+> 版本台账与逐版本变更见 [CHANGELOG.md](CHANGELOG.md)；兼容性判定规则见 `docs/SPEC.md` §2.9。
+
+## 0.1.x（0.1.0 / 0.1.1，2026-11-29）
+
+适用：从 `0.0.1` 升级到 `0.1.1`。下面 5 条按「会不会编译失败」排序，前两条一定会。
+
+### 1. `WDCardStyle` 新增 `.media` —— **源级 breaking**（0.0.1 起）
+
+- **症状**：对 `WDCardStyle` 做穷尽 `switch` 的代码编译失败（`switch must be exhaustive`）。
+- **改法**：补 `case .media:`；使用图片带时改为 `WDCard(style: .media, media: WDCardMedia(...))`，
+  `media == nil` 会渲染 `surface.card-sunken` 灰底占位。不要用 `@unknown default` 静默吞掉。
+- **验证**：`xcodebuild build -scheme <YourScheme> -destination 'generic/platform=iOS'` 为 0 error。
+
+### 2. `WDIconName` 44 → 47 —— **源级 breaking**（0.1.0 起）
+
+- **症状**：对 `WDIconName` 做穷尽 `switch` 的代码编译失败。
+- **改法**：补 3 个 case —— `.statusAvailable` / `.statusLimited` / `.statusUnavailable`
+  （SF Symbols `checkmark.circle.fill` / `exclamationmark.circle.fill` / `slash.circle.fill`）。
+- **验证**：同 1；若产品有自定义图标名映射表，确认 47 个 case 全部有映射。
+
+### 3. `WDAvatar.init` / `WDToolbar.init` **符号路径变化**（0.0.1 起，源码兼容）
+
+- **症状**：既有调用照常编译；但按旧符号名做字符串 / 反射 / 符号快照匹配的代码会失配
+  （`init(value:size:isOnline:isDisabled:)` → `…tone:hostColor:`；
+  `init(items:accessibilityLabel:overflowAccessibilityLabel:)` → `…showsTooltips:`）。
+- **改法**：新参数都有默认值，**不需要改调用点**；不要把旧符号名写进运行时查找或快照断言。
+- **验证**：`Scripts/dump-api.sh`（消费方仓若拷贝了符号基线，重新生成一次）；编译通过即可。
+
+### 4. 两个**纯新增**类型，可直接采用（0.1.0 起）
+
+- `WDStatusSelector`（38）：行内 2–4 段状态写入；配套 `WDStatusOption` / `WDStatusTone`。
+  选中即回调，**写入失败由调用方回滚**并走 `WDToastAction` 撤销；组件不做乐观更新以外的补偿。
+- `WDListRowWithAccessory<Accessory>`（18-A，契约 family = `WDListRow`）：行尾挂一个可独立操作的 accessory；
+  **不新增第 39 个语义组件编号**，只在既有 `WDListRow` 家族内使用。
+- **验证**：`Examples/` 或 demo 编译通过；新增快照基线名为 `statusselector-*` / `listrow-with-accessory-*`。
+
+### 5. 依赖声明 `upToNextMinorVersion` 的后果（0.1.x）
+
+- **症状**：`upToNextMinorVersion from: "0.1.1"` 会在 0.1.x 内自动接受新补丁/新 minor，
+  而 0.1.x 内**仍可能**出现源级 breaking（第 1、2 条就是）。
+- **改法**：CI 增加一个「穷尽 `switch` 编译样例」——对 `WDCardStyle` 与 `WDIconName` 各写一个不写
+  `default` 的 `switch`，任何新增 case 都会在该样例上编译失败；发布前用 `Package.resolved` 锁定 revision 做一次对照构建。
+- **验证**：该样例在 CI 通过；升级后 `Package.resolved` 的 revision 与目标 tag 一致。
+
+### 升级检查清单
+
+```bash
+# ① 穷尽 switch 样例（消费方仓内）
+xcodebuild build -scheme <YourScheme> -destination 'generic/platform=iOS'   # 0 error
+# ② 锁文件与目标 tag 一致
+grep -A3 '"wisdomui"' Package.resolved 2>/dev/null || true
+# ③ 若拷贝了 API 基线，重新生成并检查 diff
+Scripts/dump-api.sh && git diff --exit-code -- api/WisdomUI.api.json
+```
+
+## 后续版本
+
+新增 minor 时在本文件追加一节（同样 3–5 条、同样三段式），并在 `CHANGELOG.md` 对应版本的
+`### Breaking（源级）` 段里指向本节。
