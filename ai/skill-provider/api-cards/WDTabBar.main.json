@@ -14,6 +14,6 @@
   "limitations": [
     "Public symbol graph only; overloads and associated types preserved verbatim.",
     "iOS label mapping: items/selection",
-    "0.2.0 候选：另有 init(items:selection:accessory:) 动作位重载（见 WDTabBar.accessory 与 WDTabBarAccessory.main 卡）；本卡签名与默认路径不变。"
+    "0.2.0 新增：另有 init(items:selection:accessory:) 动作位重载（见 WDTabBar.accessory 与 WDTabBarAccessory.main 卡）；本卡签名与默认路径不变。"
   ]
 }

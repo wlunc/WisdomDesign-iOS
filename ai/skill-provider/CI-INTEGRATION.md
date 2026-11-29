@@ -25,4 +25,4 @@ node iOS/ai/skill-provider/validate_provider.js
 - 打包/发布前：流水线负责人应在打包前运行该命令（或读取 `verification.json#/statusComputation` 的 derivedEffective），不得只复制 `provider.json` 的静态字段。
 - 若未来 iOS 仓接入自己的 CI：在 iOS 仓 CI 增加 `node ai/skill-provider/validate_provider.js` 步骤即可；若 wisdomdesign CI 引入多仓 checkout，也可在该 checkout 下运行同命令。
 - 2026-11-22 首轮：exit 0（33 cards, status=experimental）。
-- 2026-11-29（0.1.1 重基线 + 0.2.0 N1 动作位候选）：exit 0（85 cards, snapshot=stale, status=experimental）。
+- 2026-11-29（0.2.0 N1 动作位发布基线）：exit 0（85 cards, snapshot=current, status=experimental）。

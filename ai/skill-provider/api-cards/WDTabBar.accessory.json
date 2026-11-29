@@ -14,11 +14,11 @@
   "limitations": [
     "Public symbol graph only; overloads and associated types preserved verbatim.",
     "iOS label mapping: items/selection/accessory",
-    "动作位重载（0.2.0 候选，未随 0.1.1 发布）：只新增 init(items:selection:accessory:)，旧 init 签名与默认路径不变（contracts/WDTabBar.yaml，A2）。",
+    "动作位重载（0.2.0 新增）：只新增 init(items:selection:accessory:)，旧 init 签名与默认路径不变（contracts/WDTabBar.yaml，A2）。",
     "accessory 无默认值：必须显式走本重载；不给旧 init 追加带默认值的参数，也不做独立 composite（拿不到栏内第 k 格）。",
     "动作位占第 k 格间隔（k 缺省 floor(n/2)、越界夹取）：Tab 仍单行等分，动作位叠加定位，默认字号单行时不改变栏高。",
     "语义：胶囊容器 → 一个 tab 组容器（m 个 tab）+ 同级 button；动作位不计数、不标 selected，读「label，按钮」，禁用读「label，不可用」。",
     "点击只执行调用方 action：不切换页面、不改 selection、不滚动内容；面板关闭后的焦点归还属调用方职责。",
-    "未做 consumer build / UI 矩阵验证（0.2.0 候选）；使用前先确认发布版本。"
+    "未做 consumer build / UI 矩阵验证（沿用 0.1.1 证据）；真机读屏与视觉截图仍为未验证。"
   ]
 }
