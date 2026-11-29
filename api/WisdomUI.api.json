@@ -7860,6 +7860,12 @@
     },
     {
       "access" : "public",
+      "decl" : "@MainActor init(items: [WDTabBarItem], selection: Binding<String>, accessory: WDTabBarAccessory?)",
+      "kind" : "swift.init",
+      "path" : "WDTabBar.init(items:selection:accessory:)"
+    },
+    {
+      "access" : "public",
       "decl" : "@MainActor func wdActionSheet(isPresented: Binding<Bool>, title: Text? = nil, message: Text? = nil, items: [WDActionSheetItem], onSelect: @escaping (WDActionSheetItem.ID) -> Void, onCancel: (() -> Void)? = nil) -> some View",
       "kind" : "swift.method",
       "path" : "WDTabBar.wdActionSheet(isPresented:title:message:items:onSelect:onCancel:)"
@@ -7953,6 +7959,48 @@
       "decl" : "@MainActor func wdToast(isPresented: Binding<Bool>, variant: WDToastVariant = .neutral, message: Text, action: WDToastAction? = nil, durationMilliseconds: Int = 3000, onDismiss: (() -> Void)? = nil) -> some View",
       "kind" : "swift.method",
       "path" : "WDTabBar.wdToast(isPresented:variant:message:action:durationMilliseconds:onDismiss:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor struct WDTabBarAccessory",
+      "kind" : "swift.struct",
+      "path" : "WDTabBarAccessory"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor let action: () -> Void",
+      "kind" : "swift.property",
+      "path" : "WDTabBarAccessory.action"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor let icon: WDIconName",
+      "kind" : "swift.property",
+      "path" : "WDTabBarAccessory.icon"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor init(icon: WDIconName, label: Text, slotIndex: Int? = nil, isEnabled: Bool = true, action: @escaping () -> Void)",
+      "kind" : "swift.init",
+      "path" : "WDTabBarAccessory.init(icon:label:slotIndex:isEnabled:action:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor let isEnabled: Bool",
+      "kind" : "swift.property",
+      "path" : "WDTabBarAccessory.isEnabled"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor let label: Text",
+      "kind" : "swift.property",
+      "path" : "WDTabBarAccessory.label"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor let slotIndex: Int?",
+      "kind" : "swift.property",
+      "path" : "WDTabBarAccessory.slotIndex"
     },
     {
       "access" : "public",

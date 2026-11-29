@@ -39,6 +39,8 @@ public struct WDTabBarItem: Identifiable, Sendable, Equatable {
 public struct WDTabBar: View {
   private let items: [WDTabBarItem]
   @Binding private var selection: String
+  /// N1 附属动作位（nil = 未配置；旧 init 一律 nil ⇒ 旧路径像素/行为逐帧不变）。
+  private let accessory: WDTabBarAccessory?
 
   @Environment(\.wdColors) private var colors
   @Environment(\.wdAppearance) private var appearance
@@ -46,40 +48,117 @@ public struct WDTabBar: View {
   /// 滚动 offset（B15 接线件；nil = 不联动）。
   @Environment(\.wdScrollOffsetY) private var scrollOffsetY
 
-  /// 构造：项数组 + 受控选中 id。
+  /// 构造：项数组 + 受控选中 id（**签名与行为不变**；D-2 只新增重载）。
   public init(items: [WDTabBarItem], selection: Binding<String>) {
     self.items = items
     self._selection = selection
+    self.accessory = nil
   }
 
-  /// 悬浮胶囊 + 等分项目。
+  /// 构造（N1 附属动作位；2026-11-29 裁决 D-2 的「新增重载」支路）。
+  ///
+  /// `accessory` **无默认值**（只新增重载，不给旧 init 追加默认参数 ⇒ 旧 init 的符号与像素都不动）；
+  /// `nil` = 未配置动作位，等价于旧 init。
+  ///
+  /// - Parameters:
+  ///   - items: 2–5 个 Tab（设计 34 §5）。
+  ///   - selection: 受控选中 id。
+  ///   - accessory: 附属动作位（值类型；语义是 button，不是 tab）。
+  public init(
+    items: [WDTabBarItem],
+    selection: Binding<String>,
+    accessory: WDTabBarAccessory?
+  ) {
+    self.items = items
+    self._selection = selection
+    self.accessory = accessory
+  }
+
+  /// 悬浮胶囊 + 等分项目（+ 可选动作位）。
   public var body: some View {
-    HStack(spacing: 0) {
-      ForEach(items) { item in
-        tabButton(item)
+    tabRowContent
+      .padding(.horizontal, WDSpacing.s3)
+      .frame(minHeight: WDSize.tabbarHeight)
+      // 滚动收起 = 只让标签行（图标下方那一条）逐项压到 0：胶囊高度与选中标记都不变，
+      // 不会把图标一起切掉；不联动时标签行高度恒为原值 ⇒ 像素不变（U7/F13）。
+      //
+      // **不在这里 `.clipped()`**（B19 修复）：胶囊的 `elevation.2` 阴影画在视图边界之外，
+      // 一旦裁切就整条消失（2026-11-20 快照：底边一圈阴影被吃掉，像素差 0.7%）。
+      // 收起的裁切已由标签行自己的 `.frame(maxHeight: 0) + .clipped()` 完成。
+      .frame(
+        maxHeight: Self.isCollapsed(scrollOffsetY: scrollOffsetY) ? Self.collapsedCapsuleLimit : nil
+      )
+      .background(capsule)
+      .padding(.horizontal, WDSpacing.s5)
+      .padding(.bottom, WDSpacing.s3)
+      .animation(WDMotion.Spring.gentle, value: isCollapsed)
+      .accessibilityElement(children: .contain)
+      .onAppear {
+        assert(
+          (Self.minItems...Self.maxItems).contains(items.count),
+          "WDTabBar 项目数须为 2–5（设计 34 §5）"
+        )
+      }
+  }
+
+  // MARK: - Tab 行（+ 动作位）
+
+  /// Tab 行 = 旧路径（像素/语义逐帧不变）或「一行 Tab + 叠加动作位」的新路径。
+  ///
+  /// 新路径的语义结构（T3 唯一可行形态，证据 `iOS/.review-temp/n1-a11y-proto/REPORT.md`）：
+  /// 胶囊容器 `.contain` → 内层 **tab 组容器** `.contain`（n 个 Tab）+ **同级**动作位 Button。
+  /// 硬前提是视觉仍为**一行**：n 个等分 Tab 中留一个 44pt 槽位，动作位叠加到槽位上 ——
+  /// 不是左右两组 HStack（会出两个容器、把「共 m 项」拆坏），也不是把动作位插成第 n+1 个子元素。
+  @ViewBuilder private var tabRowContent: some View {
+    if let accessory {
+      HStack(spacing: 0) {
+        slotSpacedTabs(
+          slotIndex: Self.resolvedSlotIndex(accessory.slotIndex, itemCount: items.count))
+      }
+      // tab 组容器（动作位**不**进这里）。
+      .accessibilityElement(children: .contain)
+      .overlay { accessoryOverlay(accessory) }
+    } else {
+      HStack(spacing: 0) {
+        ForEach(items) { item in
+          tabButton(item)
+        }
       }
     }
-    .padding(.horizontal, WDSpacing.s3)
-    .frame(minHeight: WDSize.tabbarHeight)
-    // 滚动收起 = 只让标签行（图标下方那一条）逐项压到 0：胶囊高度与选中标记都不变，
-    // 不会把图标一起切掉；不联动时标签行高度恒为原值 ⇒ 像素不变（U7/F13）。
-    //
-    // **不在这里 `.clipped()`**（B19 修复）：胶囊的 `elevation.2` 阴影画在视图边界之外，
-    // 一旦裁切就整条消失（2026-11-20 快照：底边一圈阴影被吃掉，像素差 0.7%）。
-    // 收起的裁切已由标签行自己的 `.frame(maxHeight: 0) + .clipped()` 完成。
-    .frame(
-      maxHeight: Self.isCollapsed(scrollOffsetY: scrollOffsetY) ? Self.collapsedCapsuleLimit : nil
-    )
-    .background(capsule)
-    .padding(.horizontal, WDSpacing.s5)
-    .padding(.bottom, WDSpacing.s3)
-    .animation(WDMotion.Spring.gentle, value: isCollapsed)
-    .accessibilityElement(children: .contain)
-    .onAppear {
-      assert(
-        (Self.minItems...Self.maxItems).contains(items.count),
-        "WDTabBar 项目数须为 2–5（设计 34 §5）"
-      )
+  }
+
+  /// n 个等分 Tab + 第 k 槽位的 44pt 间隔（间隔只是几何占位，不是无障碍元素）。
+  @ViewBuilder private func slotSpacedTabs(slotIndex: Int) -> some View {
+    ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
+      if index == slotIndex {
+        // 只占横向槽位：`Color` 是弹性视图，不给 `height: 0` 会在非滚动容器里吸收竖向余量（栏变高）。
+        Color.clear.frame(width: Self.accessorySlot, height: 0)
+      }
+      tabButton(item)
+    }
+    if slotIndex == items.count {
+      Color.clear.frame(width: Self.accessorySlot, height: 0)
+    }
+  }
+
+  /// 动作位叠加到第 k 槽位（列宽 × 栏内高；圆底垂直居中；**不参与** B15 收缩与展开动画）。
+  ///
+  /// `GeometryReader` 只做定位（不包内容、不改布局流）：槽位中心 = k 个 Tab 宽 + 半个槽位宽。
+  /// **x 一律按 leading 量测**（`slotIndex` 的"左侧 Tab 数"在 RTL 下仍按逻辑顺序解释，docs/15 §11.7）：
+  /// SwiftUI 在 RTL 下会镜像 `.position` 的 x（2026-11-29 实测：RTL 子树里 x 从 leading 边量起），
+  /// 因此这里**不手工镜像**，否则会镜像两次。
+  /// 动作位自身不占布局宽度 ⇒ Tab 宽度仍 = (内容宽 − 44) / n（设计 34 §6）。
+  private func accessoryOverlay(_ accessory: WDTabBarAccessory) -> some View {
+    GeometryReader { proxy in
+      WDTabBarAccessoryButton(accessory: accessory, rowHeight: proxy.size.height)
+        .position(
+          x: Self.accessoryCenterX(
+            rowWidth: proxy.size.width,
+            itemCount: items.count,
+            slotIndex: Self.resolvedSlotIndex(accessory.slotIndex, itemCount: items.count)
+          ),
+          y: proxy.size.height / Self.half
+        )
     }
   }
 
@@ -179,6 +258,33 @@ public struct WDTabBar: View {
     Self.isCollapsed(scrollOffsetY: scrollOffsetY)
   }
 
+  /// 动作位落位的槽位下标（设计 34 §6 / docs/15 §6.1）：缺省 `floor(n/2)`，越界夹取到 0…n。
+  ///
+  /// 语义 = **动作位左侧的 Tab 数**（逻辑顺序，不是视觉格序号）；RTL 下解释不变（镜像由布局方向负责）。
+  static func resolvedSlotIndex(_ slotIndex: Int?, itemCount: Int) -> Int {
+    let fallback = max(itemCount, 1) / 2  // wd-structure-check:disable R7 — floor(n/2)
+    return min(max(slotIndex ?? fallback, 0), max(itemCount, 0))
+  }
+
+  /// Tab 宽公式（设计 34 §6）：动作位是**固定列**，n 个 Tab 在剩余宽度里等分。
+  ///
+  /// `contentWidth` = 胶囊内容宽（iOS = 屏宽 − 2×space.5 − 2×space.3 = W − 48）。
+  /// 例：320 / n=5 ⇒ (320 − 48 − 44) / 5 = **45.6**（与设计矩阵 §7.3 一致）。
+  static func tabWidth(contentWidth: CGFloat, itemCount: Int) -> CGFloat {
+    let count = max(itemCount, 1)
+    return max(contentWidth - Self.accessorySlot, 0) / CGFloat(count)
+  }
+
+  /// 动作位中心 x（局部坐标，**从 leading 边量起**）：槽位中心 = k 个 Tab 宽 + 半个槽位宽。
+  ///
+  /// RTL 由 SwiftUI 的 `.position` 自己镜像（见 `accessoryOverlay` 注释），本函数不区分方向。
+  static func accessoryCenterX(
+    rowWidth: CGFloat, itemCount: Int, slotIndex: Int
+  ) -> CGFloat {
+    Self.tabWidth(contentWidth: rowWidth, itemCount: itemCount) * CGFloat(slotIndex)
+      + Self.accessorySlot / Self.half
+  }
+
   /// 运行时是否支持玻璃（iOS 26+；DF-10 默认执行项 = 17–25 纯色降级）。
   private static func runtimeSupportsGlass() -> Bool {
     if #available(iOS 26.0, *) { return true }
@@ -202,6 +308,10 @@ public struct WDTabBar: View {
   private static let collapseThreshold: CGFloat = 17  // wd-structure-check:disable R7 — 设计未给值
   /// 收起态胶囊的高度上限 = 令牌 56（只挡标签行，图标与圆点在 56 内的上部，不被切）。
   private static let collapsedCapsuleLimit: CGFloat = WDSize.tabbarHeight
+  /// 动作位列宽 = 44（设计 34 §3「附属动作位列宽 iOS 44」；与 `size.touch-target-min-ios` 同值）。
+  static let accessorySlot: CGFloat = 44  // wd-structure-check:disable R7 — 设计 34 §3
+  /// 二分之一（槽位中心与垂直居中的换算分母）。
+  private static let half: CGFloat = 2  // wd-structure-check:disable R7 — 换算分母
 }
 
 /// 角标并入宿主朗读（设计 34 §10）：有角标时给整项挂 `accessibilityValue`。

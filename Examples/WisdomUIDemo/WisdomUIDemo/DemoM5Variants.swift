@@ -153,11 +153,15 @@ struct DemoM5VariantsSection: View {
         }
       }
     case .tabBar:
-      DemoSection("3 项 / 带角标", subtitle: "浅色玻璃强档；深色由组件自动改不透明表面。") {
+      DemoSection(
+        "3 项 / 带角标 / 附属动作位",
+        subtitle: "浅色玻璃强档；深色由组件自动改不透明表面。附属动作位（0.2.0）点击只执行本行动作、不改选中项。"
+      ) {
         VStack(alignment: .leading, spacing: WDSpacing.s5) {
           WDTabBar(items: Self.tabItems, selection: .constant("today"))
           WDTabBar(items: Self.tabItems, selection: .constant("tasks"))
             .environment(\.colorScheme, .dark)
+          DemoTabBarAccessorySample()
         }
       }
     case .toolbar:
@@ -369,6 +373,56 @@ struct DemoM5StatesSection: View {
         ])
     default:
       EmptyView()
+    }
+  }
+}
+
+/// N1 附属动作位的 demo 样本（0.2.0）：默认槽位 / 禁用 / B15 收起 三档。
+///
+/// XCUITest（\`TabBarAccessoryUITests\`）按这些 identifier 断言语义树与几何：
+/// 胶囊容器 → **一个** tab 组容器（m 个 Button）+ **同级**动作位 Button。
+private struct DemoTabBarAccessorySample: View {
+  @State private var selection = "home"
+  @State private var lastAction = "-"
+
+  private let items: [WDTabBarItem] = [
+    WDTabBarItem(id: "home", icon: .home, label: Text(verbatim: "首页")),
+    WDTabBarItem(id: "calendar", icon: .calendar, label: Text(verbatim: "日历")),
+    WDTabBarItem(id: "members", icon: .members, label: Text(verbatim: "成员")),
+    WDTabBarItem(id: "profile", icon: .profile, label: Text(verbatim: "我的")),
+  ]
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: WDSpacing.s3) {
+      Text(verbatim: "附属动作位 last=\(lastAction)")
+        .wdFont(WDType.caption2)
+        .foregroundStyle(.secondary)
+        .accessibilityIdentifier("tabbar-accessory-last")
+
+      WDTabBar(
+        items: items, selection: $selection,
+        accessory: WDTabBarAccessory(icon: .add, label: Text(verbatim: "记一下")) {
+          lastAction = "记一下"
+        }
+      )
+      .accessibilityIdentifier("tabbar-accessory")
+
+      WDTabBar(
+        items: items, selection: $selection,
+        accessory: WDTabBarAccessory(
+          icon: .add, label: Text(verbatim: "记一下（禁用）"), isEnabled: false
+        ) { lastAction = "禁用被触发" }
+      )
+      .accessibilityIdentifier("tabbar-accessory-disabled")
+
+      WDTabBar(
+        items: items, selection: $selection,
+        accessory: WDTabBarAccessory(icon: .add, label: Text(verbatim: "记一下（收起）")) {
+          lastAction = "收起位"
+        }
+      )
+      .wdScrollOffsetY(60)
+      .accessibilityIdentifier("tabbar-accessory-collapsed")
     }
   }
 }

@@ -22,7 +22,7 @@
   "status": {
     "effective": "experimental",
     "declared": "experimental",
-    "reason": "Recomputed from evidence by validate_provider.js: 83 cards=discovered, consumer build+typecheck passed, UI matrix blocked, library gate not-run. Baseline iOS 6c67b27761406d94503b6b21d428105b22369fdb, api 5bdd7cff, 38 components; contentHash covers the content commit only (metadata excluded).",
+    "reason": "Recomputed from evidence by validate_provider.js: 85 cards=discovered, consumer build+typecheck passed, library gate passed, manual/device checks unverified. Pinned 0.1.1 (6c67b27, api 5bdd7cff); +2 uncommitted 0.2.0 accessory cards (api fabc9aa9) => snapshot=stale.",
     "evidenceRefs": [
       "api/WisdomUI.api.json",
       "ai/skill-provider/api-cards/index.json",

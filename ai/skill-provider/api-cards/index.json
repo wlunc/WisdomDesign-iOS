@@ -82,7 +82,9 @@
     "WDSwitch.description.json",
     "WDSwitch.main.json",
     "WDSwitch.onWriteFailure.json",
+    "WDTabBar.accessory.json",
     "WDTabBar.main.json",
+    "WDTabBarAccessory.main.json",
     "WDTextField.main.json",
     "WDTextFieldAppearance.json",
     "WDToolbar.main.json"

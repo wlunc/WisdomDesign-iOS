@@ -5,7 +5,7 @@
   "apiEvidenceMinimumScope": "golden-page",
   "apiEvidenceMinimumNote": "The minimum applies to API usage in the golden page/consumer build; individual API cards remain 'discovered' (public symbol graph only).",
   "statusPolicy": "effective status is recomputed by ai/skill-provider/validate_provider.js from card/capability/verification evidence; no self-verified claim.",
-  "updatedAt": "2026-11-27T20:00:00+08:00",
+  "updatedAt": "2026-11-29T21:50:00+08:00",
   "commands": [
     {
       "id": "ios-consumer-xcodebuild-release",
@@ -63,7 +63,7 @@
     "computedBy": "ai/skill-provider/validate_provider.js",
     "command": "node iOS/ai/skill-provider/validate_provider.js",
     "cwd": ".",
-    "computedAt": "2026-11-29T00:25:00+08:00",
+    "computedAt": "2026-11-29T21:50:00+08:00",
     "derivedEffective": "experimental",
     "inputs": [
       "api-cards/index.json + api-cards/*.json evidence",
@@ -75,15 +75,18 @@
     "ci": "exempt-registered — see ciIntegration and CI-INTEGRATION.md"
   },
   "snapshot": {
-    "status": "current",
+    "status": "stale",
     "baselineCommit": "6c67b27761406d94503b6b21d428105b22369fdb",
     "baselineDirty": false,
     "baselineDirtyFiles": [],
     "baselineApiSnapshotSha256": "5bdd7cffc3dd20f39c3a62b797909a83f1eec2c0c3d1e480d1f6c604a3357100",
-    "currentRepoHead": "6c67b27761406d94503b6b21d428105b22369fdb",
-    "currentApiSnapshotSha256": "5bdd7cffc3dd20f39c3a62b797909a83f1eec2c0c3d1e480d1f6c604a3357100",
-    "replayCommand": "node iOS/ai/skill-provider/api-cards/generate_api_cards.js",
+    "currentRepoHead": "a53d5843661aee25bee038b8dbadb9c44694c1cc",
+    "currentApiSnapshotSha256": "fabc9aa9dff3a90f1bf66bea94c322350a0eb99e9ff619cca7c2bf01f525e810",
+    "staleReason": "The working tree carries the uncommitted 0.2.0 N1 accessory API (1463 symbols, api fabc9aa9; +WDTabBarAccessory +WDTabBar.init(items:selection:accessory:) = +8 symbols). No 0.2.0 content commit/tag exists yet, so the 85-card set is ahead of the pinned 0.1.1 baseline (5bdd7cff, 83 cards).",
+    "replayCommand": "node iOS/ai/skill-provider/api-cards/generate_api_cards.js --api <tag 0.1.1 checkout>/api/WisdomUI.api.json --out <tmp>  # baseline replay: 83 cards, byte-identical to the 0.1.1 set",
     "replayExitCode": 0,
+    "candidateReplayCommand": "node iOS/ai/skill-provider/api-cards/generate_api_cards.js  # candidate: 85 cards in tree",
+    "candidateReplayExitCode": 0,
     "toolchain": {
       "xcode": "27.2",
       "build": "27B52",
@@ -104,7 +107,7 @@
     "note": "dist/ai-skill/v1.0.0 is a core-only build (packages/wisdom-page-core.zip); the iOS provider payload is not embedded there yet, so the old wisdom-page-ios manifest audit no longer applies. Pipeline owner rebuilds platform payloads after this re-baseline."
   },
   "apiCardCoverage": {
-    "cards": 83,
+    "cards": 85,
     "catalogComponentsTotal": 38,
     "catalogComponentsWithCards": 37,
     "catalogComponentsWithoutCards": 1,
@@ -151,7 +154,7 @@
     "withoutCards": [
       "WDAssigneePicker"
     ],
-    "note": "37/38 catalog components have API cards (3 new WDStatusSelector cards + the 18-A row variant card under component WDListRow) plus 5 Foundation entry points. WDAssigneePicker still has no card in this slice; a page needing it must stop rather than guess the signature."
+    "note": "37/38 catalog components have API cards (3 new WDStatusSelector cards + the 18-A row variant card under component WDListRow) plus 5 Foundation entry points. WDAssigneePicker still has no card in this slice; a page needing it must stop rather than guess the signature. 85 cards = 83 pinned-baseline cards + 2 0.2.0 candidate cards (WDTabBar.accessory + WDTabBarAccessory.main, both component=WDTabBar, snapshot=stale); the accessory adds no catalog component, so coverage stays 37/38 and foundationEntryPoints stays 5."
   },
   "ciIntegration": {
     "status": "exempt-registered",

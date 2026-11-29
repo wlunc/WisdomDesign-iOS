@@ -1069,3 +1069,115 @@ private enum AuditExceptions {
     return nil
   }
 }
+
+/// N1 附属动作位（0.2.0）：demo 详情页上的语义树 / 槽位几何 / 交互断言（对齐 T3 口径）。
+///
+/// 断言口径（任务 t6）：
+/// - 胶囊容器**恰好 2 个**语义子元素 = 1 个 tab 组容器（m 个 Button）+ 1 个动作位 Button；
+/// - 组内计数 = m（动作位**不**计入）；动作位不在 selectedButtons、类型 = button；
+/// - 动作位中心落在 44pt 槽位（±1pt），不与相邻 Tab 重叠；
+/// - 点击动作位 → 执行动作、`selection` 不变；禁用 → 在树里、不可用、点击无效果；
+/// - B15（默认字号）：收起/展开的动作位尺寸与槽位 x 不变（±1pt）；
+/// - **不断言** tab / tabGroup 角色（全屏为 0，F5 平台限制），也不依赖 sortPriority。
+final class TabBarAccessoryUITests: XCTestCase {
+  override func setUp() {
+    continueAfterFailure = false
+  }
+
+  func testAccessorySemanticsGeometryAndInteraction() {
+    let app = XCUIApplication()
+    app.launch()
+
+    let row = app.buttons["component-row-WDTabBar"]
+    XCTAssertTrue(row.waitForExistence(timeout: 30), "WDTabBar 行未出现")
+    row.tap()
+    XCTAssertTrue(app.navigationBars["WDTabBar"].waitForExistence(timeout: 20), "详情页未出现")
+
+    let bar = app.descendants(matching: .any).matching(identifier: "tabbar-accessory").firstMatch
+    XCTAssertTrue(bar.waitForExistence(timeout: 20), "动作位栏未出现")
+    let accessory = app.buttons["记一下"]
+    scrollToHittable(app, accessory)
+
+    // ① 语义树：胶囊 → 一个 tab 组容器（m 个 Button）+ 一个同级动作位 Button
+    let children = bar.children(matching: .any).allElementsBoundByIndex
+    XCTAssertEqual(children.count, 2, "胶囊子元素应为一个 tab 组容器 + 一个动作位")
+    let group = children.first { $0.descendants(matching: .button).count > 0 }
+    XCTAssertNotNil(group, "缺少 tab 组容器")
+    let tabs = group?.descendants(matching: .button).allElementsBoundByIndex ?? []
+    XCTAssertEqual(tabs.count, 4, "组内计数 = m（动作位不计入）")
+    XCTAssertTrue(accessory.exists, "动作位按钮未出现")
+    XCTAssertEqual(accessory.elementType, .button, "动作位必须是 button（不是 tab）")
+    XCTAssertFalse(accessory.isSelected, "动作位不得有选中态")
+
+    // ② 槽位几何：中心 = 第 2 格 + 半个槽位（±1pt）；不与相邻 Tab 重叠
+    let expandedAccessoryFrame = accessory.frame
+    var expandedGroupMinX: CGFloat = 0
+    if let group {
+      let cell = (group.frame.width - 44) / 4
+      XCTAssertEqual(
+        accessory.frame.midX, group.frame.minX + cell * 2 + 22, accuracy: 1.0,
+        "动作位中心须落在 44pt 槽位")
+      expandedGroupMinX = group.frame.minX
+      for tab in tabs {
+        let overlap = accessory.frame.intersection(tab.frame)
+        XCTAssertTrue(overlap.isNull || overlap.width <= 1.0, "动作位不得压住 Tab：\(tab.label)")
+      }
+    }
+    let expandedOffsetX = expandedAccessoryFrame.midX - expandedGroupMinX
+
+    // ③ 点击：执行动作；selection 不变
+    let lastLabel = app.staticTexts["tabbar-accessory-last"]
+    let selectedBefore = tabs.filter { $0.isSelected }.map { $0.label }
+    XCTAssertEqual(selectedBefore.count, 1, "选中项应当有且只有一个")
+    let before = lastLabel.label
+    accessory.tap()
+    XCTAssertNotEqual(lastLabel.label, before, "动作位必须执行调用方动作")
+    let selectedAfter = (group?.descendants(matching: .button).allElementsBoundByIndex ?? [])
+      .filter { $0.isSelected }.map { $0.label }
+    XCTAssertEqual(selectedAfter, selectedBefore, "动作位不得改变选中项")
+
+    // ④ 禁用：仍在树里、读作不可用、点击无效果
+    let disabled = app.buttons["记一下（禁用）"]
+    scrollToHittable(app, disabled)
+    XCTAssertTrue(disabled.exists, "禁用动作位不得隐藏")
+    XCTAssertFalse(disabled.isEnabled, "禁用动作位必须读作不可用")
+    let beforeDisabled = lastLabel.label
+    disabled.tap()
+    XCTAssertEqual(lastLabel.label, beforeDisabled, "禁用动作位不得执行动作")
+
+    // ⑤ B15：展开 / 收起 的动作位尺寸与槽位 x 一致（默认字号，±1pt）
+    let collapsedBar = app.descendants(matching: .any)
+      .matching(identifier: "tabbar-accessory-collapsed").firstMatch
+    let collapsedAccessory = app.buttons["记一下（收起）"]
+    scrollToHittable(app, collapsedAccessory)
+    if collapsedBar.exists, collapsedAccessory.exists {
+      let collapsedGroup = collapsedBar.children(matching: .any).allElementsBoundByIndex
+        .first { $0.descendants(matching: .button).count > 0 }
+      XCTAssertEqual(
+        expandedAccessoryFrame.width, collapsedAccessory.frame.width, accuracy: 1.0,
+        "收起不得改变动作位宽度")
+      XCTAssertEqual(
+        expandedAccessoryFrame.height, collapsedAccessory.frame.height, accuracy: 1.0,
+        "收起不得改变动作位高度")
+      if let collapsedGroup {
+        let collapsedOffsetX = collapsedAccessory.frame.midX - collapsedGroup.frame.minX
+        XCTAssertEqual(expandedOffsetX, collapsedOffsetX, accuracy: 1.0, "收起不得改变槽位 x")
+      }
+    }
+
+    // ⑥ 平台限制复核：全屏没有 tab / tabGroup 角色（F5）
+    XCTAssertEqual(app.descendants(matching: .tab).count, 0, "iOS 无 tab trait（F5）")
+    XCTAssertEqual(app.descendants(matching: .tabGroup).count, 0, "iOS 无 tablist trait（F5）")
+  }
+
+  /// 滚动到元素可点（详情页是 ScrollView；动作位样本在「档位/形态」段）。
+  private func scrollToHittable(
+    _ app: XCUIApplication, _ element: XCUIElement, maxSwipes: Int = 8
+  ) {
+    var attempts = 0
+    while !(element.exists && element.isHittable), attempts < maxSwipes {
+      app.swipeUp()
+      attempts += 1
+    }
+  }
+}

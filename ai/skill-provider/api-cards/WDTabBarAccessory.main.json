@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "platform": "ios",
+  "component": "WDTabBar",
+  "canonicalParam": "accessory",
+  "symbol": "WDTabBarAccessory.init(icon:label:slotIndex:isEnabled:action:)",
+  "signature": "@MainActor init(icon: WDIconName, label: Text, slotIndex: Int? = nil, isEnabled: Bool = true, action: @escaping () -> Void)",
+  "callShape": "WDTabBarAccessory(icon: .add, label: Text(verbatim: \"记一下\"), slotIndex: 2, action: {})",
+  "evidence": "discovered",
+  "sourceRefs": [
+    "api/WisdomUI.api.json#WDTabBarAccessory.init(icon:label:slotIndex:isEnabled:action:)",
+    "ai/skill-provider/api-cards/SOURCES.json#/baseline/apiSnapshotSha256"
+  ],
+  "limitations": [
+    "Public symbol graph only; overloads and associated types preserved verbatim.",
+    "iOS label mapping: icon/label/slotIndex/isEnabled/action",
+    "值类型（0.2.0 候选，未随 0.1.1 发布）：icon/label/slotIndex/isEnabled/action，@MainActor，未声明 Equatable/Sendable。",
+    "label 必填（Text，2–6 字动词短语，由调用方给；库内零文案）——缺失即无名称按钮，API 不给 nil 兜底（F-08/L-B）。",
+    "slotIndex 省略时取 floor(n/2)，组件内夹取到 0…n；isEnabled 省略时为 true，禁用不隐藏、保留可读性且不可激活。",
+    "action 是单一动作：不改变 WDTabBar.selection、不切换页面、不重置导航栈；无圆底放大成面板的联动动画。",
+    "未做 consumer build / UI 矩阵验证（0.2.0 候选）；真机 VoiceOver 朗读与视觉截图仍为未验证。"
+  ]
+}

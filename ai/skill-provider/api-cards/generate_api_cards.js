@@ -2,11 +2,20 @@
 /**
  * Generate the iOS API cards from the checked-in public API snapshot only.
  *
- * The pins below name the baseline this card set belongs to: iOS commit 201d2d35
- * (0.1.0 provider release, 83 cards, 38 semantic components) with
+ * The pins below name the baseline this card set belongs to: iOS content commit 6c67b27
+ * (tag 0.1.1, provider release 0.1.1, 83 cards, 38 semantic components) with
  * apiSnapshotSha256=5bdd7cff… and generatedIconNamesSha256=fc89ad39… (47 icons).
  * Regenerating from any other API/icon pair fails on purpose instead of silently
  * producing a card set that no commit can reproduce; see ai/skill-provider/SNAPSHOT.md.
+ *
+ * 0.2.0 candidate snapshot: the N1 working tree adds WDTabBarAccessory plus
+ * WDTabBar.init(items:selection:accessory:). That content has no commit yet, so its API
+ * hash is pinned separately as CANDIDATE_API_SHA and the resulting 85-card set is
+ * declared stale in SOURCES.json and SNAPSHOT.md. Both directions stay reproducible:
+ *   baseline  (api blob of tag 0.1.1) -> 83 cards, byte-identical to the 0.1.1 set
+ *   candidate (current working tree)  -> 85 cards = the 83 + 2 candidate cards
+ * At the 0.2.0 re-baseline the candidate pin becomes EXPECTED_API_SHA and the
+ * "candidate" markers below are dropped in the same change.
  *
  * Usage:
  *   node ai/skill-provider/api-cards/generate_api_cards.js [--api PATH] [--out DIR]
@@ -26,10 +35,19 @@ const API = path.join(ROOT, "api", "WisdomUI.api.json");
 const OUT = path.join(ROOT, "ai", "skill-provider", "api-cards");
 const EXPECTED_API_SHA = "5bdd7cffc3dd20f39c3a62b797909a83f1eec2c0c3d1e480d1f6c604a3357100";
 const EXPECTED_ICON_SHA = "fc89ad39b8429e7c187c5ee1ce5941875af1d8ba6a5a5da91245701557a7b959";
+// 0.2.0 candidate (uncommitted N1 accessory work, 1463 symbols). This pin is replaced by
+// EXPECTED_API_SHA at the 0.2.0 re-baseline; it is not a release baseline.
+const CANDIDATE_API_SHA = "fabc9aa9dff3a90f1bf66bea94c322350a0eb99e9ff619cca7c2bf01f525e810";
 // All cards point at the same pinned snapshot evidence (M0 baseline); the
 // canonical per-card symbol evidence is the api/WisdomUI.api.json entry.
 const SOURCE_REF_SNAPSHOT = "ai/skill-provider/api-cards/SOURCES.json#/baseline/apiSnapshotSha256";
 
+// Card specs: [name, component, canonicalParam, symbol, label mapping, callShape, limitations,
+// snapshot?, candidateOnlyLimitations?].
+// - snapshot "candidate" marks a card that only belongs to the 0.2.0 candidate set; it is
+//   skipped when the pinned 0.1.1 baseline is replayed, so that replay stays byte-identical.
+// - candidateOnlyLimitations are appended only in candidate mode, for the same reason: the
+//   baseline card set must remain exactly reproducible from tag 0.1.1.
 const CARD_SPECS = [
   ["WDButton.main","WDButton","label","WDButton.init(_:variant:size:isLoading:loadingAccessibilityText:leadingIcon:trailingIcon:action:)","unlabeled LocalizedStringKey + real labels","WDButton(\"新建\", variant: .filled, action: {})",["Three real overloads exist; this is the LocalizedStringKey overload."]],
   ["WDButton.viewBuilder","WDButton","label","WDButton.init(variant:size:isLoading:loadingAccessibilityText:leadingIcon:trailingIcon:action:label:)","@ViewBuilder label closure","WDButton(variant: .tonal) { Text(verbatim: label) }",[]],
@@ -97,7 +115,7 @@ const CARD_SPECS = [
   ["WDProgressRing.main","WDProgressRing","value","WDProgressRing.init(value:size:label:valueText:)","value/size/label/valueText","WDProgressRing(value: 0.8, size: .standard)",[]],
   ["WDSearchField.main","WDSearchField","text","WDSearchField.init(text:placeholder:leadingIcon:clearAccessibilityLabel:onSubmit:resultCount:announcer:)","text/placeholder/leadingIcon/clearAccessibilityLabel/onSubmit","WDSearchField(text: $query, placeholder: Text(verbatim: \"Search\"), clearAccessibilityLabel: clearLabel)",[]],
   ["WDSearchField.cancel","WDSearchField","onCancel","WDSearchField.init(text:placeholder:leadingIcon:clearAccessibilityLabel:cancelLabel:onCancel:onSubmit:resultCount:announcer:)","text/placeholder/leadingIcon/clearAccessibilityLabel/cancelLabel/onCancel/onSubmit","WDSearchField(text: $query, placeholder: placeholder, clearAccessibilityLabel: clearLabel, cancelLabel: cancelLabel, onCancel: { dismiss() })",[]],
-  ["WDTabBar.main","WDTabBar","selection","WDTabBar.init(items:selection:)","items/selection","WDTabBar(items: items, selection: $current)",[]],
+  ["WDTabBar.main","WDTabBar","selection","WDTabBar.init(items:selection:)","items/selection","WDTabBar(items: items, selection: $current)",[],undefined,["0.2.0 候选：另有 init(items:selection:accessory:) 动作位重载（见 WDTabBar.accessory 与 WDTabBarAccessory.main 卡）；本卡签名与默认路径不变。"]],
   ["WDToolbar.main","WDToolbar","items","WDToolbar.init(items:accessibilityLabel:overflowAccessibilityLabel:showsTooltips:)","items/accessibilityLabel/overflowAccessibilityLabel/showsTooltips","WDToolbar(items: items, accessibilityLabel: label)",[]],
   ["WDNavigationBar.main","WDNavigationBar","title","WDNavigationBar.init(title:mode:style:backAccessibilityLabel:onBack:actions:followsScroll:)","title/mode/style/backAccessibilityLabel/onBack/actions","WDNavigationBar(title: Text(verbatim: \"Tasks\"), onBack: { dismiss() })",[]],
   ["WDPicker.main","WDPicker","selection","WDPicker.init(selection:label:options:placeholder:style:)","selection/label/options/placeholder/style","WDPicker(selection: $choice, label: label, options: options)",[]],
@@ -115,6 +133,11 @@ const CARD_SPECS = [
   ["WDStatusSelector.option","WDStatusSelector","options","WDStatusOption.init(id:label:icon:tone:)","id/label/icon/tone","WDStatusOption(id: \"available\", label: Text(verbatim: label), icon: .statusAvailable, tone: .success)",["Value type for WDStatusSelector.options; Identifiable by id (String), Equatable, Sendable."]],
   ["WDStatusSelector.tone","WDStatusSelector","options","WDStatusTone","enum success / warning / danger","WDStatusTone.success",["String rawValue + CaseIterable + Sendable; a new case is source-breaking (F-20).","Tone selects status.<tone> / status-soft.<tone>; semantic colors are never placed on glass."]],
   ["WDListRowWithAccessory.main","WDListRow","accessory","WDListRowWithAccessory.init(title:subtitle:leading:isSelected:swipeAction:showsSeparator:action:accessory:)","title/subtitle/leading/isSelected/swipeAction/showsSeparator/action/@ViewBuilder accessory","WDListRowWithAccessory(title: Text(verbatim: title), leading: .icon(.task)) { WDStatusSelector(options: options, selection: $selection, label: label) }",["Generic Accessory: View. Contract family = WDListRow, variant 18-A (contracts/WDListRowWithAccessory.yaml) - it is not a new catalog component.","Row action covers the text area only; the accessory stays independently operable (two accessibility focus targets)."]],
+  // --- 0.2.0 candidate specs: N1 accessory (WDTabBar value type + new overload) ---
+  // Component stays WDTabBar: the accessory is a slot/value type of the tab bar, not a 39th
+  // catalog component (contracts/WDTabBar.yaml, D-2/A2). Both cards are candidate-only.
+  ["WDTabBar.accessory","WDTabBar","accessory","WDTabBar.init(items:selection:accessory:)","items/selection/accessory","WDTabBar(items: items, selection: $current, accessory: WDTabBarAccessory(icon: .add, label: Text(verbatim: \"记一下\"), action: {}))",["动作位重载（0.2.0 候选，未随 0.1.1 发布）：只新增 init(items:selection:accessory:)，旧 init 签名与默认路径不变（contracts/WDTabBar.yaml，A2）。","accessory 无默认值：必须显式走本重载；不给旧 init 追加带默认值的参数，也不做独立 composite（拿不到栏内第 k 格）。","动作位占第 k 格间隔（k 缺省 floor(n/2)、越界夹取）：Tab 仍单行等分，动作位叠加定位，默认字号单行时不改变栏高。","语义：胶囊容器 → 一个 tab 组容器（m 个 tab）+ 同级 button；动作位不计数、不标 selected，读「label，按钮」，禁用读「label，不可用」。","点击只执行调用方 action：不切换页面、不改 selection、不滚动内容；面板关闭后的焦点归还属调用方职责。","未做 consumer build / UI 矩阵验证（0.2.0 候选）；使用前先确认发布版本。"],"candidate"],
+  ["WDTabBarAccessory.main","WDTabBar","accessory","WDTabBarAccessory.init(icon:label:slotIndex:isEnabled:action:)","icon/label/slotIndex/isEnabled/action","WDTabBarAccessory(icon: .add, label: Text(verbatim: \"记一下\"), slotIndex: 2, action: {})",["值类型（0.2.0 候选，未随 0.1.1 发布）：icon/label/slotIndex/isEnabled/action，@MainActor，未声明 Equatable/Sendable。","label 必填（Text，2–6 字动词短语，由调用方给；库内零文案）——缺失即无名称按钮，API 不给 nil 兜底（F-08/L-B）。","slotIndex 省略时取 floor(n/2)，组件内夹取到 0…n；isEnabled 省略时为 true，禁用不隐藏、保留可读性且不可激活。","action 是单一动作：不改变 WDTabBar.selection、不切换页面、不重置导航栈；无圆底放大成面板的联动动画。","未做 consumer build / UI 矩阵验证（0.2.0 候选）；真机 VoiceOver 朗读与视觉截图仍为未验证。"],"candidate"],
 ];
 
 function sha256(filePath) {
@@ -137,10 +160,33 @@ function usage() {
   return "usage: generate_api_cards.js [-h] [--api API] [--out OUT]";
 }
 
+// Snapshot resolution: a card set may only come from a pinned public API snapshot.
+// The icon generator is identical in both snapshots (N1 added no icon), so it is checked
+// against EXPECTED_ICON_SHA in both modes.
+function resolveSnapshot(apiSha, iconSha) {
+  if (iconSha !== EXPECTED_ICON_SHA) {
+    console.error("public snapshot drift: icon=" + iconSha + " (pinned " + EXPECTED_ICON_SHA
+      + "); regenerate from a pinned snapshot (see ai/skill-provider/SNAPSHOT.md)");
+    process.exit(1);
+  }
+  if (apiSha === EXPECTED_API_SHA) {
+    return {name: "baseline", includeCandidate: false, label: "0.1.1 baseline (tag 0.1.1)"};
+  }
+  if (apiSha === CANDIDATE_API_SHA) {
+    return {name: "candidate", includeCandidate: true, label: "0.2.0 candidate (uncommitted N1, declared stale)"};
+  }
+  console.error("public snapshot drift: api=" + apiSha + " is neither the 0.1.1 baseline ("
+    + EXPECTED_API_SHA + ") nor the 0.2.0 candidate (" + CANDIDATE_API_SHA
+    + "); regenerate from a pinned snapshot (see ai/skill-provider/SNAPSHOT.md)");
+  process.exit(1);
+}
+
 function printHelp() {
   console.log(usage());
   console.log("");
-  console.log("Generate the 33 iOS API cards from the pinned public API snapshot.");
+  console.log("Generate the pinned iOS API card set from the public API snapshot.");
+  console.log("  baseline snapshot (tag 0.1.1 api blob) -> 83 cards");
+  console.log("  candidate snapshot (0.2.0 N1 working tree) -> 85 cards (2 candidate cards)");
   console.log("");
   console.log("options:");
   console.log("  -h, --help  show this help message and exit");
@@ -191,25 +237,22 @@ function main() {
   const outDir = path.resolve(process.cwd(), args.out);
   const apiSha = sha256(apiPath);
   const iconSha = sha256(path.join(ROOT, "Sources", "WisdomUI", "Foundation", "generated", "WDIconName.swift"));
-  if (apiSha !== EXPECTED_API_SHA || iconSha !== EXPECTED_ICON_SHA) {
-    console.error("public snapshot drift: api=" + apiSha + " icon=" + iconSha
-      + "; regenerate from the baseline snapshot (see ai/skill-provider/SNAPSHOT.md)");
-    process.exit(1);
-  }
+  const snapshot = resolveSnapshot(apiSha, iconSha);
+  const specs = CARD_SPECS.filter((spec) => spec[7] !== "candidate" || snapshot.includeCandidate);
   const payload = JSON.parse(fs.readFileSync(apiPath, "utf8"));
   const byPath = new Map();
   for (const item of payload.symbols) {
     if (!byPath.has(item.path)) byPath.set(item.path, []);
     byPath.get(item.path).push(item);
   }
-  const missing = CARD_SPECS.filter((spec) => !byPath.has(spec[3])).map((spec) => spec[3]);
+  const missing = specs.filter((spec) => !byPath.has(spec[3])).map((spec) => spec[3]);
   if (missing.length > 0) {
-    console.error("missing public symbols: " + missing.join(", "));
+    console.error("missing public symbols (" + snapshot.name + " snapshot): " + missing.join(", "));
     process.exit(1);
   }
   fs.mkdirSync(outDir, {recursive: true});
   const names = [];
-  for (const [name, component, canonical, symbolPath, label, call, limits] of CARD_SPECS) {
+  for (const [name, component, canonical, symbolPath, label, call, limits, , candidateLimits] of specs) {
     const found = byPath.get(symbolPath);
     const publicDecls = found.filter((item) => item.access === "public").map((item) => item.decl);
     const decls = publicDecls.length > 0 ? publicDecls : found.map((item) => item.decl);
@@ -228,7 +271,8 @@ function main() {
       sourceRefs: ["api/WisdomUI.api.json#" + symbolPath, SOURCE_REF_SNAPSHOT],
       limitations: ["Public symbol graph only; overloads and associated types preserved verbatim."]
         .concat(["iOS label mapping: " + label])
-        .concat(limits),
+        .concat(limits)
+        .concat(snapshot.includeCandidate ? (candidateLimits || []) : []),
     };
     fs.writeFileSync(path.join(outDir, name + ".json"), JSON.stringify(card, null, 2) + "\n", "utf8");
     names.push(name + ".json");
@@ -241,7 +285,7 @@ function main() {
   };
   fs.writeFileSync(path.join(outDir, "index.json"), JSON.stringify(index, null, 2) + "\n", "utf8");
   console.log("wrote " + names.length + " API cards to " + path.normalize(args.out)
-    + " (api sha256=" + apiSha + ")");
+    + " (snapshot=" + snapshot.name + ": " + snapshot.label + ", api sha256=" + apiSha + ")");
 }
 
 main();

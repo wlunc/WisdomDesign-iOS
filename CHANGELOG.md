@@ -7,6 +7,33 @@
 
 ## [Unreleased]
 
+### Added
+
+- **N1 附属动作位 iOS 实装（`WDTabBarAccessory` + `WDTabBar.init(items:selection:accessory:)`；2026-11-29 裁决 D-2）**：
+  值类型 `WDTabBarAccessory`（`icon` / `label: Text`（必填）/ `slotIndex: Int?`（缺省 `floor(n/2)`，越界夹取 0…n）/
+  `isEnabled: Bool = true` / `action`）+ **新增重载**；**旧 `init(items:selection:)` 签名一字不改**，
+  `accessory = nil` 等价旧路径（同一快照漂移量在 HEAD 与本实现上**逐位相同** ⇒ 本改动未改旧路径像素）。
+  - **布局**：Tab 仍是一行（n 个等分，宽 `(内容宽 − 44)/n`），第 k 槽位留 44pt 间隔，动作位用 `overlay` 叠加到该间隔
+    （不拆左/右两组、不作为行容器第 n+1 个子元素；T3 原型结论）。
+  - **语义**：胶囊容器 `.contain` → **一个** tab 组容器 `.contain`（m 个 Tab）+ **同级**动作位 `Button`；
+    动作位不挂 `selected` / `tab`、不计入 m；禁用走 `.disabled`（读「不可用」、不激活、无触觉）。
+  - **视觉/动效**：44 实心圆 `text.brand` + 24 图标（浅 `text.on-dark` / 深 `text.on-light-primary`）；
+    按下 0.97/100ms，减弱动态改 150ms 亮度 96%（不位移）；聚焦环 3pt/32%/160ms（复用 `WDFocusRing`）；无阴影/角标/loading。
+  - **B15**：动作位不参与收缩动画；默认字号下展开/收起坐标与尺寸不变（实测 offX/offY/w/h 差 0.0pt），
+    AX3/两行只保证「无横向 reflow + 圆底垂直居中」（docs/15 §7.6）。
+  - **API**：`api/WisdomUI.api.json` **1455 → 1463 符号（+8 / −0）**，`Scripts/dump-api.sh --update` 显式更新、复跑零 diff
+    （新增 = `WDTabBarAccessory` 类型 + 其 6 个成员 + 新重载）。**源码兼容**（纯追加，无改名/删除/默认值变更），
+    但按 `docs/SPEC.md` §2.9 规则 1 破坏符号快照连续性 ⇒ 单独基线更新（本段即因果）。
+  - **测试（t6 固化）**：`TabBarAccessoryUITests`（demo 详情页 XCUITest）断言「胶囊 → 一个 tab 组容器 + 同级按钮 / 组内计数 = m /
+    动作位 `selected=false` 且类型 = button / 点击只执行动作且 `selection` 不变 / 禁用不可激活 / 槽位中心 ±1pt 且不压 Tab /
+    B15 收起后尺寸与槽位 x 不变 / 全屏无 tab·tabGroup 角色」；单测补**宽度公式**（n=2…5 × 320/375/414，对齐设计 §7.3 矩阵）、
+    槽位落位、收起不变式、旧路径同尺寸；**16 态快照测试入库但默认 `.disabled`**（基线待金标机录制，见 §未验证）。
+  - **证据文档**：`docs/N1-A11Y-PROTOTYPE.md`（tracked）固化 T3 原型结论：a/b/c 否决理由、关键语义树行、环境与复跑命令；
+    `.review-temp/**` 只作过程日志、不进 git。
+  - **未验证**：真机与视觉截图（docs/15 §18.1 U13/U14/U15）、禁用态读屏朗读、VoiceOver 实际焦点顺序仍【未验证】；
+    16 态快照基线未入库（本机对既有 tabbar 8 态已有 1.8%–4.2% 环境漂移，不为绿而重录）；
+    本批只做模拟器语义树 + 几何取证。
+
 ### Changed
 
 - **无障碍验收策略调整（2026-11-29；`docs(a11y): remove manual screen-reader gates`，`49c40d4`）**：
