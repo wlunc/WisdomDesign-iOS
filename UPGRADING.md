@@ -4,6 +4,22 @@
 > 每条按 **症状 → 改法 → 验证** 三段写；设计语义与令牌值不在这里（以 skill 包与 `docs/SPEC.md` 为准）。
 > 版本台账与逐版本变更见 [CHANGELOG.md](CHANGELOG.md)；兼容性判定规则见 `docs/SPEC.md` §2.9。
 
+## 0.2.x（0.2.0，2026-11-29）
+
+适用：从 `0.1.1` 升级到 `0.2.0`。**无源级 breaking**，两项按需采用。
+
+### 1. Tab 动作位：新增重载（可选采用）
+
+- **症状**：无。旧 `WDTabBar.init(items:selection:)` 与既有调用不受影响。
+- **改法**：需要「栏内第 k 格动作按钮」时改用 `WDTabBar(items:selection:accessory:)`，传 `WDTabBarAccessory(icon:label:slotIndex:isEnabled:action:)`；`label` **必填**（读屏标签，2–6 字动词短语），`slotIndex` 缺省 `floor(n/2)`。动作位只执行 `action`，不改变 `selection`。
+- **验证**：`xcodebuild build` 0 error；读屏应读「label，按钮」，不计入「第 n 项，共 m 项」。
+
+### 2. 符号快照 additive（+8 / −0）
+
+- **症状**：若仓内拷贝了 `api/WisdomUI.api.json` 基线，会看到 1463 vs 1455。
+- **改法**：重新生成基线；不要用 `default` 吞掉新增符号。
+- **验证**：`Scripts/dump-api.sh` 复跑零 diff。
+
 ## 0.1.x（0.1.0 / 0.1.1，2026-11-29）
 
 适用：从 `0.0.1` 升级到 `0.1.1`。下面 5 条按「会不会编译失败」排序，前两条一定会。

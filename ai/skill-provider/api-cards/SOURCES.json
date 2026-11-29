@@ -1,13 +1,13 @@
 {
   "schemaVersion": "1.0",
   "platform": "ios",
-  "generatedAt": "2026-11-29T21:50:00+08:00",
+  "generatedAt": "2026-11-29T23:10:00+08:00",
   "policy": "Only public symbols from api/WisdomUI.api.json; no Sources/WisdomUI/Internal/**; no private Demo helpers; no design token values copied into provider cards.",
   "labelPolicy": "iOS parameter labels are preserved verbatim in card.signature; the former non-conformant iosLabel property is recorded in card.limitations as 'iOS label mapping: ...' because api-card.schema.json has additionalProperties:false.",
   "baseline": {
-    "iosCommit": "6c67b27761406d94503b6b21d428105b22369fdb",
+    "iosCommit": "33a19369b3046656bc91188fcce2e35be74a0359",
     "iosDirty": false,
-    "apiSnapshotSha256": "5bdd7cffc3dd20f39c3a62b797909a83f1eec2c0c3d1e480d1f6c604a3357100",
+    "apiSnapshotSha256": "fabc9aa9dff3a90f1bf66bea94c322350a0eb99e9ff619cca7c2bf01f525e810",
     "generatedIconNamesSha256": "fc89ad39b8429e7c187c5ee1ce5941875af1d8ba6a5a5da91245701557a7b959",
     "apiSnapshotManifest": {
       "sdk": "iphonesimulator27.2",
@@ -16,17 +16,9 @@
       "swift": "6.4.2",
       "generator": "Scripts/canonicalize-api.swift"
     },
-    "currentRepoHead": "a53d5843661aee25bee038b8dbadb9c44694c1cc",
-    "currentApiSnapshotSha256": "fabc9aa9dff3a90f1bf66bea94c322350a0eb99e9ff619cca7c2bf01f525e810",
-    "stale": true,
-    "candidate": {
-      "apiSnapshotSha256": "fabc9aa9dff3a90f1bf66bea94c322350a0eb99e9ff619cca7c2bf01f525e810",
-      "symbols": 1463,
-      "cardCount": 85,
-      "uncommitted": true,
-      "note": "0.2.0 N1 accessory work in the working tree (WDTabBarAccessory + WDTabBar.init(items:selection:accessory:)); +8 public symbols vs the 1455-symbol baseline. No 0.2.0 content commit or tag exists yet, so this set is declared stale."
-    },
-    "note": "Pinned baseline = tag 0.1.1 content commit 6c67b27 (api 5bdd7cff, 1455 symbols, 83 cards, 38 semantic components). The working tree carries the uncommitted 0.2.0 N1 accessory API (api fabc9aa9, 1463 symbols, 85 cards = the 83 + 2 candidate cards), hence stale=true. At the 0.2.0 re-baseline: commit the content, point apiSnapshotSha256 + trackedContentHash at it, set stale=false and drop the candidate block. trackedContentHash covers the content commit only; provider metadata is excluded (two-commit model, see SNAPSHOT.md)."
+    "currentRepoHead": "33a19369b3046656bc91188fcce2e35be74a0359",
+    "stale": false,
+    "note": "Pinned baseline = 0.2.0 content commit 33a1936 (api fabc9aa9, 1463 symbols, 85 cards, 38 semantic components; +8 symbols = WDTabBarAccessory, its members and WDTabBar.init(items:selection:accessory:)). Cards replay deterministically from this commit; trackedContentHash covers the content commit only (provider metadata is excluded, two-commit model, see SNAPSHOT.md)."
   },
   "sourceRefs": {
     "api/WisdomUI.api.json": "Canonical public symbol snapshot; source of every signature and overload.",
@@ -40,5 +32,5 @@
     "ai/skill-provider/SNAPSHOT.md": "Snapshot provenance, stale declaration, replay and dist audit.",
     "../wisdomdesign/ai/skill/m0/baseline.json": "Baseline commit and dirty-file isolation."
   },
-  "driftPolicy": "Regenerate API cards only from a pinned snapshot; any other API/icon pair exits 1. Two pins exist (see api-cards/generate_api_cards.js): EXPECTED_API_SHA = 0.1.1 baseline (tag 0.1.1 api blob -> 83 cards, byte-identical replay) and CANDIDATE_API_SHA = the uncommitted 0.2.0 N1 working tree (-> 85 cards = the 83 + 2 candidate cards). Replay: node ai/skill-provider/api-cards/generate_api_cards.js --api <tag 0.1.1>/api/WisdomUI.api.json --out <tmp> | node ai/skill-provider/api-cards/generate_api_cards.js (candidate, in-tree). The baseline replay must stay byte-identical; that is what makes a card set reproducible from the commit the baseline names."
+  "driftPolicy": "Regenerate API cards only from the pinned 0.2.0 snapshot (EXPECTED_API_SHA = fabc9aa9…, generatedIconNamesSha256 = fc89ad39…); any other API/icon pair exits 1 instead of producing a card set no commit can reproduce. Replay: node ai/skill-provider/api-cards/generate_api_cards.js (85 cards, deterministic). The 0.1.1 set stays reproducible from tag 0.1.1 with that release's generator."
 }

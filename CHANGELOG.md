@@ -7,6 +7,10 @@
 
 ## [Unreleased]
 
+（暂无）
+## [0.2.0] - 2026-11-29
+
+
 ### Added
 
 - **N1 附属动作位 iOS 实装（`WDTabBarAccessory` + `WDTabBar.init(items:selection:accessory:)`；2026-11-29 裁决 D-2）**：
@@ -39,6 +43,10 @@
 - **无障碍验收策略调整（2026-11-29；`docs(a11y): remove manual screen-reader gates`，`49c40d4`）**：
   手动读屏（VoiceOver / TalkBack）从 M6 与黄金矩阵的**主动验收**流程中移除，**自动无障碍审计保留**。
   后果：组件验收记录不得再写「读屏已通过」；依赖手动 gate 的历史结论只能标「未验证」。
+
+### 兼容性
+
+- **无源级 breaking**：纯新增（`WDTabBarAccessory` 值类型 + 新重载）；旧 `init(items:selection:)` 签名与默认路径不变。
 
 ## [0.1.1] - 2026-11-29
 
@@ -574,8 +582,8 @@
 | --- | --- | --- |
 | 令牌数据 | `1.1.0`（sha12 `953044a85a8e`） | `../wisdomdesign/dist/tokens.manifest.json` |
 | 契约 | `39` 个 YAML（38 语义组件 + 18-A 行变体） | `../wisdomdesign/contracts/` |
-| 库 | `0.1.1`（tag `0.1.1` → `1217016`） | 本仓 SPM tag |
-| iOS API 基线 | `1455` 符号 | `api/WisdomUI.api.json` |
+| 库 | `0.2.0`（tag `0.2.0`） | 本仓 SPM tag |
+| iOS API 基线 | `1463` 符号 | `api/WisdomUI.api.json` |
 
 ## 发布 checklist（逐条可勾；口径 = `docs/DEV-PLAN.md` §10）
 

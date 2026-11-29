@@ -75,18 +75,15 @@
     "ci": "exempt-registered — see ciIntegration and CI-INTEGRATION.md"
   },
   "snapshot": {
-    "status": "stale",
-    "baselineCommit": "6c67b27761406d94503b6b21d428105b22369fdb",
+    "status": "current",
+    "baselineCommit": "33a19369b3046656bc91188fcce2e35be74a0359",
     "baselineDirty": false,
     "baselineDirtyFiles": [],
-    "baselineApiSnapshotSha256": "5bdd7cffc3dd20f39c3a62b797909a83f1eec2c0c3d1e480d1f6c604a3357100",
-    "currentRepoHead": "a53d5843661aee25bee038b8dbadb9c44694c1cc",
+    "baselineApiSnapshotSha256": "fabc9aa9dff3a90f1bf66bea94c322350a0eb99e9ff619cca7c2bf01f525e810",
+    "currentRepoHead": "33a19369b3046656bc91188fcce2e35be74a0359",
     "currentApiSnapshotSha256": "fabc9aa9dff3a90f1bf66bea94c322350a0eb99e9ff619cca7c2bf01f525e810",
-    "staleReason": "The working tree carries the uncommitted 0.2.0 N1 accessory API (1463 symbols, api fabc9aa9; +WDTabBarAccessory +WDTabBar.init(items:selection:accessory:) = +8 symbols). No 0.2.0 content commit/tag exists yet, so the 85-card set is ahead of the pinned 0.1.1 baseline (5bdd7cff, 83 cards).",
-    "replayCommand": "node iOS/ai/skill-provider/api-cards/generate_api_cards.js --api <tag 0.1.1 checkout>/api/WisdomUI.api.json --out <tmp>  # baseline replay: 83 cards, byte-identical to the 0.1.1 set",
+    "replayCommand": "node iOS/ai/skill-provider/api-cards/generate_api_cards.js  # 85 cards; api sha256=fabc9aa9; deterministic",
     "replayExitCode": 0,
-    "candidateReplayCommand": "node iOS/ai/skill-provider/api-cards/generate_api_cards.js  # candidate: 85 cards in tree",
-    "candidateReplayExitCode": 0,
     "toolchain": {
       "xcode": "27.2",
       "build": "27B52",
