@@ -28,6 +28,11 @@ public struct WDEmptyState: View {
   private let action: WDEmptyStateAction?
 
   @Environment(\.wdColors) private var colors
+  /// 只读布局度量（P3 横版：空状态居中限宽 640/720；文本最大宽 240 不变）。
+  @Environment(\.wdLayoutMetrics) private var layoutMetrics
+
+  /// 文本最大宽 240（设计 30 §3；标题与说明共用，不随容器拉伸）。
+  static let textMaxWidth: CGFloat = 240  // wd-structure-check:disable R7 — 设计 30 §3
 
   /// 构造。
   public init(
@@ -54,7 +59,7 @@ public struct WDEmptyState: View {
         .foregroundStyle(colors.textPrimary)
         .multilineTextAlignment(.center)
         .wdLineBox(WDType.headline)
-        .frame(maxWidth: 240)  // wd-structure-check:disable R7 — 设计 30 §3 的文本最大宽
+        .frame(maxWidth: Self.textMaxWidth)
       if let message {
         message
           .wdFont(WDType.subheadline)
@@ -62,7 +67,7 @@ public struct WDEmptyState: View {
           .multilineTextAlignment(.center)
           .lineLimit(2)
           .wdLineBox(WDType.subheadline, lines: 2)  // wd-structure-check:disable R7 — 设计
-          .frame(maxWidth: 240)  // wd-structure-check:disable R7 — 设计 30 §3 的文本最大宽
+          .frame(maxWidth: Self.textMaxWidth)
           .padding(.top, WDSpacing.s2)
       }
       if let action {
@@ -78,6 +83,7 @@ public struct WDEmptyState: View {
     .padding(.horizontal, WDSpacing.s8)
     .padding(.top, WDSpacing.s9)
     .frame(maxWidth: .infinity)
+    .modifier(WDContentMaxWidthScope(metrics: layoutMetrics))
     .accessibilityElement(children: .contain)
   }
 

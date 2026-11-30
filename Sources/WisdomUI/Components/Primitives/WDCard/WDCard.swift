@@ -48,6 +48,8 @@ public struct WDCard<Content: View>: View {
   @Environment(\.wdColors) private var colors
   @Environment(\.wdAppearance) private var appearance
   @Environment(\.wdEffectsBudget) private var budget
+  /// 只读布局度量（P3 横版：卡片居中限宽 640/720；列数由宿主的容器宽计算，见 `WDCardColumns`）。
+  @Environment(\.wdLayoutMetrics) private var layoutMetrics
 
   /// 静态卡构造（默认 `.elevated`）：不响应点击，零按下反馈。
   ///
@@ -113,6 +115,11 @@ public struct WDCard<Content: View>: View {
 
   /// 渲染：可点卡整卡包 `Button`；静态卡保持原样（`children: .contain`，不成为按钮）。
   @ViewBuilder public var body: some View {
+    cardBody.modifier(WDContentMaxWidthScope(metrics: layoutMetrics))
+  }
+
+  /// 卡面本体（限宽在 `body` 外层，点击热区与视觉一起受限）。
+  @ViewBuilder private var cardBody: some View {
     if isClickable, let action {
       Button(action: action) {
         surface.contentShape(shape)

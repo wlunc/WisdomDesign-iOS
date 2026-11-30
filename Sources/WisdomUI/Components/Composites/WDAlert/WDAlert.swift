@@ -77,6 +77,8 @@ private struct WDAlertModifier<AlertContent: View>: ViewModifier {
   let content: () -> AlertContent
 
   @Environment(\.wdColors) private var colors
+  /// 只读布局度量（P3 横版：`alert.maxWidth` = 270，两档宽度同值、不随容器拉伸）。
+  @Environment(\.wdLayoutMetrics) private var layoutMetrics
   @State private var isSubmitting = false
   /// 弹窗出现前的读屏焦点（关闭后归还；不改变公开签名）。
   @State private var previousFocus: Any?
@@ -140,7 +142,7 @@ private struct WDAlertModifier<AlertContent: View>: ViewModifier {
       Divider().overlay(colors.borderHairline)
       actionBar
     }
-    .frame(width: 270)  // wd-structure-check:disable R7 — 设计 25 §3 的固定卡片宽
+    .frame(width: layoutMetrics.alertMaxWidth)
     .background(colors.surfaceCardSolid)
     .clipShape(RoundedRectangle(cornerRadius: WDRadius.xl, style: .continuous))
     .wdShadow(WDElevation.e3)

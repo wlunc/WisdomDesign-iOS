@@ -14,6 +14,7 @@ final class WDBottomSheetPresenter {
   func present<V: View>(
     theme: WDTheme,
     colorScheme: ColorScheme,
+    metrics: WDLayoutMetrics,
     @ViewBuilder content: (CGSize, CGFloat) -> V
   ) {
     dismiss()
@@ -33,6 +34,7 @@ final class WDBottomSheetPresenter {
     previousFocus = UIAccessibility.focusedElement(using: nil)
     let themedRoot = content(window.bounds.size, window.safeAreaInsets.bottom)
       .environment(\.wdTheme, theme)
+      .environment(\.wdLayoutMetrics, metrics)
     let controller = UIHostingController(rootView: themedRoot)
     controller.view.backgroundColor = .clear
     controller.overrideUserInterfaceStyle = colorScheme == .dark ? .dark : .light
@@ -71,6 +73,8 @@ struct WDBottomSheetLayer<Content: View, Footer: View>: View {
 
   @Environment(\.wdColors) private var colors
   @Environment(\.wdAppearance) private var appearance
+  /// 只读布局度量（presenter 从宿主页面注入；面板宽上限 = `sheet.maxWidth`）。
+  @Environment(\.wdLayoutMetrics) private var layoutMetrics
   @State private var appeared = false
   @State private var closing = false
   @State private var detent: WDBottomSheetDetent
@@ -234,7 +238,8 @@ struct WDBottomSheetLayer<Content: View, Footer: View>: View {
   }
 
   private var panelWidth: CGFloat {
-    min(containerSize.width, WDSize.sheetMaxWidth)
+    // P3 横版：Compact 全宽（< 480 时不触发上限）；Regular/Expanded 居中卡片 ≤ 480。
+    WDBottomSheetMetrics.panelWidth(containerWidth: containerSize.width, metrics: layoutMetrics)
   }
 
   private var panelOffset: CGFloat {

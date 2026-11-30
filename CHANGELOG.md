@@ -38,6 +38,35 @@
     设计矩阵的「200%」在 iOS 侧按 F8 落为 AX3 放大档，真机 fontScale 2.0 观感仍【未验证】；
     真机旋转/分屏切换的动画观感未采样。
 
+- **P3 iOS 8 组件横版适配 + golden page（OpenSpec change 的 3.1 + 3.3 的 iOS 半）**：
+  组件一律**只读** `@Environment(\.wdLayoutMetrics)`，**0 公开签名 / 默认参数变化**
+  （`Scripts/dump-api.sh` 零 diff，symbols 仍 **1515**）。
+  - **WDNavigationBar**：横屏 / widthClass ≥ regular ⇒ `navTitleMode=.inline`，大标题栏实测收到
+    **44**；竖屏 Compact 沿用调用方 mode（未注入 metrics 时旧路径不变）。
+  - **WDTabBar**：`tabBarLayout` 恒 `bottomEqualWidth`（**不转侧轨**，侧轨仍【未验证】）；
+    2–5 项等分、栏高 ≥ 56；横屏底部安全区由宿主 `safeAreaInset` 承担一次（不叠加）。
+  - **WDBottomSheet**：`widthClass`/`sheetMaxWidth` ⇒ Compact 贴底全宽、Regular/Expanded
+    居中卡片 **≤ 480**；presenter 把宿主页面的 metrics 注入独立窗口的视图树。
+  - **WDAlert**：`alertMaxWidth` ⇒ 两档宽度同值 **270**（不随容器拉伸）。
+  - **WDListSection / WDListRow**：单列按 `contentMaxWidth` **640 / 720** 居中限宽；
+    分栏时 pane 宽（320）< 限宽 ⇒ 列表按 pane 限宽、不套整版 640/720；行高/密度不变。
+  - **WDFormRow**：表单仍**单列**，居中限宽 **≤ 720**；AX 字号自动上下、不做双列表单。
+  - **WDCard**：居中限宽 640/720；新增内部 `WDCardColumns`（**不进公开 API**）：列数由容器宽
+    计算——Regular+ 且每列 ≥ 300 才两列（612 = 2×300+12 起），媒体带最小高 96（令牌）。
+  - **WDEmptyState**：居中限宽 640/720；文本最大宽 **240** 不变（具名常量 + 断言）。
+  - **1.1 回归保护**：共享内部修饰符 `WDContentMaxWidth` 只在 `metrics.isMeasured`
+    （容器宽实测注入）时生效；未注入 ⇒ 组件走原路径（旧快照像素不变）。
+  - **Golden 截图（3 张入库）**：横屏一级页 `golden-landscape-primary-light`（844×390，单列、
+    边距 20、内容 640 居中、内联导航、底部等宽 Tab）+ iPad 分栏
+    `golden-ipad-split-selected-light` / `golden-ipad-split-empty-light`（1024×768，
+    list 320 + detail / 空详情）。组件横版快照 9 张（nav inline / tab bottom / sheet centered /
+    alert 270 / list pane 320 / form 720 × 默认+AX3 / card 2col / empty），复跑零 diff。
+  - **测试**：9 条组件断言（真实 `UIHostingController` 量宽 + 阈值 + 共用限宽）；
+    2 条 golden 交互（未选中=空详情 / 选中=详情 / 返回清空选中=回到空详情；宿主状态机）。
+  - **未验证**：点击级 golden page XCUITest（包内测试 target 不是 XCUITest host，demo 工程未加
+    golden 路由）；阶段管理/多窗口、折叠铰链、侧向安全区、横屏键盘仍【未验证】；
+    `WDCard` 既有 8 态基线在本机有 9%–13% 环境性漂移（stash 对照证明与本次改动无关，未重录）。
+
 ## [0.2.0] - 2026-11-29
 
 

@@ -94,4 +94,9 @@ public struct WDLayoutMetrics: Sendable, Equatable {
 
   /// F 键 `alert.maxWidth` = 270（设计 §5.5.6：平台常量，不进共享 U 令牌）。
   static let alertMaxWidthConstant: CGFloat = 270  // wd-structure-check:disable R7 — F 键定宽
+
+  /// 是否由适配层实测注入（默认值 `containerWidth == 0` = 未注入）。
+  ///
+  /// 组件用它保护旧路径：未注入 ⇒ 不套新布局（1.1 页面像素逐字节不变，design D10）。
+  var isMeasured: Bool { containerWidth > 0 }
 }

@@ -55,6 +55,8 @@ public struct WDListSection<Item: Identifiable, Row: View, Footer: View>: View {
   private let footer: Footer
 
   @Environment(\.wdColors) private var colors
+  /// 只读布局度量（P3 横版：单列限宽 640/720；分栏时 pane 宽 < 限宽 ⇒ 几何不变）。
+  @Environment(\.wdLayoutMetrics) private var layoutMetrics
 
   /// 构造：数据 + 选中集合 + 标题 + 可选动作 + 行构建器 + 页脚。
   public init(
@@ -85,6 +87,7 @@ public struct WDListSection<Item: Identifiable, Row: View, Footer: View>: View {
         footerRow
       }
       .frame(maxWidth: .infinity, alignment: .leading)
+      .modifier(WDContentMaxWidthScope(metrics: layoutMetrics))
       .accessibilityElement(children: .contain)
     }
   }

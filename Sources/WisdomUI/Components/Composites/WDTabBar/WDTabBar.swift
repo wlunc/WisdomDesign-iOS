@@ -47,6 +47,8 @@ public struct WDTabBar: View {
   @Environment(\.wdEffectsBudget) private var budget
   /// 滚动 offset（B15 接线件；nil = 不联动）。
   @Environment(\.wdScrollOffsetY) private var scrollOffsetY
+  /// 只读布局度量（P3 横版：MVP 恒底部等宽、不产侧轨）。
+  @Environment(\.wdLayoutMetrics) private var layoutMetrics
 
   /// 构造：项数组 + 受控选中 id（**签名与行为不变**；D-2 只新增重载）。
   public init(items: [WDTabBarItem], selection: Binding<String>) {
@@ -75,8 +77,12 @@ public struct WDTabBar: View {
   }
 
   /// 悬浮胶囊 + 等分项目（+ 可选动作位）。
+  ///
+  /// P3 横版（design iOS 矩阵）：只读 `tabBarLayout`，MVP **恒为底部等宽**（不产侧轨，
+  /// 侧轨标【未验证】）；横屏底部安全区由宿主的 `.safeAreaInset` 承担一次（F 键
+  /// `insets.strategy.*` 不叠加），组件不再重复加底部内边距。
   public var body: some View {
-    tabRowContent
+    tabRow
       .padding(.horizontal, WDSpacing.s3)
       .frame(minHeight: WDSize.tabbarHeight)
       // 滚动收起 = 只让标签行（图标下方那一条）逐项压到 0：胶囊高度与选中标记都不变，
@@ -99,6 +105,25 @@ public struct WDTabBar: View {
           "WDTabBar 项目数须为 2–5（设计 34 §5）"
         )
       }
+  }
+
+  // MARK: - P3 横版（design iOS 矩阵）
+
+  /// 当前 Tab 栏形态（MVP 只有底部等宽一档；分支保留给后续侧轨 change）。
+  private var layout: WDLayoutMetrics.TabBarLayout {
+    Self.resolvedLayout(layoutMetrics)
+  }
+
+  /// 由 metrics 解析 Tab 栏形态（纯函数，便于单测；不新增公开参数）。
+  static func resolvedLayout(_ metrics: WDLayoutMetrics) -> WDLayoutMetrics.TabBarLayout {
+    metrics.tabBarLayout
+  }
+
+  @ViewBuilder private var tabRow: some View {
+    switch layout {
+    case .bottomEqualWidth:
+      tabRowContent
+    }
   }
 
   // MARK: - Tab 行（+ 动作位）

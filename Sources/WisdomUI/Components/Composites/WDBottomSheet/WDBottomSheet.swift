@@ -43,6 +43,17 @@ extension View {
   }
 }
 
+/// 底部面板的横版几何（非泛型容器，便于单测断言；不进公开 API）。
+///
+/// P3 横版（design iOS 矩阵）：Compact 贴底全宽；Regular / Expanded 居中卡片上限 `sheet.maxWidth`。
+enum WDBottomSheetMetrics {
+  /// 面板宽：Compact 不额外封顶（容器 < 480 时即全宽）；Regular / Expanded 封顶 `sheet.maxWidth`。
+  static func panelWidth(containerWidth: CGFloat, metrics: WDLayoutMetrics) -> CGFloat {
+    let cap: CGFloat = metrics.widthClass == .compact ? containerWidth : metrics.sheetMaxWidth
+    return min(containerWidth, cap)
+  }
+}
+
 /// 面板内容（与窗口 presenter 解耦，便于快照与组合；内部类型）。
 struct WDBottomSheetPanel<Content: View, Footer: View>: View {
   let title: Text?
@@ -55,6 +66,8 @@ struct WDBottomSheetPanel<Content: View, Footer: View>: View {
   let onScrollPullEnd: ((CGFloat, CGFloat) -> Void)?
 
   @Environment(\.wdColors) private var colors
+  /// 只读布局度量（P3 横版：Regular/Expanded 居中卡片上限 = `sheet.maxWidth`）。
+  @Environment(\.wdLayoutMetrics) private var layoutMetrics
 
   private var headerMinHeight: CGFloat { WDSpacing.s10 + WDSpacing.s3 }
 
@@ -119,7 +132,8 @@ struct WDBottomSheetPanel<Content: View, Footer: View>: View {
       )
     )
     .wdShadow(WDElevation.e3)
-    .frame(maxWidth: WDSize.sheetMaxWidth)
+    // P3 横版：Compact 贴底全宽（< 480 时不触发上限）；Regular/Expanded 居中卡片 ≤ 480。
+    .frame(maxWidth: layoutMetrics.sheetMaxWidth)
     .frame(maxWidth: .infinity, alignment: .top)
   }
 
@@ -165,6 +179,8 @@ private struct WDSheetModifier<SheetContent: View, SheetFooter: View>: ViewModif
 
   @Environment(\.wdTheme) private var theme
   @Environment(\.colorScheme) private var colorScheme
+  /// 宿主页面的布局度量：presenter 在独立窗口里重建视图树，必须随主题一起注入。
+  @Environment(\.wdLayoutMetrics) private var layoutMetrics
 
   func body(content anchor: Content) -> some View {
     anchor
@@ -195,7 +211,9 @@ private struct WDSheetModifier<SheetContent: View, SheetFooter: View>: ViewModif
     case .all:
       effectiveInitial = initialDetent
     }
-    WDBottomSheetPresenter.shared.present(theme: theme, colorScheme: colorScheme) {
+    WDBottomSheetPresenter.shared.present(
+      theme: theme, colorScheme: colorScheme, metrics: layoutMetrics
+    ) {
       size, bottomInset in
       WDBottomSheetLayer(
         title: title,

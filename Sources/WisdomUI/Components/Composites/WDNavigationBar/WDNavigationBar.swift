@@ -78,6 +78,8 @@ public struct WDNavigationBar: View {
   @Environment(\.wdEffectsBudget) private var budget
   /// 滚动 offset（B15 接线件；nil = 不联动）。
   @Environment(\.wdScrollOffsetY) private var scrollOffsetY
+  /// 只读布局度量（P3 横版：横屏 / widthClass ≥ regular ⇒ 强制内联 44）。
+  @Environment(\.wdLayoutMetrics) private var layoutMetrics
 
   /// 构造：标题 + 模式/底色 + 返回 + 右侧动作 + 滚动联动。
   public init(
@@ -102,7 +104,7 @@ public struct WDNavigationBar: View {
   public var body: some View {
     VStack(alignment: .leading, spacing: 0) {
       topRow
-      if mode == .largeTitle {
+      if effectiveMode == .largeTitle {
         largeTitleRow
       }
     }
@@ -128,7 +130,7 @@ public struct WDNavigationBar: View {
           actionButton(action)
         }
       }
-      if mode != .largeTitle {
+      if effectiveMode != .largeTitle {
         inlineTitle
       }
     }
@@ -273,12 +275,12 @@ public struct WDNavigationBar: View {
   ///
   /// 非大标题模式恒显示（该模式没有第二处标题）；大标题模式随折叠进度淡入。
   private var isInlineTitleShowing: Bool {
-    mode != .largeTitle || progress > 0
+    effectiveMode != .largeTitle || progress > 0
   }
 
   /// 内联标题的不透明度：非大标题模式恒 1，大标题模式随折叠进度淡入。
   private var inlineTitleOpacity: CGFloat {
-    mode == .largeTitle ? progress : 1
+    effectiveMode == .largeTitle ? progress : 1
   }
 
   private var progress: CGFloat {
@@ -305,7 +307,7 @@ public struct WDNavigationBar: View {
   }
 
   private var barHeight: CGFloat {
-    Self.barHeight(mode: mode, scrollOffsetY: scrollOffsetY, followsScroll: followsScroll)
+    Self.barHeight(mode: effectiveMode, scrollOffsetY: scrollOffsetY, followsScroll: followsScroll)
   }
 
   // MARK: - 视觉
@@ -368,10 +370,26 @@ public struct WDNavigationBar: View {
   }
 
   private var topRowHeight: CGFloat {
-    switch mode {
+    switch effectiveMode {
     case .inline, .largeTitle: return WDSize.navbarCompact
     case .standard: return WDSize.navbarStandard
     }
+  }
+
+  // MARK: - P3 横版（design iOS 矩阵 / 09-layout §5.1/§5.5.1）
+
+  /// 实际生效的模式：布局度量要求内联（横屏或 widthClass ≥ regular）⇒ 强制 `.inline` 44；
+  /// 否则沿用调用方 mode。未注入 metrics 时 `navTitleMode == .callerDefault` ⇒ 旧路径不变。
+  private var effectiveMode: WDNavigationBarMode {
+    Self.resolvedMode(mode: mode, metrics: layoutMetrics)
+  }
+
+  /// 由 metrics 解析导航栏模式（纯函数，便于单测；不新增公开参数）。
+  static func resolvedMode(
+    mode: WDNavigationBarMode,
+    metrics: WDLayoutMetrics
+  ) -> WDNavigationBarMode {
+    metrics.navTitleMode == .inline ? .inline : mode
   }
 
   /// 右侧动作上限 2（设计 33 §6）。

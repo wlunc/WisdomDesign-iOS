@@ -27,6 +27,8 @@ public struct WDFormRow<Control: View>: View {
   @Environment(\.wdColors) private var colors
   @Environment(\.isEnabled) private var isEnabled
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  /// 只读布局度量（P3 横版：表单仍单列，居中限宽 640/720）。
+  @Environment(\.wdLayoutMetrics) private var layoutMetrics
 
   /// 构造：标签 + 排布 + 说明/错误/必填 + 控件。
   public init(
@@ -56,6 +58,7 @@ public struct WDFormRow<Control: View>: View {
       messageView
     }
     .frame(minHeight: WDSize.touchTargetMin, alignment: .leading)
+    .modifier(WDContentMaxWidthScope(metrics: layoutMetrics))
     .opacity(isEnabled ? 1 : disabledOpacity)
     .animation(.easeOut(duration: WDMotion.Duration.fast), value: hasError)
   }
