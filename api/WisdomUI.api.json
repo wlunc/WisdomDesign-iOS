@@ -66,6 +66,12 @@
     },
     {
       "access" : "public",
+      "decl" : "var wdLayoutMetrics: WDLayoutMetrics { get set }",
+      "kind" : "swift.property",
+      "path" : "EnvironmentValues.wdLayoutMetrics"
+    },
+    {
+      "access" : "public",
       "decl" : "var wdScrollOffsetY: CGFloat? { get set }",
       "kind" : "swift.property",
       "path" : "EnvironmentValues.wdScrollOffsetY"
@@ -4872,6 +4878,282 @@
     },
     {
       "access" : "public",
+      "decl" : "struct WDLayoutMetrics",
+      "kind" : "swift.struct",
+      "path" : "WDLayoutMetrics"
+    },
+    {
+      "access" : "public",
+      "decl" : "enum NavTitleMode",
+      "kind" : "swift.enum",
+      "path" : "WDLayoutMetrics.NavTitleMode"
+    },
+    {
+      "access" : "public",
+      "decl" : "case callerDefault",
+      "kind" : "swift.enum.case",
+      "path" : "WDLayoutMetrics.NavTitleMode.callerDefault"
+    },
+    {
+      "access" : "public",
+      "decl" : "case inline",
+      "kind" : "swift.enum.case",
+      "path" : "WDLayoutMetrics.NavTitleMode.inline"
+    },
+    {
+      "access" : "public",
+      "decl" : "enum Orientation",
+      "kind" : "swift.enum",
+      "path" : "WDLayoutMetrics.Orientation"
+    },
+    {
+      "access" : "public",
+      "decl" : "case landscape",
+      "kind" : "swift.enum.case",
+      "path" : "WDLayoutMetrics.Orientation.landscape"
+    },
+    {
+      "access" : "public",
+      "decl" : "case portrait",
+      "kind" : "swift.enum.case",
+      "path" : "WDLayoutMetrics.Orientation.portrait"
+    },
+    {
+      "access" : "public",
+      "decl" : "enum TabBarLayout",
+      "kind" : "swift.enum",
+      "path" : "WDLayoutMetrics.TabBarLayout"
+    },
+    {
+      "access" : "public",
+      "decl" : "case bottomEqualWidth",
+      "kind" : "swift.enum.case",
+      "path" : "WDLayoutMetrics.TabBarLayout.bottomEqualWidth"
+    },
+    {
+      "access" : "public",
+      "decl" : "let alertMaxWidth: CGFloat",
+      "kind" : "swift.property",
+      "path" : "WDLayoutMetrics.alertMaxWidth"
+    },
+    {
+      "access" : "public",
+      "decl" : "let containerWidth: CGFloat",
+      "kind" : "swift.property",
+      "path" : "WDLayoutMetrics.containerWidth"
+    },
+    {
+      "access" : "public",
+      "decl" : "let contentMaxWidth: CGFloat",
+      "kind" : "swift.property",
+      "path" : "WDLayoutMetrics.contentMaxWidth"
+    },
+    {
+      "access" : "public",
+      "decl" : "let navTitleMode: WDLayoutMetrics.NavTitleMode",
+      "kind" : "swift.property",
+      "path" : "WDLayoutMetrics.navTitleMode"
+    },
+    {
+      "access" : "public",
+      "decl" : "let orientation: WDLayoutMetrics.Orientation",
+      "kind" : "swift.property",
+      "path" : "WDLayoutMetrics.orientation"
+    },
+    {
+      "access" : "public",
+      "decl" : "let paneWidth: CGFloat",
+      "kind" : "swift.property",
+      "path" : "WDLayoutMetrics.paneWidth"
+    },
+    {
+      "access" : "public",
+      "decl" : "static let portraitCompact: WDLayoutMetrics",
+      "kind" : "swift.type.property",
+      "path" : "WDLayoutMetrics.portraitCompact"
+    },
+    {
+      "access" : "public",
+      "decl" : "let safeAreaBottom: CGFloat",
+      "kind" : "swift.property",
+      "path" : "WDLayoutMetrics.safeAreaBottom"
+    },
+    {
+      "access" : "public",
+      "decl" : "let safeAreaHorizontal: CGFloat",
+      "kind" : "swift.property",
+      "path" : "WDLayoutMetrics.safeAreaHorizontal"
+    },
+    {
+      "access" : "public",
+      "decl" : "let sheetMaxWidth: CGFloat",
+      "kind" : "swift.property",
+      "path" : "WDLayoutMetrics.sheetMaxWidth"
+    },
+    {
+      "access" : "public",
+      "decl" : "let tabBarLayout: WDLayoutMetrics.TabBarLayout",
+      "kind" : "swift.property",
+      "path" : "WDLayoutMetrics.tabBarLayout"
+    },
+    {
+      "access" : "public",
+      "decl" : "let widthClass: WDSizeClass",
+      "kind" : "swift.property",
+      "path" : "WDLayoutMetrics.widthClass"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor struct WDLayoutMetricsScope",
+      "kind" : "swift.struct",
+      "path" : "WDLayoutMetricsScope"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func body(content: WDLayoutMetricsScope.Content) -> some View",
+      "kind" : "swift.method",
+      "path" : "WDLayoutMetricsScope.body(content:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor init()",
+      "kind" : "swift.init",
+      "path" : "WDLayoutMetricsScope.init()"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor struct WDListDetailContainer<ID, ListContent, DetailContent, EmptyDetail> where ID : Hashable, ListContent : View, DetailContent : View, EmptyDetail : View",
+      "kind" : "swift.struct",
+      "path" : "WDListDetailContainer"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor var body: some View { get }",
+      "kind" : "swift.property",
+      "path" : "WDListDetailContainer.body"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor init(variant: WDListDetailVariant = .listDetail, selection: Binding<ID?>, onSelectionChange: ((ID?) -> Void)? = nil, @ViewBuilder list: @escaping () -> ListContent, @ViewBuilder detail: @escaping (ID) -> DetailContent, @ViewBuilder emptyDetail: @escaping () -> EmptyDetail)",
+      "kind" : "swift.init",
+      "path" : "WDListDetailContainer.init(variant:selection:onSelectionChange:list:detail:emptyDetail:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func wdActionSheet(isPresented: Binding<Bool>, title: Text? = nil, message: Text? = nil, items: [WDActionSheetItem], onSelect: @escaping (WDActionSheetItem.ID) -> Void, onCancel: (() -> Void)? = nil) -> some View",
+      "kind" : "swift.method",
+      "path" : "WDListDetailContainer.wdActionSheet(isPresented:title:message:items:onSelect:onCancel:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func wdAlert(isPresented: Binding<Bool>, title: Text, message: Text? = nil, actions: [WDAlertAction], onDismiss: (() -> Void)? = nil) -> some View",
+      "kind" : "swift.method",
+      "path" : "WDListDetailContainer.wdAlert(isPresented:title:message:actions:onDismiss:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func wdAlert<Content>(isPresented: Binding<Bool>, title: Text, message: Text? = nil, actions: [WDAlertAction], onDismiss: (() -> Void)? = nil, @ViewBuilder content: @escaping () -> Content) -> some View where Content : View",
+      "kind" : "swift.method",
+      "path" : "WDListDetailContainer.wdAlert(isPresented:title:message:actions:onDismiss:content:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func wdAnnouncer(_ announcer: (@MainActor @Sendable (Text, WDAnnouncementPriority) -> Void)?) -> some View",
+      "kind" : "swift.method",
+      "path" : "WDListDetailContainer.wdAnnouncer(_:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func wdColors(_ colors: WDColorValues) -> some View",
+      "kind" : "swift.method",
+      "path" : "WDListDetailContainer.wdColors(_:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func wdDensity(_ density: WDLayoutDensity) -> some View",
+      "kind" : "swift.method",
+      "path" : "WDListDetailContainer.wdDensity(_:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func wdEffectsBudget(_ budget: WDEffectsBudget) -> some View",
+      "kind" : "swift.method",
+      "path" : "WDListDetailContainer.wdEffectsBudget(_:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func wdFont(_ style: WDTextStyle) -> some View",
+      "kind" : "swift.method",
+      "path" : "WDListDetailContainer.wdFont(_:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func wdLineBox(_ style: WDTextStyle, lines: Int = 1) -> some View",
+      "kind" : "swift.method",
+      "path" : "WDListDetailContainer.wdLineBox(_:lines:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func wdPullRefresh(isRefreshing: Binding<Bool>, label: Text? = nil, onRefreshError: (@MainActor @Sendable (any Error) -> Void)? = nil, timeout: Duration = .seconds(10), texts: WDPullRefreshTexts? = nil, onRefresh: @escaping @MainActor @Sendable () async throws -> Void) -> some View",
+      "kind" : "swift.method",
+      "path" : "WDListDetailContainer.wdPullRefresh(isRefreshing:label:onRefreshError:timeout:texts:onRefresh:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func wdScrollOffsetY(_ offset: CGFloat?) -> some View",
+      "kind" : "swift.method",
+      "path" : "WDListDetailContainer.wdScrollOffsetY(_:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func wdShadow(_ layers: [WDShadowLayer]) -> some View",
+      "kind" : "swift.method",
+      "path" : "WDListDetailContainer.wdShadow(_:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func wdSheet<Content, Footer>(isPresented: Binding<Bool>, detents: WDBottomSheetDetents = .all, initialDetent: WDBottomSheetDetent = .half, interactiveDismissDisabled: Bool = false, title: Text? = nil, closeButtonAccessibilityLabel: Text, onCloseButtonTap: (() -> Void)? = nil, onDismiss: (() -> Void)? = nil, @ViewBuilder content: @escaping () -> Content, @ViewBuilder footer: @escaping () -> Footer) -> some View where Content : View, Footer : View",
+      "kind" : "swift.method",
+      "path" : "WDListDetailContainer.wdSheet(isPresented:detents:initialDetent:interactiveDismissDisabled:title:closeButtonAccessibilityLabel:onCloseButtonTap:onDismiss:content:footer:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func wdTheme(_ theme: WDTheme) -> some View",
+      "kind" : "swift.method",
+      "path" : "WDListDetailContainer.wdTheme(_:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@ViewBuilder @MainActor func wdTheme(scheme: String) -> some View",
+      "kind" : "swift.method",
+      "path" : "WDListDetailContainer.wdTheme(scheme:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func wdToast(isPresented: Binding<Bool>, variant: WDToastVariant = .neutral, message: Text, action: WDToastAction? = nil, durationMilliseconds: Int = 3000, onDismiss: (() -> Void)? = nil) -> some View",
+      "kind" : "swift.method",
+      "path" : "WDListDetailContainer.wdToast(isPresented:variant:message:action:durationMilliseconds:onDismiss:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "enum WDListDetailVariant",
+      "kind" : "swift.enum",
+      "path" : "WDListDetailVariant"
+    },
+    {
+      "access" : "public",
+      "decl" : "case listDetail",
+      "kind" : "swift.enum.case",
+      "path" : "WDListDetailVariant.listDetail"
+    },
+    {
+      "access" : "public",
+      "decl" : "case single",
+      "kind" : "swift.enum.case",
+      "path" : "WDListDetailVariant.single"
+    },
+    {
+      "access" : "public",
       "decl" : "@MainActor struct WDListRow",
       "kind" : "swift.struct",
       "path" : "WDListRow"
@@ -6999,6 +7281,36 @@
       "decl" : "static let touchTargetMin: CGFloat",
       "kind" : "swift.type.property",
       "path" : "WDSize.touchTargetMin"
+    },
+    {
+      "access" : "public",
+      "decl" : "enum WDSizeClass",
+      "kind" : "swift.enum",
+      "path" : "WDSizeClass"
+    },
+    {
+      "access" : "public",
+      "decl" : "case compact",
+      "kind" : "swift.enum.case",
+      "path" : "WDSizeClass.compact"
+    },
+    {
+      "access" : "public",
+      "decl" : "case expanded",
+      "kind" : "swift.enum.case",
+      "path" : "WDSizeClass.expanded"
+    },
+    {
+      "access" : "public",
+      "decl" : "case regular",
+      "kind" : "swift.enum.case",
+      "path" : "WDSizeClass.regular"
+    },
+    {
+      "access" : "public",
+      "decl" : "static func resolve(containerWidth: CGFloat) -> WDSizeClass",
+      "kind" : "swift.type.method",
+      "path" : "WDSizeClass.resolve(containerWidth:)"
     },
     {
       "access" : "public",

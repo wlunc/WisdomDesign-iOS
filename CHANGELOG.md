@@ -7,7 +7,37 @@
 
 ## [Unreleased]
 
-（暂无）
+### Added
+
+- **横版底座（iOS P2 / OpenSpec change `add-landscape-layout-support` 的 2.3 + 2.5）**：
+  - **Foundation 布局度量**：`WDSizeClass`（compact / regular / expanded，按**容器实测宽**解析：
+    < 428 / 428–743 / ≥ 744）、`WDLayoutMetrics`（widthClass / orientation / containerWidth /
+    contentMaxWidth / paneWidth / navTitleMode / tabBarLayout / sheetMaxWidth / alertMaxWidth /
+    safeAreaHorizontal / safeAreaBottom，默认值 = **竖屏 Compact**）、公开写入口
+    `WDLayoutMetricsScope`（`ViewModifier`；`.modifier(WDLayoutMetricsScope())`），
+    用 iOS 16+ `onGeometryChange` **单值重载**量容器（**不用** iOS 18 双值重载）。
+    未注入时旧 1.1 页面像素不变；组件只读、不写 Environment、不新增默认参数。
+  - **新增独立容器** `WDListDetailContainer`（**非 38 canonical 组件**）：唯一宽度真源（一次量宽、
+    两个 pane 不再二次判断）、容器宽 ≥ 840 时 list（320–360）+ detail（≥ 480）两栏、不足按规则单列、
+    受控选中 + `onSelectionChange` 回调（只通知、不导航）、空详情插槽；`WDListDetailVariant`
+    （`single` / `listDetail`）承接 Page Spec 1.2 的显式退化，容器不把 `single` 升为两栏。
+  - **令牌**：按跨仓令牌集重生成 `Foundation/generated/{WDTokens,WDTokensVersion,WDColorSlots}`
+    （tokens v1.1.0 · sha256 `e13e40ce8d8d`）；`breakpoint.*` / `content.maxWidth.*` /
+    `pane.listWidth.*` 三组**生成器尚未 emit**（OpenSpec 1.7 / t8），暂以
+    `Foundation/Tokens/WDResponsiveTokens.swift` 手写镜像 + `WDResponsiveTokenTests`
+    直读设计仓令牌 JSON 逐键断言（漂移即红，TODO(t8) 后切回 generated 常量）。
+  - **API 基线**：`api/WisdomUI.api.json` **1463 → 1515 符号（+52 / −0）**，
+    新增仅 `WDSizeClass` / `WDLayoutMetrics` / `WDLayoutMetricsScope` /
+    `WDListDetailContainer` / `WDListDetailVariant` + `EnvironmentValues.wdLayoutMetrics`；
+    **38 个 canonical 组件的自有符号 662 → 662（0 增 0 删）**，复跑 `Scripts/dump-api.sh` 零 diff。
+  - **测试**：新增 21 条单测（断点三档 / 竖横分屏三档注入 / 分栏阈值 / 显式退化 / 空详情 /
+    受控回调 / 令牌镜像漂移）；容器独立快照 **3 档宽（390 / 600 / 1024）× 字体 2 档
+    （默认 + AX3；iOS 按 F8 用放大档，不写百分比）** + 1 张空详情，共 7 张基线入库，
+    复跑零 diff。
+  - **未验证**：Stage Manager / 多窗口、折叠铰链、侧向安全区、横屏键盘压缩（design 非 Goals）；
+    设计矩阵的「200%」在 iOS 侧按 F8 落为 AX3 放大档，真机 fontScale 2.0 观感仍【未验证】；
+    真机旋转/分屏切换的动画观感未采样。
+
 ## [0.2.0] - 2026-11-29
 
 

@@ -44,6 +44,62 @@ extension EnvironmentValues {
   }
 }
 
+/// 布局度量的环境键（组件只读；写入口 = 本文件的 `WDLayoutMetricsScope`，R18）。
+private struct WDLayoutMetricsKey: EnvironmentKey {
+  static let defaultValue: WDLayoutMetrics = .portraitCompact
+}
+
+extension EnvironmentValues {
+  /// 只读布局度量（组件**只读**；未注入时 = 竖屏 Compact，design D5/D10）。
+  public var wdLayoutMetrics: WDLayoutMetrics {
+    get { self[WDLayoutMetricsKey.self] }
+    set { self[WDLayoutMetricsKey.self] = newValue }
+  }
+}
+
+/// 布局度量的写入口：一次 `onGeometryChange`（iOS 16+ 单值重载）量容器，写环境键。
+///
+/// 用单值重载 `for:of:action:`（`T: Equatable & Sendable`），**不用** iOS 18 的双值重载
+/// （design D2 / 「iOS 17 可用性」风险项）。`onMetricsChange` 只给容器自己留一份镜像
+/// （容器要用同一份 metrics 排 pane），组件不得调用。
+struct WDLayoutMetricsModifier: ViewModifier {
+  /// 度量更新回调（内部；容器用来同步自己的 pane 判定）。
+  var onMetricsChange: ((WDLayoutMetrics) -> Void)?
+
+  @State private var metrics: WDLayoutMetrics = .portraitCompact
+
+  func body(content: Content) -> some View {
+    content
+      .environment(\.wdLayoutMetrics, metrics)
+      .onGeometryChange(for: WDLayoutMetrics.self) { proxy in
+        WDLayoutMetrics(containerSize: proxy.size, safeAreaInsets: proxy.safeAreaInsets)
+      } action: { newValue in
+        metrics = newValue
+        onMetricsChange?(newValue)
+      }
+  }
+}
+
+/// 布局度量的**公开写入口**（宿主在页面根挂一次；组件内不得使用 —— R18）。
+///
+/// 用 iOS 16+ 的 `onGeometryChange` 单值重载读容器宽/安全区，推导 `WDLayoutMetrics`
+/// 并写入环境；旋转、分屏 / 多窗口宽度变化后，子树在下一次渲染读到新值（design D2）。
+/// 未注入时 = 竖屏 Compact。
+///
+/// 形态是 `ViewModifier` 类型而不是 `View` 扩展方法：扩展方法会被符号图展开到**每个**
+/// `View` 类型上，等于给 38 个 canonical 组件的符号快照各加一条成员；容器与度量必须是
+/// **纯新增**（design D7「38 个签名与符号快照零变更」）。用法：
+/// `content.modifier(WDLayoutMetricsScope())`。
+public struct WDLayoutMetricsScope: ViewModifier {
+  /// 构造：无参数（页面根挂一次即可）。
+  public init() {}
+
+  /// 视图体：把实测度量写进环境（唯一写入口）。
+  public func body(content: Content) -> some View {
+    content.modifier(WDLayoutMetricsModifier())
+  }
+}
+
 private struct WDInstantMotionKey: EnvironmentKey {
   static let defaultValue = false
 }
