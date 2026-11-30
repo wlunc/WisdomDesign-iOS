@@ -219,6 +219,34 @@ public enum WDSize {
     public static let navbarStandard: CGFloat = 56
 }
 
+/// 横版布局断点（U 令牌；按容器实测宽，不按屏幕宽 / 设备型号）。docs/09-layout.md §5.5.5
+public enum WDBreakpoint {
+    /// breakpoint.compact.max = 427（Compact 上界 = 428 − 1；不是一个设计档位）
+    public static let compactMax: CGFloat = 427
+    /// breakpoint.regular.min = 428（Regular 下界）
+    public static let regularMin: CGFloat = 428
+    /// breakpoint.expanded.min = 744（Expanded 下界）
+    public static let expandedMin: CGFloat = 744
+}
+
+/// 内容最大宽（U 令牌；Page Spec 只引符号名，不写数值）。
+public enum WDContentMaxWidth {
+    /// content.maxWidth.compact = 640（手机 / 横屏单列内容最大宽）
+    public static let compact: CGFloat = 640
+    /// content.maxWidth.expanded = 720（平板 / 宽容器内容最大宽）
+    public static let expanded: CGFloat = 720
+}
+
+/// list pane 宽（U 令牌；detail 最小 480 是布局规则、不建令牌）。
+public enum WDPaneListWidth {
+    /// pane.listWidth.min = 320（list pane 最小宽）
+    public static let min: CGFloat = 320
+    /// pane.listWidth.default = 320（list pane 默认宽）
+    public static let defaultWidth: CGFloat = 320
+    /// pane.listWidth.max = 360（list pane 最大宽）
+    public static let max: CGFloat = 360
+}
+
 /// 字阶。size 与 lineHeight 分开给，行高比由设计决定，不交给系统默认。
 /// WDTextStyle 由手写层提供（4 存储字段 + internal init，I-M0-h）；本文件只 emit 常量。
 public enum WDType {
