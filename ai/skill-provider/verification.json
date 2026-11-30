@@ -184,6 +184,86 @@
     "independent design review",
     "keyboard + scroll interaction",
     "system back / state restoration",
-    "host load in a non-DSH host"
-  ]
+    "host load in a non-DSH host",
+    "iOS 17 runtime entity (deploy target 17.0 on 26.5/27.2 simulators only)",
+    "provider re-baseline follow-up (validate_provider.js API snapshot SHA stale)"
+  ],
+  "landscapeAcceptance": {
+    "registeredBy": "t7 / verifier-hy4b",
+    "registeredAt": "2026-12-01",
+    "openSpecTasks": [
+      "2.7",
+      "3.3",
+      "3.4",
+      "4.1",
+      "4.2",
+      "4.3"
+    ],
+    "detailDoc": "docs/LANDSCAPE-ACCEPTANCE.md",
+    "metricsContract": {
+      "truthSource": "container width only; WDSizeClass/WDLayoutMetrics 12 keys via WDLayoutMetricsScope onGeometryChange single-value (iOS 16+), no iOS 18 double-value overload",
+      "breakpoints": "compact <428 / regular 428-743 / expanded >=744 (generated WDBreakpoint)",
+      "contentMaxWidth": "compact 640 / expanded 720 (generated WDContentMaxWidth)",
+      "paneListWidth": "min 320 / default 320 / max 360 (generated WDPaneListWidth)",
+      "unmeasuredDefault": "portrait Compact, legacy 1.1 pixels unchanged",
+      "fKeysRegisteredOnly": [
+        "nav.bar.height.landscape",
+        "tabBar.height.landscape",
+        "sheet.maxWidth=480",
+        "alert.maxWidth=270",
+        "insets.strategy.*"
+      ]
+    },
+    "containerBoundary": {
+      "type": "WDListDetailContainer (independent type, outside 38 canonical enum)",
+      "rules": ">=840 two panes list 320 + detail >=480; controlled selection + callback; empty-detail slot; explicit single/listDetail degradation; no navigation / no state restoration",
+      "symbolCheck": "api/WisdomUI.api.json main..landscape 378 insertions / 0 deletions; 38 component own symbols zero per-component diff"
+    },
+    "goldenPageCrossCheck": {
+      "status": "passed",
+      "pages": [
+        "landscape-primary 844x390",
+        "ipad-split-selected 1024x768",
+        "ipad-split-empty 1024x768"
+      ],
+      "basis": "logical points; iOS 2x UIHostingController+drawHierarchy baselines vs Android 1x Robolectric NATIVE screenshots; primary page uses Page Spec maxContentWidth=640",
+      "interaction": "WDGoldenPageInteractionTests state-machine flow passed; click-level XCUITest not verified"
+    },
+    "matrixSpotCheck": {
+      "passed": [
+        "landscape x compact x default",
+        "split x regular/expanded x default",
+        "landscape x split x AX3 (snapshot layer)"
+      ],
+      "notVerified": [
+        "RTL",
+        "dark-mode landscape golden pages",
+        "real-device fontScale 2.0 feel",
+        "Stage Manager / multi-window",
+        "fold hinge",
+        "side safe area",
+        "landscape keyboard"
+      ]
+    },
+    "fullGates": {
+      "tokenBuildCheck": "passed exit 0 (tokens v1.1.0 sha e13e40ce8d8d)",
+      "pwaBuildCheck": "passed exit 0",
+      "validateSpecMatrix": "passed 15/15 (10 valid + 5 invalid)",
+      "aiSkillCliTest": "passed exit 0 (34/34 + 15/15 + 3/3); t8 releaseKind known-red turned green after t10/t11",
+      "aiSkillCliCheck": "passed exit 0 (110 files match reproducible rebuild)",
+      "iosCiPr": "passed exit 0: 442 passed / 0 failed / 2 known; dump-api zero diff symbols=1526; Foundation coverage 96.25%; 77.99s",
+      "iosValidateProvider": "failed exit 1: verification.snapshot.currentApiSnapshotSha256 stale (declared fabc9aa9 / actual b181017d) - provider re-baseline follow-up, NOT fixed this round"
+    },
+    "regression11": {
+      "templates": "1.1 templates byte-identical main..landscape (diff exit 0); validate-spec valid; 1.1 render-spec 390px portrait only",
+      "portraitBaselines": "19 added PNGs + manifest.json +19 lines, 0 existing PNG modified",
+      "symbols": "38 canonical component symbols zero diff; API pure additions"
+    },
+    "notVerified": [
+      "iOS 17 runtime entity (deploy target 17.0 compiled/tested on iOS 26.5/27.2 simulators only)",
+      "provider re-baseline follow-up (validate_provider.js API snapshot SHA stale)",
+      "Stage Manager / multi-window, fold hinge, side safe area, landscape keyboard",
+      "RTL matrix, dark-mode landscape pages, real-device fontScale 2.0, click-level XCUITest"
+    ]
+  }
 }
