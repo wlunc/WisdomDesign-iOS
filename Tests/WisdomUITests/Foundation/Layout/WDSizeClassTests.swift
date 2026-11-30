@@ -25,12 +25,12 @@ struct WDSizeClassTests {
 
   @Test("阈值镜像与设计仓 U 令牌一致（breakpoint.*）")
   func thresholdsMirrorTokens() {
-    #expect(WDResponsiveTokens.Breakpoint.compactMax == 427)
-    #expect(WDResponsiveTokens.Breakpoint.regularMin == 428)
-    #expect(WDResponsiveTokens.Breakpoint.expandedMin == 744)
+    #expect(WDBreakpoint.compactMax == 427)
+    #expect(WDBreakpoint.regularMin == 428)
+    #expect(WDBreakpoint.expandedMin == 744)
     // resolve 用 regular.min / expanded.min 判定，compact.max 只是上界别名。
     #expect(
-      WDResponsiveTokens.Breakpoint.compactMax + 1 == WDResponsiveTokens.Breakpoint.regularMin)
+      WDBreakpoint.compactMax + 1 == WDBreakpoint.regularMin)
   }
 
   @Test("三档枚举齐全（String 原始值 + CaseIterable，F20）")

@@ -42,7 +42,7 @@ enum WDListDetailLayout {
 
   /// list pane 宽夹到令牌区间 `pane.listWidth.min…max`（320…360）。
   static func clampPaneWidth(_ width: CGFloat) -> CGFloat {
-    min(max(width, WDResponsiveTokens.PaneListWidth.min), WDResponsiveTokens.PaneListWidth.max)
+    min(max(width, WDPaneListWidth.min), WDPaneListWidth.max)
   }
 }
 

@@ -17,8 +17,8 @@ public enum WDSizeClass: String, CaseIterable, Sendable, Equatable {
   ///
   /// - Parameter containerWidth: 容器实测宽；调用方给的是**实测值**，不是屏幕宽或设备宽。
   public static func resolve(containerWidth: CGFloat) -> WDSizeClass {
-    if containerWidth < WDResponsiveTokens.Breakpoint.regularMin { return .compact }
-    if containerWidth < WDResponsiveTokens.Breakpoint.expandedMin { return .regular }
+    if containerWidth < WDBreakpoint.regularMin { return .compact }
+    if containerWidth < WDBreakpoint.expandedMin { return .regular }
     return .expanded
   }
 }

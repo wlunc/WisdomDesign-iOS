@@ -79,7 +79,7 @@ enum WDGoldenPageFixtures {
         )
         ScrollView {
           WDGoldenPageFixtures.listSection(limit: 2)
-            .frame(maxWidth: WDResponsiveTokens.ContentMaxWidth.compact, alignment: .leading)
+            .frame(maxWidth: WDContentMaxWidth.compact, alignment: .leading)
             // 设计 09-layout §5.1：手机横屏左右边距 20（非令牌，横向留白规则）。
             .padding(.horizontal, 20)
             .padding(.vertical, WDSpacing.s4)

@@ -23,12 +23,14 @@
     （`single` / `listDetail`）承接 Page Spec 1.2 的显式退化，容器不把 `single` 升为两栏。
   - **令牌**：按跨仓令牌集重生成 `Foundation/generated/{WDTokens,WDTokensVersion,WDColorSlots}`
     （tokens v1.1.0 · sha256 `e13e40ce8d8d`）；`breakpoint.*` / `content.maxWidth.*` /
-    `pane.listWidth.*` 三组**生成器尚未 emit**（OpenSpec 1.7 / t8），暂以
-    `Foundation/Tokens/WDResponsiveTokens.swift` 手写镜像 + `WDResponsiveTokenTests`
-    直读设计仓令牌 JSON 逐键断言（漂移即红，TODO(t8) 后切回 generated 常量）。
-  - **API 基线**：`api/WisdomUI.api.json` **1463 → 1515 符号（+52 / −0）**，
-    新增仅 `WDSizeClass` / `WDLayoutMetrics` / `WDLayoutMetricsScope` /
-    `WDListDetailContainer` / `WDListDetailVariant` + `EnvironmentValues.wdLayoutMetrics`；
+    `pane.listWidth.*` 三组已由 OpenSpec 1.7 / t8 的生成器 emit 为
+    `WDBreakpoint` / `WDContentMaxWidth` / `WDPaneListWidth`（`generated/WDTokens.swift`，
+    不手改）；过渡期的手写镜像 `Foundation/Tokens/WDResponsiveTokens.swift` 已删除，
+    `WDResponsiveTokenTests` 改为直接断言生成常量（仍读设计仓令牌 JSON，漂移即红）。
+  - **API 基线**：`api/WisdomUI.api.json` **1463 → 1526 符号（+63 / −0）**——P2 新增
+    `WDSizeClass` / `WDLayoutMetrics` / `WDLayoutMetricsScope` /
+    `WDListDetailContainer` / `WDListDetailVariant` + `EnvironmentValues.wdLayoutMetrics`（+52），
+    以及 t8 生成器新增的 `WDBreakpoint` / `WDContentMaxWidth` / `WDPaneListWidth`（+11）；
     **38 个 canonical 组件的自有符号 662 → 662（0 增 0 删）**，复跑 `Scripts/dump-api.sh` 零 diff。
   - **测试**：新增 21 条单测（断点三档 / 竖横分屏三档注入 / 分栏阈值 / 显式退化 / 空详情 /
     受控回调 / 令牌镜像漂移）；容器独立快照 **3 档宽（390 / 600 / 1024）× 字体 2 档

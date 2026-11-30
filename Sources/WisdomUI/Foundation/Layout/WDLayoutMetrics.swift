@@ -77,11 +77,11 @@ public struct WDLayoutMetrics: Sendable, Equatable {
     self.containerWidth = width
     self.contentMaxWidth =
       resolvedClass == .expanded
-      ? WDResponsiveTokens.ContentMaxWidth.expanded
-      : WDResponsiveTokens.ContentMaxWidth.compact
+      ? WDContentMaxWidth.expanded
+      : WDContentMaxWidth.compact
     self.paneWidth = min(
-      max(WDResponsiveTokens.PaneListWidth.defaultWidth, WDResponsiveTokens.PaneListWidth.min),
-      WDResponsiveTokens.PaneListWidth.max
+      max(WDPaneListWidth.defaultWidth, WDPaneListWidth.min),
+      WDPaneListWidth.max
     )
     self.navTitleMode =
       (self.orientation == .landscape || resolvedClass != .compact) ? .inline : .callerDefault

@@ -45,9 +45,9 @@ struct WDLayoutMetricsTests {
     #expect(WDLayoutMetrics.portraitCompact.orientation == .portrait)
     #expect(WDLayoutMetrics.portraitCompact.containerWidth == 0)
     #expect(
-      WDLayoutMetrics.portraitCompact.contentMaxWidth == WDResponsiveTokens.ContentMaxWidth.compact)
+      WDLayoutMetrics.portraitCompact.contentMaxWidth == WDContentMaxWidth.compact)
     #expect(
-      WDLayoutMetrics.portraitCompact.paneWidth == WDResponsiveTokens.PaneListWidth.defaultWidth)
+      WDLayoutMetrics.portraitCompact.paneWidth == WDPaneListWidth.defaultWidth)
     #expect(WDLayoutMetrics.portraitCompact.navTitleMode == .callerDefault)
     #expect(WDLayoutMetrics.portraitCompact.tabBarLayout == .bottomEqualWidth)
     #expect(WDLayoutMetrics.portraitCompact.sheetMaxWidth == WDSize.sheetMaxWidth)
@@ -81,7 +81,7 @@ struct WDLayoutMetricsTests {
     )
     #expect(metrics.widthClass == .regular)
     #expect(metrics.orientation == .portrait)
-    #expect(metrics.contentMaxWidth == WDResponsiveTokens.ContentMaxWidth.compact)
+    #expect(metrics.contentMaxWidth == WDContentMaxWidth.compact)
     #expect(metrics.navTitleMode == .inline)
   }
 
@@ -93,7 +93,7 @@ struct WDLayoutMetricsTests {
     )
     #expect(metrics.widthClass == .expanded)
     #expect(metrics.orientation == .landscape)
-    #expect(metrics.contentMaxWidth == WDResponsiveTokens.ContentMaxWidth.expanded)
+    #expect(metrics.contentMaxWidth == WDContentMaxWidth.expanded)
     #expect(metrics.navTitleMode == .inline)
   }
 
