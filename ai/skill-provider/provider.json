@@ -3,7 +3,7 @@
   "id": "ios",
   "displayName": "WisdomDesign iOS SwiftUI Provider",
   "library": "WisdomUI",
-  "libraryVersion": "0.2.0 (source baseline 33a19369b3046656bc91188fcce2e35be74a0359)",
+  "libraryVersion": "0.3.0-dev (source baseline 33a19369b3046656bc91188fcce2e35be74a0359)",
   "source": {
     "repository": "iOS",
     "commit": "33a19369b3046656bc91188fcce2e35be74a0359",
