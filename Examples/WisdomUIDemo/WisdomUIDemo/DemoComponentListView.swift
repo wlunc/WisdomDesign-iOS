@@ -199,6 +199,8 @@ private struct DemoCompositionSection: View {
       DemoExpiredDatePickerCompositionView()
     case "rowAccessoryClick":
       DemoRowAccessoryClickCompositionView()
+    case "landscape":
+      DemoLandscapeView()
     default:
       EmptyView()
     }

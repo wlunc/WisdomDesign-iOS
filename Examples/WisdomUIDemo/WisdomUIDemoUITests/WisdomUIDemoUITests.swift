@@ -37,6 +37,27 @@ final class WisdomUIDemoUITests: XCTestCase {
     XCTAssertEqual(app.state, .runningForeground, "切换后 app 必须仍在前台")
   }
 
+
+  /// 横版布局入口：固定容器面板可打开，844 面板可达。
+  func testLandscapeDemoEntry() {
+    let app = XCUIApplication()
+    app.launch()
+
+    let row = app.buttons["scenario-row-landscape"]
+    var attempts = 0
+    while !row.exists && attempts < 8 {
+      app.swipeUp()
+      attempts += 1
+    }
+    XCTAssertTrue(row.waitForExistence(timeout: 10), "横版布局入口未出现")
+    row.tap()
+
+    XCTAssertTrue(
+      app.navigationBars["横版布局"].waitForExistence(timeout: 10), "横版布局页未打开")
+    XCTAssertTrue(
+      app.staticTexts["手机横屏 · 单列"].waitForExistence(timeout: 10), "844 面板未出现")
+  }
+
   /// WDAssigneePicker：单选点已选项不取消、点「未指派」清空、紧凑设置生效。
   func testAssigneePickerSelectionAndSettings() {
     let app = XCUIApplication()

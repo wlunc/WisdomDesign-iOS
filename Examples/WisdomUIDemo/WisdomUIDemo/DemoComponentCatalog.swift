@@ -1041,5 +1041,11 @@ enum DemoScenarioCatalog {
       subtitle: "点文字区触发行 action；点 accessory 只改选择；accessory 区空白不触发行",
       icon: .sort
     ),
+    DemoScenario(
+      id: "landscape",
+      title: "横版布局",
+      subtitle: "固定 844 / 1024 容器：横屏单列、list + detail、8 组件宽屏形态",
+      icon: .expand
+    ),
   ]
 }

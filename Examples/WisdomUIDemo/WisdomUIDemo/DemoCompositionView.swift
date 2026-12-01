@@ -633,3 +633,452 @@ private struct DemoCompositionTask: Identifiable, Hashable {
     "进度、徽章、开关是并列语义，不改变卡片的容器角色。",
   ]
 }
+
+
+// MARK: - 横版布局（宽屏组件预览）
+
+/// 横版布局入口：固定 844 / 1024 容器，不依赖设备方向。
+struct DemoLandscapeView: View {
+  @Environment(\.wdColors) private var colors
+
+  @State private var tabSelection = "today"
+  @State private var splitSelection: Int? = 1
+  @State private var sheetShown = false
+  @State private var alertShown = false
+  @State private var taskName = "整理储物间"
+  @State private var reminder = true
+
+  var body: some View {
+    ScrollView {
+      VStack(alignment: .leading, spacing: WDSpacing.s6) {
+        DemoCompositionHeader(
+          icon: .expand,
+          title: "横版布局",
+          subtitle: "固定容器宽预览：844 横屏单列、1024 list + detail，以及 8 个组件的宽屏形态。",
+          tags: ["844 × 390", "1024 × 768", "WDLayoutMetricsScope"]
+        )
+
+        ScrollView(.horizontal, showsIndicators: true) {
+          HStack(alignment: .top, spacing: WDSpacing.s5) {
+            DemoLandscapePanel(
+              title: "手机横屏 · 单列",
+              caption: "844 × 390 · 边距 20 / 内容 640 / 内联导航 / 底部等宽 Tab",
+              width: 844,
+              height: 390
+            ) {
+              DemoLandscapePhonePage(tabSelection: $tabSelection)
+            }
+
+            DemoLandscapePanel(
+              title: "iPad · list + detail",
+              caption: "1024 × 768 · list 320 / detail ≥ 480 / 空详情 + 受控选中",
+              width: 1024,
+              height: 768
+            ) {
+              DemoLandscapeSplitPage(selection: $splitSelection)
+            }
+
+            DemoLandscapePanel(
+              title: "8 组件 · 宽屏形态",
+              caption: "1024 × 720 · nav / tab / sheet / alert / list / form / card / empty",
+              width: 1024,
+              height: 720
+            ) {
+              DemoLandscapeComponentsPage(
+                tabSelection: $tabSelection,
+                sheetShown: $sheetShown,
+                alertShown: $alertShown,
+                taskName: $taskName,
+                reminder: $reminder
+              )
+            }
+          }
+          .padding(.vertical, WDSpacing.s2)
+        }
+      }
+      .padding(.horizontal, WDSpacing.s5)
+      .padding(.top, WDSpacing.s2)
+      .padding(.bottom, WDSpacing.s8)
+    }
+    .background(colors.bgCanvas.ignoresSafeArea())
+    .navigationTitle(Text(verbatim: "横版布局"))
+    .navigationBarTitleDisplayMode(.inline)
+  }
+}
+
+private struct DemoLandscapePanel<Content: View>: View {
+  let title: String
+  let caption: String
+  let width: CGFloat
+  let height: CGFloat
+  private let content: Content
+
+  @Environment(\.wdColors) private var colors
+
+  init(
+    title: String,
+    caption: String,
+    width: CGFloat,
+    height: CGFloat,
+    @ViewBuilder content: () -> Content
+  ) {
+    self.title = title
+    self.caption = caption
+    self.width = width
+    self.height = height
+    self.content = content()
+  }
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: WDSpacing.s2) {
+      Text(verbatim: title)
+        .wdFont(WDType.headline)
+        .foregroundStyle(colors.textPrimary)
+      Text(verbatim: caption)
+        .wdFont(WDType.caption1)
+        .foregroundStyle(colors.textSecondary)
+        .lineLimit(2)
+        .fixedSize(horizontal: false, vertical: true)
+
+      content
+        .frame(width: width, height: height)
+        .background(colors.bgCanvas)
+        .clipShape(RoundedRectangle(cornerRadius: WDRadius.xl, style: .continuous))
+        .overlay(
+          RoundedRectangle(cornerRadius: WDRadius.xl, style: .continuous)
+            .stroke(colors.borderHairline, lineWidth: 1)
+        )
+        .modifier(WDLayoutMetricsScope())
+    }
+  }
+}
+
+private struct DemoLandscapePhonePage: View {
+  @Binding var tabSelection: String
+  @Environment(\.wdColors) private var colors
+
+  var body: some View {
+    VStack(spacing: 0) {
+      WDNavigationBar(
+        title: Text(verbatim: "今天"),
+        mode: .largeTitle,
+        style: .glass,
+        actions: [
+          .init(
+            id: "add",
+            icon: .add,
+            accessibilityLabel: Text(verbatim: "新建任务"),
+            action: {}
+          )
+        ]
+      )
+
+      ScrollView {
+        VStack(spacing: WDSpacing.s4) {
+          WDListSection(
+            items: DemoCompositionTask.items,
+            selection: [],
+            header: Text(verbatim: "今天的任务")
+          ) { item, context in
+            WDListRow(
+              title: Text(verbatim: item.title),
+              subtitle: Text(verbatim: item.subtitle),
+              leading: .icon(item.icon),
+              isSelected: context.isSelected,
+              showsSeparator: !context.isLast
+            )
+          }
+        }
+        .padding(WDSpacing.s5)
+      }
+      .scrollIndicators(.hidden)
+
+      WDTabBar(
+        items: [
+          .init(id: "today", icon: .home, label: Text(verbatim: "今天")),
+          .init(id: "tasks", icon: .todo, label: Text(verbatim: "任务")),
+          .init(id: "family", icon: .members, label: Text(verbatim: "家庭"))
+        ],
+        selection: $tabSelection
+      )
+      .padding(.horizontal, WDSpacing.s4)
+    }
+    .background(colors.bgCanvas)
+  }
+}
+
+
+private struct DemoLandscapeSplitPage: View {
+  @Binding var selection: Int?
+  @Environment(\.wdColors) private var colors
+
+  private var selectedSet: Set<Int> {
+    selection.map { Set([$0]) } ?? Set<Int>()
+  }
+
+  var body: some View {
+    WDListDetailContainer(selection: $selection) {
+      ScrollView {
+        WDListSection(
+          items: DemoCompositionTask.items,
+          selection: selectedSet,
+          header: Text(verbatim: "任务")
+        ) { item, context in
+          WDListRow(
+            title: Text(verbatim: item.title),
+            subtitle: Text(verbatim: item.subtitle),
+            leading: .icon(item.icon),
+            isSelected: context.isSelected,
+            showsSeparator: !context.isLast,
+            action: { selection = item.id }
+          )
+        }
+        .padding(WDSpacing.s4)
+      }
+      .scrollIndicators(.hidden)
+    } detail: { id in
+      DemoLandscapeTaskDetail(task: task(for: id))
+    } emptyDetail: {
+      WDEmptyState(
+        icon: .task,
+        title: Text(verbatim: "选择一个任务"),
+        message: Text(verbatim: "右侧显示任务详情；容器不接管导航。")
+      )
+      .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+    .background(colors.bgCanvas)
+  }
+
+  private func task(for id: Int) -> DemoCompositionTask {
+    DemoCompositionTask.items.first { $0.id == id } ?? DemoCompositionTask.items[0]
+  }
+}
+
+private struct DemoLandscapeTaskDetail: View {
+  let task: DemoCompositionTask
+  @Environment(\.wdColors) private var colors
+
+  var body: some View {
+    ScrollView {
+      VStack(alignment: .leading, spacing: WDSpacing.s5) {
+        HStack(alignment: .center, spacing: WDSpacing.s3) {
+          Text(verbatim: task.title)
+            .wdFont(WDType.title2)
+            .foregroundStyle(colors.textPrimary)
+          Spacer(minLength: 0)
+          WDBadge(label: Text(verbatim: "进行中"))
+        }
+
+        Text(verbatim: task.subtitle)
+          .wdFont(WDType.subheadline)
+          .foregroundStyle(colors.textSecondary)
+
+        WDCard(style: .elevated) {
+          VStack(alignment: .leading, spacing: WDSpacing.s4) {
+            Text(verbatim: "任务信息")
+              .wdFont(WDType.headline)
+              .foregroundStyle(colors.textPrimary)
+            WDProgressBar(
+              value: 0.4,
+              label: Text(verbatim: "完成度"),
+              valueText: Text(verbatim: "2/5")
+            )
+            WDDivider()
+            HStack(spacing: WDSpacing.s3) {
+              WDIcon(icon: .calendar, size: .sm)
+                .foregroundStyle(colors.textTertiary)
+              Text(verbatim: "今天 18:00 前")
+                .wdFont(WDType.subheadline)
+                .foregroundStyle(colors.textSecondary)
+              Spacer(minLength: 0)
+              Text(verbatim: "2 件")
+                .wdFont(WDType.footnote)
+                .foregroundStyle(colors.textSecondary)
+            }
+          }
+        }
+
+        WDListSection(
+          items: DemoCompositionTask.subtasks,
+          selection: [],
+          header: Text(verbatim: "子任务")
+        ) { item, context in
+          WDListRow(
+            title: Text(verbatim: item.title),
+            subtitle: Text(verbatim: item.subtitle),
+            leading: .icon(item.icon),
+            isSelected: context.isSelected,
+            showsSeparator: !context.isLast
+          )
+        }
+      }
+      .padding(WDSpacing.s5)
+    }
+    .scrollIndicators(.hidden)
+  }
+}
+
+
+private struct DemoLandscapeComponentsPage: View {
+  @Binding var tabSelection: String
+  @Binding var sheetShown: Bool
+  @Binding var alertShown: Bool
+  @Binding var taskName: String
+  @Binding var reminder: Bool
+
+  @Environment(\.wdColors) private var colors
+
+  var body: some View {
+    VStack(spacing: 0) {
+      WDNavigationBar(
+        title: Text(verbatim: "宽屏组件"),
+        mode: .largeTitle,
+        style: .glass,
+        actions: [
+          .init(
+            id: "edit",
+            icon: .edit,
+            accessibilityLabel: Text(verbatim: "编辑"),
+            action: {}
+          )
+        ]
+      )
+
+      ScrollView {
+        HStack(alignment: .top, spacing: WDSpacing.s5) {
+          VStack(alignment: .leading, spacing: WDSpacing.s4) {
+            block("WDListSection / WDListRow") {
+              WDListSection(
+                items: DemoCompositionTask.items,
+                selection: [],
+                header: Text(verbatim: "今天的任务")
+              ) { item, context in
+                WDListRow(
+                  title: Text(verbatim: item.title),
+                  subtitle: Text(verbatim: item.subtitle),
+                  leading: .icon(item.icon),
+                  isSelected: context.isSelected,
+                  showsSeparator: !context.isLast
+                )
+              }
+            }
+
+            block("WDFormRow + WDTextField") {
+              WDFormRow(
+                label: Text(verbatim: "任务名称"),
+                layout: .horizontal
+              ) {
+                WDTextField(
+                  text: $taskName,
+                  label: Text(verbatim: "任务名称"),
+                  appearance: .init(placeholder: Text(verbatim: "输入任务名称"))
+                )
+              }
+            }
+
+            block("WDCard") {
+              WDCard(style: .outlined) {
+                VStack(alignment: .leading, spacing: WDSpacing.s3) {
+                  HStack {
+                    Text(verbatim: "本周家务")
+                      .wdFont(WDType.headline)
+                      .foregroundStyle(colors.textPrimary)
+                    Spacer(minLength: 0)
+                    WDBadge(label: Text(verbatim: "进行中"))
+                  }
+                  WDProgressBar(
+                    value: 0.6,
+                    label: Text(verbatim: "完成度"),
+                    valueText: Text(verbatim: "3/5")
+                  )
+                  HStack(spacing: WDSpacing.s3) {
+                    WDButton(verbatim: "添加任务", variant: .tonal, size: .sm) {}
+                    WDButton(verbatim: "查看全部", variant: .plain, size: .sm) {}
+                  }
+                }
+              }
+            }
+          }
+          .frame(maxWidth: .infinity, alignment: .topLeading)
+
+          VStack(alignment: .leading, spacing: WDSpacing.s4) {
+            block("WDEmptyState") {
+              WDEmptyState(
+                icon: .task,
+                title: Text(verbatim: "还没有任务"),
+                message: Text(verbatim: "新建第一个任务，把要做的事记下来。")
+              )
+              .padding(.vertical, WDSpacing.s2)
+            }
+
+            block("WDTabBar") {
+              WDTabBar(
+                items: [
+                  .init(id: "today", icon: .home, label: Text(verbatim: "今天")),
+                  .init(id: "tasks", icon: .todo, label: Text(verbatim: "任务")),
+                  .init(id: "family", icon: .members, label: Text(verbatim: "家庭"))
+                ],
+                selection: $tabSelection
+              )
+            }
+
+            block("WDBottomSheet / WDAlert") {
+              HStack(spacing: WDSpacing.s3) {
+                WDButton(verbatim: "打开面板", variant: .tonal) { sheetShown = true }
+                WDButton(verbatim: "打开弹窗", variant: .outline) { alertShown = true }
+              }
+            }
+
+            block("WDSwitch（表单控件）") {
+              WDSwitch(isOn: $reminder, label: Text(verbatim: "每日提醒"))
+            }
+          }
+          .frame(maxWidth: .infinity, alignment: .topLeading)
+        }
+        .padding(WDSpacing.s5)
+      }
+      .scrollIndicators(.hidden)
+    }
+    .background(colors.bgCanvas)
+    .wdSheet(
+      isPresented: $sheetShown,
+      title: Text(verbatim: "宽屏面板"),
+      closeButtonAccessibilityLabel: Text(verbatim: "关闭面板")
+    ) {
+      VStack(alignment: .leading, spacing: WDSpacing.s3) {
+        Text(verbatim: "Regular / Expanded 下居中，最大宽 480。")
+          .wdFont(WDType.subheadline)
+          .foregroundStyle(colors.textSecondary)
+        Text(verbatim: "面板内容是普通视图，继续读同一份 WDLayoutMetrics。")
+          .wdFont(WDType.footnote)
+          .foregroundStyle(colors.textTertiary)
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
+    } footer: {
+      WDButton(verbatim: "完成", variant: .filled) { sheetShown = false }
+    }
+    .wdAlert(
+      isPresented: $alertShown,
+      title: Text(verbatim: "宽屏弹窗"),
+      message: Text(verbatim: "固定 270 宽，居中显示。"),
+      actions: [
+        .init(label: Text(verbatim: "取消"), role: .cancel) { alertShown = false },
+        .init(label: Text(verbatim: "知道了")) { alertShown = false }
+      ]
+    )
+  }
+
+  @ViewBuilder
+  private func block<Content: View>(
+    _ title: String,
+    @ViewBuilder content: () -> Content
+  ) -> some View {
+    VStack(alignment: .leading, spacing: WDSpacing.s2) {
+      Text(verbatim: title)
+        .wdFont(WDType.caption1)
+        .foregroundStyle(colors.textSecondary)
+      content()
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+  }
+}
