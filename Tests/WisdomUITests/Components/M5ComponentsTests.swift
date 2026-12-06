@@ -549,6 +549,18 @@ struct M5ComponentsTests {
     #expect(abs(explicit.height - 48) <= 1)
   }
 
+  @Test("showsTooltips: true 可渲染且不改变容器高（A-18：门闩不得在 body 里建）")
+  func toolbarTooltipsEnabledRenders() {
+    let items = (1...3).map {
+      WDToolbarItem(id: "\($0)", icon: .task, accessibilityLabel: Text(verbatim: "工具"), action: {})
+    }
+    let plain = size(WDToolbar(items: items, accessibilityLabel: Text(verbatim: "编辑工具")))
+    let tooltips = size(
+      WDToolbar(items: items, accessibilityLabel: Text(verbatim: "编辑工具"), showsTooltips: true))
+    #expect(abs(tooltips.height - plain.height) <= 0.5, "长按提示不得占布局")
+    #expect(abs(tooltips.height - 48) <= 1, "实测 \(tooltips.height)")
+  }
+
   // MARK: - WDFAB
 
   @Test("WDFAB：标准 56 / 大 64 / 小热区 ≥ 44；展开增高")

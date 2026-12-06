@@ -41,4 +41,26 @@
     WDToolbarPreviewHost()
       .preferredColorScheme(.dark)
   }
+
+  /// A-18 回归观察点：长按提示路径（`showsTooltips: true`）。
+  /// 0.2.0 该路径没有任何预览/快照，所以「body 求值里写 @State」的回归没被拦到；
+  /// 修复后本预览与 CI 日志都不应再出现 "Modifying state during view update"。
+  private struct WDToolbarTooltipsPreviewHost: View {
+    var body: some View {
+      WDToolbar(
+        items: [
+          .init(id: "undo", icon: .undo, accessibilityLabel: Text(verbatim: "撤销"), action: {}),
+          .init(id: "redo", icon: .redo, accessibilityLabel: Text(verbatim: "重做"), action: {}),
+          .init(id: "delete", icon: .delete, accessibilityLabel: Text(verbatim: "删除"), action: {}),
+        ],
+        accessibilityLabel: Text(verbatim: "编辑工具"),
+        showsTooltips: true
+      )
+      .padding(WDSpacing.s5)
+    }
+  }
+
+  #Preview("WDToolbar 长按提示") {
+    WDToolbarTooltipsPreviewHost()
+  }
 #endif
