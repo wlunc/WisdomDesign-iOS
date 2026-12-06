@@ -4,6 +4,31 @@
 > 每条按 **症状 → 改法 → 验证** 三段写；设计语义与令牌值不在这里（以 skill 包与 `docs/SPEC.md` 为准）。
 > 版本台账与逐版本变更见 [CHANGELOG.md](CHANGELOG.md)；兼容性判定规则见 `docs/SPEC.md` §2.9。
 
+## 0.2.1（2026-12-06）
+
+适用：从 `0.2.0` 升级到 `0.2.1`。**无源级 breaking**，无需改代码。
+
+### 1. 横版布局断点令牌（可选采用）
+
+- **症状**：无。`0.2.0` 的 iOS 生成物漏了设计仓的横版布局 U 令牌（Android 侧当时已同步）。
+- **改法**：可直接使用 `WDBreakpoint`（427 / 428 / 744）、`WDContentMaxWidth`（640 / 720）、
+  `WDPaneListWidth`（320 / 320 / 360）；不采用则无需任何改动。
+- **验证**：`Scripts/dump-api.sh` 显示 symbols=1474 且与基线零 diff。
+
+### 2. 结构门禁更严（只影响自查脚本）
+
+- **症状**：无运行时影响。若你的流水线复用本仓检查器，`--list-rules` 会多出 `R14b`。
+- **改法**：`Components/**` 里「没有 import UIKit 却直接使用 UIKit 符号」的写法现在会报错；
+  合法做法是把 UIKit 用法收进 `Internal/` 包一层（本仓 `WDSlider` 即如此）。
+- **验证**：`Scripts/test-checker.sh` 输出 `rules=23 … result=ok`。
+
+### 3. 性能与可观测（无需动作）
+
+- 渲染热路径的派生计算量下降（字体度量一次解析、日期网格按次派生、隐藏提示气泡不建子树）；
+  **公开签名与运行时语义不变**。
+- 新增 `Scripts/collect-perf.sh` / `check-perf.sh` 与 `ci.sh` 的 `nightly-3` 阶段；
+  `perf/baselines.json` 尚未回填数值，故该阶段当前「只报不拦」。
+
 ## 0.2.x（0.2.0，2026-11-29）
 
 适用：从 `0.1.1` 升级到 `0.2.0`。**无源级 breaking**，两项按需采用。

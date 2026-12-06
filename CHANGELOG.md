@@ -8,6 +8,74 @@
 ## [Unreleased]
 
 （暂无）
+
+## [0.2.1] - 2026-12-06
+
+### Added
+
+- **补齐横版布局 U 令牌的 iOS 生成物（`WDBreakpoint` / `WDContentMaxWidth` / `WDPaneListWidth`；2026-12-05）**：
+  iOS 生成物停在 2026-11-30 的令牌状态，漏了设计仓 `14be774` / `e20c5cb` 引入的横版布局 U 令牌
+  （Android 侧已同步）。重新跑 `node wisdomdesign/tools/token-build/build.js` 后，
+  `banner.sha12` 与 `tokens.manifest.json` 的 `e13e40ce8d8d` 重新对齐
+  （此前是 `953044a85a8e` ⇒ PR-0 的 `tokens-trace` 恒红）。
+  - **公开 API**：新增 3 个枚举 + 8 个常量（**纯追加、零删除**）；
+    `api/WisdomUI.api.json` 按 `dump-api.sh --update` 显式更新（symbols **1463 → 1474**，+11）。
+  - **【未验证】** 这 3 组令牌目前**无组件消费**（本批只做生成物对齐）；横版布局实装不在本批。
+
+### Changed
+
+- **性能加固（review 0.2.0 的 §2.1–§2.6）**：字体度量改为"一次解析批量派生"（一次 body 求值的
+  系统字体解析 5 次 → 1 次）；`WDDatePicker` 月网格的逐格派生上提为单次求值（`WDDatePickerGridAnchors`）；
+  `WDToolbar` 提示气泡不可见时不再构建子树、宽度改由宿主测量（移除全局屏幕读取）；
+  下拉刷新中继在代际过期时也出栈（修在途表泄漏）；`WDProgressRing` 的两个 `Animation` 提为 `static let`。
+  - **公开 API 零变化**；新增测试 16 条（含"旧行为下必红"的反向验证）。
+  - **新增门禁**：结构检查器 **R14b**（`Components/**` 的 UIKit **符号级**校验，补上"只 import SwiftUI
+    即可绕过 R14"的缺口）；`Scripts/collect-perf.sh` / `check-perf.sh` + `ci.sh` 的 `nightly-3` 阶段。
+  - **【未验证】** 性能基线数值未回填（`perf/baselines.json` 的 `samples` 为空）：本机 3 轮实测中位数
+    跨轮波动 39%（P90 75%），达不到可设阈值的稳定性 ⇒ 全部样本保持"只报不拦"，按"未测不写预算"处理。
+
+### Fixed
+
+- **`WDToolbar` 长按提示在 `body` 求值里写 `@State`（A-18；外部接入反馈 2026-12-03）**：
+  `showsTooltips: true` 首次渲染时 `latchFor(_:)` 执行 `arbitrationLatches[itemID] = fresh`，
+  SwiftUI 抛 `Modifying state during view update, this will cause undefined behavior.`
+  —— 每个 enabled 按钮一条（PSRemote 0.2.0 串流覆盖层实测 2 条：`ps` 在 connecting 时禁用）。
+  该写入是「更新期修改状态」，写入一旦被丢弃，Button 闭包读不到门闩 ⇒ **长按达到阈值后抬手
+  仍会执行 `action`**，静默破坏 A-14 的「吞掉本次点击」。
+  - **修法**：门闩在 `init` 预建为 `@State` 初值；`body` 只读（缺失 = 零仲裁，按普通点击处理）；
+    `items` / `showsTooltips` 变化由 `onAppear` / `onChange` 调 `reconcileLatches()`
+    **只增删、不替换实例**（替换会让样式与 Button 闭包看到不同门闩，同样破坏 F1）。
+  - **公开 API 零变化**（`Scripts/dump-api.sh`：symbols=1463，零 diff；只改私有实现：
+    新增私有 `arbitrationContext(for:)` / `makeLatches(for:)` / `reconcileLatches()` /
+    `itemIDs`，移除私有 `latchFor(_:)`）。
+  - **测试**：新增 `showsTooltips: true` 的渲染单测与预览 —— 该路径此前在单测/预览/快照里
+    **零覆盖**，是这条回归能随 0.2.0 出厂的直接原因。
+  - **验证**（2026-12-03 本机）：`xcodebuild build -destination 'generic/platform=iOS'`
+    BUILD SUCCEEDED；`WisdomUITests/M5ComponentsTests` 37 用例 TEST SUCCEEDED；同一测试在
+    **修复前实现**上记录 **6** 条 `Modifying state during view update`，修复后 **0** 条；
+    `check-structure` / `check-format` / `check-changelog` 三条 host 门禁绿。
+  - **【未验证】** 真机长按手势回归（500ms 内点按 / 超阈值抬手）：本机无真机，与 A-14 的
+    D-7 同项，仍按未验证记录。
+
+### 兼容性
+
+- **无源级 breaking**：纯追加（\`WDBreakpoint\` / \`WDContentMaxWidth\` / \`WDPaneListWidth\` 三个令牌枚举，
+  **零删除、零签名变更**）；\`api/WisdomUI.api.json\` 符号数 \`1463 → 1474\`。
+- **运行时行为**：渲染热路径与门禁的实现改动，公开签名不变；\`R14b\` 只影响本仓与下游复用
+  \`check-structure\` 的自查，不影响产品运行。
+- **迁移**：无需改代码；可选采纳项见 \`UPGRADING.md\` 的 0.2.1 节。
+
+### 【未验证】（发布时如实记录，不勾为已通过）
+
+- **nightly 连续 3 日绿**：未取得。本机 iOS 运行时为 27.2，而金标 \`Baselines/manifest.json\` 记录的
+  是 \`iOS 26.5\`，\`WisdomUISnapshotTests\` 因此产生 **255** 项像素漂移（与本次改动无关）。
+- **性能基线数值**：\`perf/baselines.json\` 的 \`samples\` 仍为空（本机 3 轮实测中位数跨轮波动 39%，
+  达不到设阈值的稳定性）⇒ 全部样本「只报不拦」。
+- **发布前层**（真机 hitch / 首帧 / 归档 Thinning 增量）：未跑。
+- **provider 元数据重建**：\`ai/skill-provider/\` 仍指向 0.2.0 的基线提交。重建需要同步
+  \`../wisdomdesign/ai/skill/m0/baseline.json\`（跨仓写），故留作跟进项；
+  \`validate_provider.js\` 会如实报 stale。
+
 ## [0.2.0] - 2026-11-29
 
 
@@ -580,10 +648,10 @@
 
 | 层 | 值 | 来源 |
 | --- | --- | --- |
-| 令牌数据 | `1.1.0`（sha12 `953044a85a8e`） | `../wisdomdesign/dist/tokens.manifest.json` |
+| 令牌数据 | `1.1.0`（sha12 `e13e40ce8d8d`） | `../wisdomdesign/dist/tokens.manifest.json` |
 | 契约 | `39` 个 YAML（38 语义组件 + 18-A 行变体） | `../wisdomdesign/contracts/` |
-| 库 | `0.2.0`（tag `0.2.0`） | 本仓 SPM tag |
-| iOS API 基线 | `1463` 符号 | `api/WisdomUI.api.json` |
+| 库 | `0.2.1`（tag `0.2.1`） | 本仓 SPM tag |
+| iOS API 基线 | `1474` 符号 | `api/WisdomUI.api.json` |
 
 ## 发布 checklist（逐条可勾；口径 = `docs/DEV-PLAN.md` §10）
 
