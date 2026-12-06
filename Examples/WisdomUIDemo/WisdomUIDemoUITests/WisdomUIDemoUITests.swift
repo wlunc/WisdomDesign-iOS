@@ -37,7 +37,6 @@ final class WisdomUIDemoUITests: XCTestCase {
     XCTAssertEqual(app.state, .runningForeground, "切换后 app 必须仍在前台")
   }
 
-
   /// 横版布局入口：固定容器面板可打开，844 面板可达。
   func testLandscapeDemoEntry() {
     let app = XCUIApplication()

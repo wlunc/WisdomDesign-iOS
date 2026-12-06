@@ -634,7 +634,6 @@ private struct DemoCompositionTask: Identifiable, Hashable {
   ]
 }
 
-
 // MARK: - 横版布局（宽屏组件预览）
 
 /// 横版布局入口：固定 844 / 1024 容器，不依赖设备方向。
@@ -797,7 +796,7 @@ private struct DemoLandscapePhonePage: View {
         items: [
           .init(id: "today", icon: .home, label: Text(verbatim: "今天")),
           .init(id: "tasks", icon: .todo, label: Text(verbatim: "任务")),
-          .init(id: "family", icon: .members, label: Text(verbatim: "家庭"))
+          .init(id: "family", icon: .members, label: Text(verbatim: "家庭")),
         ],
         selection: $tabSelection
       )
@@ -806,7 +805,6 @@ private struct DemoLandscapePhonePage: View {
     .background(colors.bgCanvas)
   }
 }
-
 
 private struct DemoLandscapeSplitPage: View {
   @Binding var selection: Int?
@@ -918,7 +916,6 @@ private struct DemoLandscapeTaskDetail: View {
   }
 }
 
-
 private struct DemoLandscapeComponentsPage: View {
   @Binding var tabSelection: String
   @Binding var sheetShown: Bool
@@ -1016,7 +1013,7 @@ private struct DemoLandscapeComponentsPage: View {
                 items: [
                   .init(id: "today", icon: .home, label: Text(verbatim: "今天")),
                   .init(id: "tasks", icon: .todo, label: Text(verbatim: "任务")),
-                  .init(id: "family", icon: .members, label: Text(verbatim: "家庭"))
+                  .init(id: "family", icon: .members, label: Text(verbatim: "家庭")),
                 ],
                 selection: $tabSelection
               )
@@ -1063,7 +1060,7 @@ private struct DemoLandscapeComponentsPage: View {
       message: Text(verbatim: "固定 270 宽，居中显示。"),
       actions: [
         .init(label: Text(verbatim: "取消"), role: .cancel) { alertShown = false },
-        .init(label: Text(verbatim: "知道了")) { alertShown = false }
+        .init(label: Text(verbatim: "知道了")) { alertShown = false },
       ]
     )
   }
