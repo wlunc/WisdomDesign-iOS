@@ -53,6 +53,25 @@ public enum WDFontMetrics {
     )
   }
 
+  /// 一次解析同时给出「行盒高」与「行距」（**内部**；行盒修饰符的唯一入口）。
+  ///
+  /// 为什么需要它：`lineBoxHeight` 与 `lineSpacing` 各自会重新解析字体，两者同时挂在一个
+  /// 视图上时**一次 body 求值要解析 5 次**（review 0.2.0 §2.1）。这里只解析一次再派生。
+  ///
+  /// **等价变形，不是近似**：`scaleRatio` 的定义就是 `scaledSize / style.size`，
+  /// 也就是 `font.pointSize / style.size`；两段公式代入后与逐函数调用逐位相同。
+  ///
+  /// 不放静态缓存（R13a 禁存储型 `static var`；且要给 `WDTextStyle` 加 `Hashable`
+  /// 才能做键，那属公开 API 表面变更）——一次求值一次解析已经足够。
+  static func lineBoxMetrics(for style: WDTextStyle, dynamicTypeSize: DynamicTypeSize)
+    -> (box: CGFloat, spacing: CGFloat)
+  {
+    let font = uiFont(for: style, dynamicTypeSize: dynamicTypeSize)
+    let ratio = style.size > 0 ? font.pointSize / style.size : 1
+    let box = max(style.lineHeight * ratio, font.lineHeight)
+    return (box, max(0, box - font.lineHeight))
+  }
+
   /// 多行行距（pt）= `max(0, 行盒高 − natural)`。
   /// **单行高度不由它决定**：`.lineSpacing` 走 `environment(\.lineSpacing)`，只影响行间（SPEC §2.6.3）。
   public static func lineSpacing(for style: WDTextStyle, dynamicTypeSize: DynamicTypeSize)
