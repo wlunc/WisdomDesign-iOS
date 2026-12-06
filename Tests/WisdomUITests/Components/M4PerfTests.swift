@@ -4,7 +4,9 @@ import Testing
 
 @testable import WisdomUI
 
-/// M4 九件的渲染耗时（只报不拦；口径 = ImageRenderer 一次 PNG 的墙钟时间）。
+/// M4 九件的渲染耗时（口径 = ImageRenderer 一次 PNG 的墙钟时间）。
+///
+/// **本套件只报不拦**：阈值判定在 `Scripts/check-perf.sh`（读 `WDPERF` 行 + 入库基线）。
 @MainActor
 @Suite("M4 性能（只报）")
 struct M4PerfTests {
@@ -24,20 +26,8 @@ struct M4PerfTests {
       ("WDActionSheet", AnyView(PerfActionSheet())),
     ]
     for (name, view) in samples {
-      var durations: [Double] = []
-      for index in 0..<15 {
-        let start = Date()
-        let renderer = ImageRenderer(
-          content: view.frame(width: Self.canvas.width, alignment: .topLeading))
-        renderer.scale = 1
-        _ = renderer.uiImage
-        let elapsed = Date().timeIntervalSince(start) * 1000
-        if index >= 3 { durations.append(elapsed) }
-      }
-      let avg = durations.reduce(0, +) / Double(durations.count)
-      let minValue = durations.min() ?? 0
-      print(
-        String(format: "M4PERF %@ avg=%.2f min=%.2f n=%d", name, avg, minValue, durations.count))
+      let timings = WDPerfReport.measure(view, width: Self.canvas.width)
+      WDPerfReport.emit(group: "M4", name: name, timings: timings)
     }
   }
 }

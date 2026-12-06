@@ -19,7 +19,7 @@ export SWIFT_MODULE_CACHE_PATH="${SWIFT_MODULE_CACHE_PATH:-$ROOT_DIR/.build/modu
 
 PASS_DIR="$ROOT_DIR/Scripts/Fixtures/structure/pass"
 FAIL_DIR="$ROOT_DIR/Scripts/Fixtures/structure/fail"
-EXPECTED_RULES="R1 R2 R3 R4 R5 R6 R7 R8 R9 R10 R11 R12 R13a R13b R14 R15 R16 R17 R18 R19 R20 R21"
+EXPECTED_RULES="R1 R2 R3 R4 R5 R6 R7 R8 R9 R10 R11 R12 R13a R13b R14 R14b R15 R16 R17 R18 R19 R20 R21"
 
 build_checker() {
   swift build --package-path . --product wd-structure-check "$@"
@@ -49,7 +49,7 @@ note_failure() {
   failures=$((failures + 1))
 }
 
-# ── 0. 规则清单：必须是 R1–R21（R13 拆 R13a/R13b），共 22 条 ─────────────────────────
+# ── 0. 规则清单：必须是 R1–R21（R13 拆 R13a/R13b），共 23 条 ─────────────────────────
 listed_rules="$("$CHECKER" --list-rules | cut -f1 | tr '\n' ' ' | sed 's/ *$//')"
 if [ "$listed_rules" != "$EXPECTED_RULES" ]; then
   echo "FAIL 规则清单不符"
@@ -109,7 +109,7 @@ while IFS=$'\t' read -r id severity scope _summary; do
   fi
 done < <("$CHECKER" --list-rules)
 
-# ── 2. 整树：pass 全绿；fail 必须覆盖全部 22 条规则 ─────────────────────────────────
+# ── 2. 整树：pass 全绿；fail 必须覆盖全部 23 条规则 ─────────────────────────────────
 whole_pass_status=0
 whole_pass="$("$CHECKER" --root "$PASS_DIR" 2>&1)" || whole_pass_status=$?
 if [ "$whole_pass_status" -ne 0 ] || grep -qE '^(error|warning) ' <<<"$whole_pass"; then
