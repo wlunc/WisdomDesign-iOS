@@ -543,9 +543,14 @@ private struct WDPullRefreshSelfDrawn<Content: View>: View {
         onRefreshError: onRefreshError,
         relay: relay
       )
-      guard refreshGeneration == generation else { return }
-      // 读走本次结局（读后即清）：成功/失败决定环收起后的阶段（completed / failed）。
-      outcome = relay.takeOutcome()
+      // **无条件读走**（读后即清，并把自己从在途表移除）：成功/失败决定环收起后的阶段
+      // （completed / failed）。代际过期时只丢弃结局，**不得早退而不清表** —— 早退会让令牌
+      // 连同结局永久留在静态在途表里（review 0.2.0 §2.3 的泄漏路径）。
+      if let recorded = WDPullRefreshOutcomeDrain.drain(
+        relay: relay, isCurrentGeneration: refreshGeneration == generation)
+      {
+        outcome = recorded
+      }
     }
   }
 

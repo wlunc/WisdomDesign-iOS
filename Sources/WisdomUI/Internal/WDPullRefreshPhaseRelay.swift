@@ -14,6 +14,9 @@ final class WDPullRefreshPhaseRelay {
   /// 在途令牌（栈）；`take` 之后出栈。
   private static var inFlight: [WDPullRefreshPhaseRelay] = []
 
+  /// 在途令牌数量（**只读**；单测用它断言"收尾后归零"，不暴露可写入口）。
+  static var inFlightCount: Int { inFlight.count }
+
   fileprivate init() {}
 
   /// 压入新令牌（一次刷新一个）。
