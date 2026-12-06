@@ -125,9 +125,7 @@ public struct WDProgressRing: View {
         .stroke(fill, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
         .rotationEffect(.degrees(-90))  // wd-structure-check:disable R7 — 12 点方向起点
         .animation(
-          appearance.reduceMotion
-            ? .linear(duration: WDMotion.Duration.reduced)
-            : .easeOut(duration: 3.2),  // wd-structure-check:disable R7 — 设计 16 §9 的首次增长 3200ms
+          appearance.reduceMotion ? WDProgressRingMotion.reduced : WDProgressRingMotion.grow,
           value: animatedValue
         )
       centerText
@@ -160,4 +158,21 @@ public struct WDProgressRing: View {
     didComplete = true
     WDHaptics.shared.play(.success, budget: budget)
   }
+}
+
+/// 环形进度专用动效（设计 16 §9）。
+///
+/// **不在 `body` 里重建**：两个 `Animation` 提到 `static let`，与 `WDSwitch.swift` 的
+/// `WDSwitchMotion` 同结构。零行为变化（同样的时长与曲线），只是省掉每次求值的重建
+/// （review 0.2.0 §2.6；该量级低于任何可用测量噪声，故不以性能指标为验收依据）。
+enum WDProgressRingMotion {
+  /// Reduce Motion 下的静态收敛时长（令牌值）。
+  static let reducedDuration: TimeInterval = WDMotion.Duration.reduced
+  /// 首次增长时长（设计 16 §9）。
+  static let growDuration: TimeInterval = 3.2  // wd-structure-check:disable R7 — 设计 16 §9
+
+  /// Reduce Motion 下的静态收敛。
+  static let reduced: Animation = .linear(duration: reducedDuration)
+  /// 首次增长。
+  static let grow: Animation = .easeOut(duration: growDuration)
 }
