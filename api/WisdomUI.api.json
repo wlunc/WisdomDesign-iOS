@@ -1350,6 +1350,30 @@
     },
     {
       "access" : "public",
+      "decl" : "enum WDBreakpoint",
+      "kind" : "swift.enum",
+      "path" : "WDBreakpoint"
+    },
+    {
+      "access" : "public",
+      "decl" : "static let compactMax: CGFloat",
+      "kind" : "swift.type.property",
+      "path" : "WDBreakpoint.compactMax"
+    },
+    {
+      "access" : "public",
+      "decl" : "static let expandedMin: CGFloat",
+      "kind" : "swift.type.property",
+      "path" : "WDBreakpoint.expandedMin"
+    },
+    {
+      "access" : "public",
+      "decl" : "static let regularMin: CGFloat",
+      "kind" : "swift.type.property",
+      "path" : "WDBreakpoint.regularMin"
+    },
+    {
+      "access" : "public",
       "decl" : "@MainActor struct WDButton<Label> where Label : View",
       "kind" : "swift.struct",
       "path" : "WDButton"
@@ -3051,6 +3075,24 @@
       "decl" : "static let wdSchemeNames: [String]",
       "kind" : "swift.type.property",
       "path" : "WDColorValues.wdSchemeNames"
+    },
+    {
+      "access" : "public",
+      "decl" : "enum WDContentMaxWidth",
+      "kind" : "swift.enum",
+      "path" : "WDContentMaxWidth"
+    },
+    {
+      "access" : "public",
+      "decl" : "static let compact: CGFloat",
+      "kind" : "swift.type.property",
+      "path" : "WDContentMaxWidth.compact"
+    },
+    {
+      "access" : "public",
+      "decl" : "static let expanded: CGFloat",
+      "kind" : "swift.type.property",
+      "path" : "WDContentMaxWidth.expanded"
     },
     {
       "access" : "public",
@@ -5667,6 +5709,30 @@
       "decl" : "case transparent",
       "kind" : "swift.enum.case",
       "path" : "WDNavigationBarStyle.transparent"
+    },
+    {
+      "access" : "public",
+      "decl" : "enum WDPaneListWidth",
+      "kind" : "swift.enum",
+      "path" : "WDPaneListWidth"
+    },
+    {
+      "access" : "public",
+      "decl" : "static let defaultWidth: CGFloat",
+      "kind" : "swift.type.property",
+      "path" : "WDPaneListWidth.defaultWidth"
+    },
+    {
+      "access" : "public",
+      "decl" : "static let max: CGFloat",
+      "kind" : "swift.type.property",
+      "path" : "WDPaneListWidth.max"
+    },
+    {
+      "access" : "public",
+      "decl" : "static let min: CGFloat",
+      "kind" : "swift.type.property",
+      "path" : "WDPaneListWidth.min"
     },
     {
       "access" : "public",

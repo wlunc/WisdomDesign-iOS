@@ -1,6 +1,6 @@
 // 本文件由 wisdomdesign/tools/token-build/build.js 生成，请勿手改。
 // 修改请编辑 wisdomdesign/tokens/wisdom.tokens.json 后重新生成。
-// tokens v1.1.0 · sha256:953044a85a8e
+// tokens v1.1.0 · sha256:e13e40ce8d8d
 
 
 /// 令牌变更集自证（G7 / U14）：banner（生成物第 3 行）与 dist/tokens.manifest.json 同值。
@@ -8,8 +8,8 @@
 /// iOS SPEC §1.5.4 写的 `WDTokensVersion.hash` 即本文件的 `sha12`（同一值的文档别名）。
 public enum WDTokensVersion {
     public static let version: String = "1.1.0"
-    public static let sha256: String = "953044a85a8ea93894a6d76d22b8c632466e3a9c830219ba682769d43e7f6f24"
-    public static let sha12: String = "953044a85a8e"
+    public static let sha256: String = "e13e40ce8d8dd89328395278490d72305391a53d008094d05011a57238628e3a"
+    public static let sha12: String = "e13e40ce8d8d"
     /// 已生成的 scheme 清单（M0-1 schemes 维度）。
     public static let schemes: [String] = ["light", "dark"]
     /// 默认 scheme（schemes.<name>.isDefault == true）。
