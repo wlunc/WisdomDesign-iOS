@@ -492,7 +492,10 @@ public struct WDDatePicker: View {
   }
 
   private var dayGrid: some View {
-    LazyVGrid(
+    // **一次求值只派生一次锚点**（范围端点 / 边界 / 今日 / 选中日都归一到零点），42 格共用。
+    // 逐格重复归一化会让一次 body 求值做约 300 次日历运算（review 0.2.0 §2.2）。
+    let anchors = gridAnchors()
+    return LazyVGrid(
       columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: Self.columnCount),
       spacing: 0
     ) {
@@ -500,7 +503,7 @@ public struct WDDatePicker: View {
         Color.clear.frame(height: Self.dayCellSize)
       }
       ForEach(monthDays, id: \.self) { day in
-        dayCell(day)
+        dayCell(day, anchors: anchors)
       }
       // 尾随空位补满固定行数：翻月时网格高度不变（弹层高度也就不会跟着跳）。
       // 与 dayCell 同款定高（R9）：补位格必须与日期单元等高，改令牌时两处一起跟随。
@@ -584,12 +587,15 @@ public struct WDDatePicker: View {
     announcer(Text(verbatim: text), priority)  // wd-structure-check:disable R21 — 读屏
   }
 
-  private func dayCell(_ day: Date) -> some View {
-    let selected = isSelected(day)
-    let inRange = isInRange(day)
-    let allowed = isAllowed(day)
-    let today = calendar.isDateInToday(day)
-    let isFocusedDay = isKeyboardFocusedDay(day)
+  private func dayCell(_ day: Date, anchors: WDDatePickerGridAnchors) -> some View {
+    // 每格只归一化一次，其余标记全是值比较（不再逐格 startOfDay / isDateInToday）。
+    let dayStart = calendar.startOfDay(for: day)
+    let flags = anchors.flags(forDayStart: dayStart, isRangeMode: isRange)
+    let selected = flags.isSelected
+    let inRange = flags.isInRange
+    let allowed = flags.isAllowed
+    let today = flags.isToday
+    let isFocusedDay = flags.isKeyboardFocused
     let dayNumber = calendar.component(.day, from: day)
     return Button {
       focusedDay = day
@@ -624,13 +630,7 @@ public struct WDDatePicker: View {
     .accessibilityLabel(dayAccessibilityLabel(day))
     .accessibilityAddTraits(selected ? .isSelected : [])
     // 读屏焦点跟随：跨月翻页 / 方向键移动后把焦点交接给目标日（只在读屏运行时挂，见 WDA11yRuntime）。
-    .wdAccessibilityFocused($a11yFocusedDay, equals: calendar.startOfDay(for: day))
-  }
-
-  /// 方向键焦点是否落在本单元格（用高亮圈提示「下一步会选中谁」）。
-  private func isKeyboardFocusedDay(_ day: Date) -> Bool {
-    guard let focusedDay else { return false }
-    return calendar.isDate(focusedDay, inSameDayAs: day)
+    .wdAccessibilityFocused($a11yFocusedDay, equals: dayStart)
   }
 
   // MARK: - 时间滚轮
@@ -704,6 +704,18 @@ public struct WDDatePicker: View {
     return (weekday - calendar.firstWeekday + Self.weekdayCount) % Self.weekdayCount
   }
 
+  /// 单次求值的锚点：归一化动作集中在这里，格内只做值比较。
+  private func gridAnchors() -> WDDatePickerGridAnchors {
+    WDDatePickerGridAnchors.derive(
+      range: range,
+      bounds: bounds,
+      selection: date,
+      focusedDay: focusedDay,
+      today: Date(),
+      normalize: { calendar.startOfDay(for: $0) }
+    )
+  }
+
   private var monthDays: [Date] {
     guard let interval = calendar.dateInterval(of: .month, for: visibleMonth),
       let range = calendar.range(of: .day, in: .month, for: visibleMonth)
@@ -723,30 +735,8 @@ public struct WDDatePicker: View {
     return Text(verbatim: text)  // wd-structure-check:disable R21 — 读屏
   }
 
-  private func isSelected(_ day: Date) -> Bool {
-    if isRange {
-      return isRangeEndpoint(day)
-    }
-    guard let date else { return false }
-    return calendar.isDate(date, inSameDayAs: day)
-  }
-
-  /// 范围内部（不含端点之外的任意中间日）。
-  private func isInRange(_ day: Date) -> Bool {
-    guard isRange, let range else { return false }
-    let target = calendar.startOfDay(for: day)
-    let lower = calendar.startOfDay(for: range.lowerBound)
-    let upper = calendar.startOfDay(for: range.upperBound)
-    return target >= lower && target <= upper
-  }
-
-  /// 范围端点（实心圆）。
-  private func isRangeEndpoint(_ day: Date) -> Bool {
-    guard isRange, let range else { return false }
-    let target = calendar.startOfDay(for: day)
-    return target == calendar.startOfDay(for: range.lowerBound)
-      || target == calendar.startOfDay(for: range.upperBound)
-  }
+  // 逐格的「选中 / 范围内 / 端点 / 今日」判定已上移到 WDDatePickerGridAnchors（一次求值派生一份），
+  // 格内只做值比较。这里只保留**点选时**用一次的 allowed 判定（每次点击一次，不在渲染路径上）。
 
   private func isAllowed(_ day: Date) -> Bool {
     guard let bounds else { return true }

@@ -7,7 +7,7 @@
 
 ---
 
-## 0. 全景（按性质分四类）
+## 0. 全景（按性质分五类；2026-12-05 增补 E 类）
 
 | 类别 | 条数 | 能不能纯代码推进 |
 | --- | --- | --- |
@@ -15,6 +15,7 @@
 | B · 契约欠账（要设计仓落库） | 3 | 不能（跨仓只读） |
 | C · 验证欠账（要完整环境 / 真机） | 6 | 不能（环境） |
 | D · 平台限制（不投入，只登记） | 5 | 不能（系统能力） |
+| E · 性能欠账（**缺安全改法**，见 §5） | 2 | 不能（收益为噪声级，改法会改语义或引入状态） |
 
 ---
 
@@ -71,6 +72,15 @@
 **另记**：`WDFAB` 的 8 张基线重录。原因是 B15 给组件加了 **18pt 底部留白**（设计 36 §6「距底部安全区 18」），
 八态内容整体上移 36px（= 18 × 2 倍缩放）；旧基线记录于该改动之前 ⇒ **属基线滞后，不是回归**（已按设计值核对后重录）。
 
+### 1.6 外部接入反馈发现的缺陷（2026-12-03）
+
+> 来源：PSRemote 接入 WisdomUI 0.2.0 的串流覆盖层（外部报告
+> `PSRemote/design/psremote-ui/reports/wdtoolbar-state-warning.md`）。本仓复算后登记。
+
+| # | 缺陷 | 证据 | 影响 | 处置 |
+| --- | --- | --- | --- | --- |
+| A-18 ✅ | **`WDToolbar` 在 `body` 求值里写 `@State`**：`showsTooltips: true` 时 `latchFor(_:)` 懒建门闩并直接写 `arbitrationLatches` | UI 测试日志 2 条 `Modifying state during view update`（`build/t6-temp-ui/ui-test.log:2293`、`:2391-2392`）；条数 = 首次渲染时 enabled 按钮数（`ps` 在 connecting 时 `isStreaming == false` ⇒ 恰好 2 条）；对照实验：改 `showsTooltips: false` 或换普通 `HStack` 后警告消失 | ① 更新期状态写入属未定义行为；② 写入被丢弃时 Button 闭包读不到门闩 ⇒ 长按抬手**误执行 action**（A-14/F1 静默失效）；③ 该路径在库内**零覆盖**（单测/预览/快照全用默认 `false`），所以 0.2.0 能出厂 | 门闩改 `init` 预建（`@State` 初值）+ `body` 只读（缺失 = 零仲裁）+ `onAppear`/`onChange` 的 `reconcileLatches()` 只增删不换实例；补 `showsTooltips: true` 预览与渲染单测。公开签名零变化；真机长按手势回归仍【未验证】（同 A-14 的 D-7） |
+
 ---
 
 ## 2. B 类 · 契约欠账（跨仓，只读）
@@ -108,7 +118,33 @@
 
 ---
 
-## 5. 建议的下一批（B18）切法
+## 5. E 类 · 性能欠账（**缺安全改法，暂不投入**）
+
+> **来源**：`performance-reviews/0.2.0/README.md` §2.7/§2.8（2026-12-05 审查）。处置决定与判据见 `openspec/changes/ios-perf-hardening/design.md` **D8**。
+> **判据（与 A–D 类不同）**：这两条不是"没时间做"，而是**没有安全且值得的改法** —— 收益恒在噪声级以下，代价却是改动视图身份语义或引入派生状态。因此解除条件**不是**"等 profiling"（这两条的收益永远测不出来），而是**输入规模上界被放开**或**出现可复现的掉帧**。
+
+| # | 项 | 证据（tag 0.2.0 实测） | 为什么现在不改 | 解除条件 |
+| --- | --- | --- | --- | --- |
+| E-1 | `ForEach(Array(items.enumerated()), id: \.element.id)` 每次 body 分配一个新数组 | `WDListSection.swift:121`、`WDAvatarStack.swift:92` | 改成 `ForEach(items.indices, id: \.self)` 会把**视图身份从元素 id 改成索引**，增删/重排时的动画与过渡语义随之改变；若要保持身份，就得在 body 里缓存派生数组 —— 为省一次 ≤8 元素的分配而引入状态不划算 | ① `items` 上界放开到 >32；或 ② 该组件出现可复现的掉帧（附 Instruments 记录）。任一成立即重评 |
+| E-2 | 逐项 `firstIndex(where:)` 与 `filter + sorted` 在同一 body 内重复求值 | `WDAssigneePicker.swift:173`（`O(n²)`，n ≤ 6）、`WDActionSheet.swift:182-203`、`WDAlert.swift:167-171`（各跑两遍） | 复杂度**不随数据放大**：样本规模由设计约束钉在 ≤6–8 项，`O(n²)` 的实际常量是 36–64 次比较，收益恒为噪声级 | 同上（上界放开或出现可复现掉帧） |
+
+### 5.1 同批性能项 · 已闭合（change `ios-perf-hardening`，2026-12-05）
+
+| # | 项 | 证据（代码 + 断言） |
+| --- | --- | --- |
+| P-a | **字体度量每次 body 解析 5 次**（review §2.1） | `WDFontMetrics.lineBoxMetrics` 一次解析派生行盒高与行距；`WDLineBoxModifier` 与 `WDDatePickerSheetHeight` 改用它。断言：`WDFontMetricsTests.batchMetricsMatchPerFunction`（容差 0，两入口逐位相等） |
+| P-b | **日期网格逐格重复派生**（review §2.2） | `WDDatePickerGridAnchors`（一次求值派生一份锚点，格内只做值比较）。断言：`WDDatePickerGridAnchorsTests` 的等价性 / 归一化次数常数 / 焦点只影响两格 三条 |
+| P-c | **下拉刷新中继在途表泄漏**（review §2.3） | `WDPullRefreshOutcomeDrain`（先读走再判代际）。断言：`WDPullRefreshOutcomeDrainTests` 四条（含"过期代际也必须出栈"与"重复刷新归零"） |
+| P-d | **tooltip 隐藏树 + 全局取宽**（review §2.4/§2.5） | `WDToolbarTooltipAnchor` 不可见时早退不建子树；宽度改由 `WDToolbar` 测量传入（`WDToolbarFrameKey`）。断言：`WDToolbarTooltipLayoutTests` 四条；`grep -rn 'UIScreen' Sources/WisdomUI/Components` = 0 |
+| P-e | **R14 可被"只 import SwiftUI"绕过**（review §2.5 的门禁缺口） | 检查器新增 **R14b**（UIKit 符号级，注释/字符串剥离）；`test-checker.sh` 增至 23 条规则，正反样本齐备 |
+| P-f | **`Animation` 每次 body 重建**（review §2.6） | `WDProgressRingMotion` 两个 `static let`；断言：`WDProgressRingMotionTests` 三条（时长常量可断言） |
+
+> **验证状态（按 `docs/SPEC.md` §8.2 如实记）**：`Scripts/check-structure.sh --strict` 绿（210 文件 / 23 规则 / 0 error）、`check-format` 绿（226 文件）、全量单测 **427 条**通过——**唯一失败为跨仓令牌 manifest 断言**（`WDContractsTests` 的 sha12/sha256 不等），与本批改动无关：iOS 生成物（12-03）比设计仓 `dist/tokens.manifest.json`（11-30）新，属设计仓侧 manifest 陈旧，需跨仓重新生成。
+> **未完成**：性能基线的数值回填（`perf/baselines.json` 的 `samples` 仍为空）——本机 3 轮实测显示中位数跨轮波动 39%（P90 75%），达不到可设阈值的稳定性，故按"未测不写预算"保持只报不拦。
+
+---
+
+## 6. 建议的下一批（B18）切法
 
 | 批次 | 内容 | 理由 |
 | --- | --- | --- |
@@ -122,7 +158,7 @@
 
 ---
 
-## 6. 数字快照（2026-11-20）
+## 7. 数字快照（2026-11-20）
 
 | 指标 | 值 |
 | --- | --- |

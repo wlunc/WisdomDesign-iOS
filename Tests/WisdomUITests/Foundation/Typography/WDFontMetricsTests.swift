@@ -1,7 +1,7 @@
 import SwiftUI
 import Testing
 import UIKit
-import WisdomUI
+@testable import WisdomUI
 
 /// `wdFont` 的取字体口径守卫（M1）。
 ///
@@ -59,6 +59,29 @@ struct WDFontMetricsTests {
         #expect(
           abs(mine - system) <= 0.5,
           "\(name)/\(category.rawValue)：库 \(mine) vs 系统 \(system)（差 > 0.5pt = 缩放口径不一致）"
+        )
+      }
+    }
+  }
+
+  @Test("批量入口 == 逐函数入口（行盒高与行距，容差 0）")
+  func batchMetricsMatchPerFunction() {
+    // 等价变形要求逐位相同：两边的输入与运算顺序一致（同一 uiFont + 同一个 max 公式），
+    // 所以这里用 == 而不是容差比较 —— 一旦有人改了其中一边的公式，这条会立刻红。
+    let sizes: [DynamicTypeSize] = [.large, .xLarge, .accessibility3, .accessibility5]
+    for (name, _, _) in Self.table {
+      let style = Self.style(named: name)
+      for size in sizes {
+        let batch = WDFontMetrics.lineBoxMetrics(for: style, dynamicTypeSize: size)
+        let perFunctionBox = WDFontMetrics.lineBoxHeight(for: style, dynamicTypeSize: size)
+        let perFunctionSpacing = WDFontMetrics.lineSpacing(for: style, dynamicTypeSize: size)
+        #expect(
+          batch.box == perFunctionBox,
+          "\(name)/\(size)：批量行盒高 \(batch.box) ≠ 逐函数 \(perFunctionBox)"
+        )
+        #expect(
+          batch.spacing == perFunctionSpacing,
+          "\(name)/\(size)：批量行距 \(batch.spacing) ≠ 逐函数 \(perFunctionSpacing)"
         )
       }
     }

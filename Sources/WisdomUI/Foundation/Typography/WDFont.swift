@@ -47,10 +47,11 @@ private struct WDLineBoxModifier: ViewModifier {
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   func body(content: Content) -> some View {
-    let box = WDFontMetrics.lineBoxHeight(for: style, dynamicTypeSize: dynamicTypeSize)
+    // **一次解析派生两者**：分两次调用会让同一次 body 求值解析 5 次字体（review 0.2.0 §2.1）。
+    let metrics = WDFontMetrics.lineBoxMetrics(for: style, dynamicTypeSize: dynamicTypeSize)
     return
       content
-      .lineSpacing(WDFontMetrics.lineSpacing(for: style, dynamicTypeSize: dynamicTypeSize))
-      .frame(minHeight: CGFloat(lines) * box, alignment: .leading)
+      .lineSpacing(metrics.spacing)
+      .frame(minHeight: CGFloat(lines) * metrics.box, alignment: .leading)
   }
 }

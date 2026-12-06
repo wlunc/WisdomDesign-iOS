@@ -348,6 +348,19 @@ cmd_nightly() {
     printf '          DEV-PLAN §4.2 标注该项 "M1 起"，回填责任 = ios-dev，时点 = M1 出口。\n'
   fi
 
+  # nightly-3：性能采集 + 基线判定（§1.5.5 的"模拟器相对量"在此落地）。
+  # 口径 = ImageRenderer 墙钟；采集器只认 `WDPERF` 行，判定器读 perf/baselines.json。
+  # 缺基线/缺容差的样本只报不拦 ⇒ 本阶段不会因为"还没回填基线"而假红。
+  phase_begin "nightly-3 性能（采集 → 基线判定）"
+  local perf_log="$LOG_DIR/nightly-3-perf.log"
+  run_logged nightly-3-perf xcodebuild test \
+    -scheme "$SCHEME" -destination "$DEST" -derivedDataPath "$DD" \
+    -parallel-testing-enabled NO \
+    -only-testing:WisdomUITests/M4PerfTests -only-testing:WisdomUITests/M5PerfTests
+  Scripts/collect-perf.sh "$perf_log"
+  Scripts/check-perf.sh
+  phase_end
+
   report_timings "nightly" "$PERF_DIR/ci-timing-nightly-$(date +%Y%m%d).json"
   printf '\nci.sh nightly: 绿\n'
 }

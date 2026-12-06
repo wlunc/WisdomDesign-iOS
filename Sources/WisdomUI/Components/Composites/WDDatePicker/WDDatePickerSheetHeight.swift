@@ -120,12 +120,16 @@ enum WDDatePickerSheetHeight {
 
   /// 标题区高度 = 月份头 + 行间距 + 星期头（两段共用同一个月历列宽）。
   private static func headerBlockHeight(metrics: Metrics) -> CGFloat {
+    // 用批量入口取行盒高：逐函数单独取会解析两次字体（缩放比 + 自然高），
+    // 这里只要盒高，一次解析即可（review 0.2.0 §2.1）。
     let monthHeader = max(
       WDSize.touchTargetMin,
-      WDFontMetrics.lineBoxHeight(for: WDType.headline, dynamicTypeSize: metrics.dynamicTypeSize)
+      WDFontMetrics.lineBoxMetrics(for: WDType.headline, dynamicTypeSize: metrics.dynamicTypeSize)
+        .box
     )
-    let weekdayHeader = WDFontMetrics.lineBoxHeight(
-      for: WDType.caption1, dynamicTypeSize: metrics.dynamicTypeSize)
+    let weekdayHeader = WDFontMetrics.lineBoxMetrics(
+      for: WDType.caption1, dynamicTypeSize: metrics.dynamicTypeSize
+    ).box
     return monthHeader + calendarSpacing + weekdayHeader + calendarSpacing
   }
 

@@ -24,8 +24,8 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
-  # schedule:  # ← M1 交付 Tests/WisdomUISnapshotTests 后打开：ci.sh nightly 的前置是六态快照套件
-  #   - cron: "0 18 * * *"   # UTC 18:00 = 北京 02:00；在 M1 前打开会让每夜都红（DEV-PLAN §4.2 标注该项 "M1 起"）
+  schedule:
+    - cron: "0 18 * * *"   # UTC 18:00 = 北京 02:00；六态快照套件（Tests/WisdomUISnapshotTests）已交付，nightly 前置满足
 
 concurrency:
   group: ci-${{ github.ref }}

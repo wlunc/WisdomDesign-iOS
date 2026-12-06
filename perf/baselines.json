@@ -1,0 +1,20 @@
+{
+ "schemaVersion": 1,
+ "comment": "性能基线：只收实测值，未测不写预算（docs/SPEC.md §8.2）。判定逻辑 = Scripts/check-perf.sh。",
+ "backfillRule": "每个样本的 median 必须来自 >=3 次实跑的中位数之中位数；tolerance 先按目标模拟器噪声定，未定则留 null（该样本自动只报不拦）。",
+ "tolerance": null,
+ "reportOnlySamples": [
+  "WDBottomSheet",
+  "WDActionSheet",
+  "WDTabBar",
+  "WDNavigationBar",
+  "WDToolbar",
+  "WDCard",
+  "WDTextField",
+  "WDButton",
+  "WDIconButton",
+  "WDSlider"
+ ],
+ "reportOnlyRationale": "玻璃类 6 个（SPEC §1.6）+ UIKit 接管类 4 个：ImageRenderer 不渲染 Material/glassEffect，对 UIKit 文本控件输出与真实绘制不符 ⇒ 这两类的耗时口径不代表真机渲染，不参与阈值判定。",
+ "samples": {}
+}

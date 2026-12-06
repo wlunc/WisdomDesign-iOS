@@ -709,6 +709,15 @@ func makeRules() -> [Rule] {
   let fontEntry = Regex(
     #"\.font\(\s*\.system\(|(?<![A-Za-z0-9_])Font\.system\(|\.font\(\s*WDType\."#)
   let uikitImport = Regex("(?m)^[ \\t]*import[ \\t]+UIKit\\b")
+  /// UIKit 符号表（R14b）：白名单为空，组件层不得直接引用。
+  /// 显式列举而不是通配前缀 —— 后者会把 UUID 之类的 Foundation 名字误判。
+  let uikitSymbols = [
+    "UIScreen", "UIApplication", "UIDevice", "UIFont", "UIColor", "UIControl", "UISlider",
+    "UIView", "UILabel", "UITextField", "UITextView", "UIImage", "UIWindow", "UIScene",
+    "UIAccessibility", "UIHostingController", "UIImpactFeedbackGenerator",
+    "UINotificationFeedbackGenerator", "UISelectionFeedbackGenerator",
+  ]
+  let uikitSymbol = Regex(uikitSymbols.map(identifierPattern).joined(separator: "|"))
   let platformOverride = Regex(
     #"\.preferredColorScheme\(|\.environment\(\\\.colorScheme|\.environment\(\\\.dynamicTypeSize"#
   )
@@ -1080,6 +1089,23 @@ func makeRules() -> [Rule] {
       guard componentsScope(file) else { return [] }
       return collect(uikitImport, in: file) { token in
         "禁 '\(token)'（UIKit 只允许出现在 Foundation/Typography 与 Internal）"
+      }
+    }
+  )
+
+  // R14b —— Components/** 的 UIKit 符号级校验
+  // 为什么需要它：R14 只匹配 import 文本，而 SwiftUI 在 iOS 上重导出了 UIKit，
+  // 「只 import SwiftUI 却直接用 UIScreen」可以绕过 R14（review 0.2.0 §2.5 的真实案例）。
+  // 判定面 = 剥离注释与字符串后的代码 ⇒ 注释里提到符号名不会误报。
+  rules.append(
+    Rule(
+      id: "R14b",
+      severity: .error,
+      summary: "Components/** 禁引用 UIKit 符号（注释与字符串不参与判定）"
+    ) { file, _ in
+      guard componentsScope(file) else { return [] }
+      return collect(uikitSymbol, in: file) { token in
+        "禁 '\(token)'：组件层不得直接使用 UIKit 类型（改走 Internal/ 或改用 SwiftUI 等价能力）"
       }
     }
   )

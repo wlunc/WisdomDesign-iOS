@@ -53,9 +53,17 @@ public struct WDToolbar: View {
   @State private var focusedItemID: String?
   /// 长按提示可见的项（A-14；同一时刻至多一个 —— 按住谁显示谁）。
   @State private var tooltipItemID: String?
+
+  /// 工具栏自身的全局 frame（供气泡夹紧）。**只在 `.onPreferenceChange` 里写**，body 只读。
+  /// 用它取代全局屏幕尺寸：多窗口 / 分屏下屏幕宽度不代表宿主宽度（review 0.2.0 §2.5）。
+  @State private var toolbarFrame: CGRect?
   /// 本轮按下的仲裁门闩（F1；Button 闭包 ⇄ 样式状态机共享。每项一个引用实例，
   /// 按 itemID 记 —— 按下时由样式复位）。
-  @State private var arbitrationLatches: [String: WDToolbarArbitrationLatch] = [:]
+  ///
+  /// **只在 `init` 与生命周期回调（`reconcileLatches()`）里写，`body` 求值期间只读**：
+  /// 在 `body` 里写 `@State` 会触发 SwiftUI 的 "Modifying state during view update"
+  /// （A-18；0.2.0 在 `showsTooltips: true` 首次渲染时每个 enabled 按钮报一条）。
+  @State private var arbitrationLatches: [String: WDToolbarArbitrationLatch]
 
   /// 构造：项数组 + 分组标签 + 溢出菜单标签。
   ///
@@ -73,6 +81,9 @@ public struct WDToolbar: View {
     self.accessibilityLabel = accessibilityLabel
     self.overflowAccessibilityLabel = overflowAccessibilityLabel
     self.showsTooltips = showsTooltips
+    // A-18：门闩在 init 预建（`@State` 初值只在视图身份首次生效）。
+    // 不能在 `body` 里懒建 —— 那是视图更新期间的 `@State` 写入，SwiftUI 视为未定义行为。
+    _arbitrationLatches = State(initialValue: showsTooltips ? Self.makeLatches(for: items) : [:])
   }
 
   /// 胶囊容器 + 按钮 / 溢出菜单。
@@ -94,18 +105,67 @@ public struct WDToolbar: View {
         .overlay(Capsule().stroke(colors.borderHairline, lineWidth: 1))
         .wdShadow(WDElevation.e1)
     )
+    // 量自身 frame（**纯测量**：background 不参与布局，也不包裹内容）。
+    .background(
+      GeometryReader { proxy in
+        Color.clear.preference(key: WDToolbarFrameKey.self, value: proxy.frame(in: .global))
+      }
+    )
+    .onPreferenceChange(WDToolbarFrameKey.self) { frame in
+      toolbarFrame = frame
+    }
     .accessibilityElement(children: .contain)
     .accessibilityLabel(accessibilityLabel)
+    // A-18：门闩表按 items / showsTooltips 对齐（只在生命周期回调写 @State，body 只读）。
+    .onAppear { reconcileLatches() }
+    .onChange(of: itemIDs) { _, _ in reconcileLatches() }
+    .onChange(of: showsTooltips) { _, _ in reconcileLatches() }
   }
 
   // MARK: - 零件
 
-  /// 取该项的门闩（没有则建 —— 引用类型，跨 Button 闭包与样式状态机共享）。
-  private func latchFor(_ itemID: String) -> WDToolbarArbitrationLatch {
-    if let existing = arbitrationLatches[itemID] { return existing }
-    let fresh = WDToolbarArbitrationLatch()
-    arbitrationLatches[itemID] = fresh
-    return fresh
+  /// 该项的长按仲裁上下文（**只读**：`body` 求值期间不得写 `@State`）。
+  ///
+  /// 门闩缺失（`items` 刚变、`reconcileLatches()` 还没跑到）⇒ 返回 `nil` = 零仲裁，
+  /// 该帧按普通点击处理 —— 宁可少一次提示，也不在 `body` 里写状态（A-18）。
+  private func arbitrationContext(for item: WDToolbarItem) -> WDToolbarItemArbitrationContext? {
+    guard showsTooltips, item.isEnabled, let latch = arbitrationLatches[item.id] else { return nil }
+    return WDToolbarItemArbitrationContext(
+      itemID: item.id,
+      threshold: WDSize.tooltipPressDuration,
+      latch: latch,
+      onTooltip: { id in tooltipItemID = id },
+      onTooltipEnd: { id in if tooltipItemID == id { tooltipItemID = nil } })
+  }
+
+  /// 按 `items` 预建门闩（只在 `init` 调用；`body` 不建）。
+  private static func makeLatches(for items: [WDToolbarItem])
+    -> [String: WDToolbarArbitrationLatch]
+  {
+    var latches: [String: WDToolbarArbitrationLatch] = [:]
+    latches.reserveCapacity(items.count)
+    for item in items {
+      latches[item.id] = WDToolbarArbitrationLatch()
+    }
+    return latches
+  }
+
+  /// 让门闩表与 `items` / `showsTooltips` 对齐（**只在生命周期回调调用**）。
+  ///
+  /// 只增删、不替换既有实例：Button 闭包与样式必须共享同一个门闩（F1）——
+  /// 每次 `body` 求值都换新实例会让「长按抬手吞点击」失效。
+  private func reconcileLatches() {
+    let liveIDs = Set(items.map(\.id))
+    var next = arbitrationLatches.filter { liveIDs.contains($0.key) }
+    if showsTooltips {
+      for item in items where next[item.id] == nil {
+        next[item.id] = WDToolbarArbitrationLatch()
+      }
+    } else {
+      next.removeAll()
+    }
+    guard Set(next.keys) != Set(arbitrationLatches.keys) else { return }
+    arbitrationLatches = next
   }
 
   private func itemButton(_ item: WDToolbarItem) -> some View {
@@ -147,22 +207,12 @@ public struct WDToolbar: View {
       // A-14：长按仲裁。提示启用时按钮的 action 由仲裁状态机 + 门闩把关 ——
       // 「抬手是否执行 action」的唯一判断点在 WDToolbarArbitration.decide(.release)，
       // 门闩见 WDToolbarArbitrationLatch（禁用 .simultaneousGesture 的原因见该类型注释）。
-      .buttonStyle(
-        WDToolbarItemPressStyle(
-          arbitration: showsTooltips && item.isEnabled
-            ? WDToolbarItemArbitrationContext(
-              itemID: item.id,
-              threshold: WDSize.tooltipPressDuration,
-              latch: latchFor(item.id),
-              onTooltip: { id in tooltipItemID = id },
-              onTooltipEnd: { id in if tooltipItemID == id { tooltipItemID = nil } })
-            : nil
-        )
-      )
+      .buttonStyle(WDToolbarItemPressStyle(arbitration: arbitrationContext(for: item)))
       // 长按提示气泡（A-14；只对可见按钮，溢出菜单项不加 —— 设计 §3.1-C5）。
       .wdToolbarTooltip(
         text: item.accessibilityLabel,
-        isVisible: showsTooltips && tooltipItemID == item.id
+        isVisible: showsTooltips && tooltipItemID == item.id,
+        availableFrame: toolbarFrame
       )
       // 聚焦光环（设计 35 §5「与 Button 一致」；B18 补齐，形状跟按钮的圆角方）。
       .wdFocusRing(
@@ -197,6 +247,9 @@ public struct WDToolbar: View {
   }
 
   // MARK: - 计算
+
+  /// 项身份序列（`onChange` 的等值键：身份不变就不补门闩，避免每次父视图重算都写 @State）。
+  private var itemIDs: [String] { items.map(\.id) }
 
   /// 视觉上最多 7 个操作（6 个按钮 + 「更多」）。
   private var visibleItems: [WDToolbarItem] {
