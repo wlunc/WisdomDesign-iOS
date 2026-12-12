@@ -5,7 +5,7 @@
   "policy": "Only public symbols from api/WisdomUI.api.json; no Sources/WisdomUI/Internal/**; no private Demo helpers; no design token values copied into provider cards.",
   "labelPolicy": "iOS parameter labels are preserved verbatim in card.signature; the former non-conformant iosLabel property is recorded in card.limitations as 'iOS label mapping: ...' because api-card.schema.json has additionalProperties:false.",
   "baseline": {
-    "iosCommit": "43b08d301f8a182831642e9fff7eb12d7f4906e2",
+    "iosCommit": "6f487a501b7be2146b534a38830ec1e34b02606c",
     "iosDirty": false,
     "iosTag": "none",
     "apiSnapshotSha256": "0dd437939b900c11b848ccdd7e289242190b108a2c51d01cd1a9145637fdb1b2",
@@ -17,15 +17,15 @@
       "swift": "6.4.2",
       "generator": "Scripts/canonicalize-api.swift"
     },
-    "currentRepoHead": "4dfefb5b175e7d1f2322db5e07173eecafbe1ac8",
+    "currentRepoHead": "6f487a501b7be2146b534a38830ec1e34b02606c",
     "currentTag": "none",
     "currentApiSnapshotSha256": "0dd437939b900c11b848ccdd7e289242190b108a2c51d01cd1a9145637fdb1b2",
     "currentSymbolCount": 1533,
     "baselineSymbolCount": 1533,
     "cardCount": 92,
     "stale": false,
-    "note": "M2 baseline (2026-12-13): the card set is generated from the api snapshot of content commit A (43b08d3; #39 WDCalendarMonth + value types, 13 params incl. todayButtonTitle) - 92 cards, 1533 symbol entries, api sha256 0dd43793. Cards cover 38 of the 39 catalog components (WDAssigneePicker remains spec-only). The cross-repo baseline was re-pinned to A (wisdomdesign/ai/skill/m0/baseline.json: commit 43b08d3 / trackedContentHash 91cd70ef / api 0dd43793) and this metadata commit B declares exactly those values. trackedContentHash covers the provider payload only (metadata excluded, two-commit model, see SNAPSHOT.md).",
-    "iosWorkingTree": "M2 content commit A (43b08d3): component + value types + D-2 todayButtonTitle + 8 baselines; metadata commit B declares this provenance"
+    "note": "M2 baseline (2026-12-13): the card set is generated from the api snapshot of content commit A-prime (6f487a5; #39 WDCalendarMonth + value types, 13 params incl. todayButtonTitle) - 92 cards, 1533 symbol entries, api sha256 0dd43793. Cards cover 38 of the 39 catalog components (WDAssigneePicker remains spec-only). The cross-repo baseline points at the same content commit (wisdomdesign/ai/skill/m0/baseline.json: commit 6f487a5 / trackedContentHash 1638c8a1 / api 0dd43793 / 1533) and the provider metadata declares those values. trackedContentHash covers the provider payload only; metadata-only commits are excluded (two-commit model, see SNAPSHOT.md).",
+    "iosWorkingTree": "content commit A-prime 6f487a5: api snapshot + 92 cards + the generator parity fix; metadata-only commits after it are excluded from trackedContentHash"
   },
   "sourceRefs": {
     "api/WisdomUI.api.json": "Canonical public symbol snapshot; source of every signature and overload.",

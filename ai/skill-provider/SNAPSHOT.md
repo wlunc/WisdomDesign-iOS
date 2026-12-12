@@ -2,22 +2,22 @@
 
 > 维护者：iOS Provider（`ai/skill-provider`）。本文件登记**当前基线、复现命令、两提交发布模型与已知偏差**。
 > 2026-12-13 按 **M2（#39 WDCalendarMonth）** 重钉：卡片基线从 0.2.0 的 api 前移到包含新组件与 6 个值类型的快照（`0dd43793…` / 1533 symbol entries），卡片 85 → **92**。
-> 同日 **t38** 把跨仓 `wisdomdesign/ai/skill/m0/baseline.json` 重钉到内容提交 **A `43b08d3…`**（`trackedContentHash 91cd70ef…` / `api 0dd43793…`），本文件所属的 metadata 提交 **B** 声明同一组值。
+> 2026-12-13 两次重钉：**t38** 重钉到内容提交 **A `43b08d3…`**（`trackedContentHash 91cd70ef…`），随后 **t50** 又重钉到内容提交 **A′ `6f487a5…`**（`trackedContentHash 1638c8a1…`，含 t43/t48 的卡片与生成器对齐、t42 的格式化、t46 的测试口径）。跨仓 baseline 与 provider metadata 现在都指向 **A′**；metadata-only 提交（B `4dfefb5`、本提交 B′）不改变 contentHash。
 > 重钉的**原因**：新公开类型在 0.2.0 的 api 里不存在，生成器无法为它们建卡 ⇒ 生成器 pin 与 `SOURCES.baseline` 必须一起前移。
 
 ## 1. 当前状态：**current**（卡片与 api 同一快照；跨仓 commit/contentHash 仍是 0.2.0）
 
 | 项 | 值 |
 | --- | --- |
-| 内容提交 A | **`43b08d301f8a182831642e9fff7eb12d7f4906e2`**（clean；M2 源码 + 测试 + api 快照 + 92 卡 + CHANGELOG） |
-| metadata 提交 B | 本文件所在提交（分支 `feat/wdcalendar-month`，HEAD 未打 tag；`libraryVersion 0.3.0-SNAPSHOT`） |
+| 内容提交 A′ | **`6f487a501b7be2146b534a38830ec1e34b02606c`**（clean；A 的 M2 内容 + t42 格式化 + t43 卡片限制说明 + t46 测试口径 + t48 生成器 parity） |
+| metadata 提交 | B = `4dfefb5`、B′ = 本文件所在提交（分支 `feat/wdcalendar-month`，HEAD 未打 tag；`libraryVersion 0.3.0-SNAPSHOT`）；metadata-only，不入 trackedContentHash |
 | 真实 API dump（工作树） | `api/WisdomUI.api.json` sha256 `0dd43793…fdb1b2` = **1533 symbol entries**（`Scripts/dump-api.sh` 复跑零 diff，symbols=1533） |
 | 卡片 | **92 张** = 原 85 + 7（`WDCalendarMonth` + 6 个值类型；`WDCalendarTodayButtonLabels` 是 internal，无卡） |
 | 卡片覆盖 | **38/39** catalog 组件（`WDAssigneePicker` 仍 spec-only）；foundationEntryPoints = 11 |
 | 生成器 pin | `EXPECTED_API_SHA = 0dd43793…`、`EXPECTED_ICON_SHA = 4b4798f9…`（49 图标） |
 | 快照状态 | `snapshot.status = current`（baseline api == current api == 0dd43793）；`SOURCES.baseline.stale = false` |
 | 语义组件 | **39**（#39 `WDCalendarMonth` 已落地；动作位仍是 `WDTabBar` 的值类型/槽位） |
-| 跨仓对齐 | **已重钉**（t38 + 本提交 B）：`wisdomdesign/ai/skill/m0/baseline.json#/repositories/ios` = commit **A** / `trackedContentHash 91cd70ef…` / `apiSnapshotSha256 0dd43793…` / `apiSnapshotSymbolCount 1533`；`provider.source.commit/contentHash` 与之一致。 |
+| 跨仓对齐 | **已重钉到 A′**（t50 + 本提交 B′）：`wisdomdesign/ai/skill/m0/baseline.json#/repositories/ios` = commit **6f487a5** / `trackedContentHash 1638c8a1…` / `apiSnapshotSha256 0dd43793…` / `apiSnapshotSymbolCount 1533`；`provider.source.commit/contentHash` 与之一致。 |
 
 ## 2. 复现
 
@@ -48,7 +48,7 @@ Scripts/dump-api.sh     # → 与基线零 diff（symbols=1533）；未提交时
 
 ## 4. 已知偏差
 
-1. **跨仓 baseline 已重钉（2026-12-13，t38 + 本提交 B 解除）**：`wisdomdesign/ai/skill/m0/baseline.json` 的 iOS 段 = commit **A `43b08d3…`** / `trackedContentHash 91cd70ef…` / `apiSnapshotSha256 0dd43793…`（1533）；本仓 `provider.source.commit/contentHash` 已同步为 A / `91cd70ef…`，`verification.snapshot.baselineCommit` 与 `SOURCES.baseline.iosCommit` 也是 A。**两个字段现在描述同一棵树**（A 的内容；metadata 被排除在 hash 外）。
+1. **跨仓 baseline 已重钉到 A′（2026-12-13，t50 + 本提交 B′）**：`wisdomdesign/ai/skill/m0/baseline.json` 的 iOS 段 = commit **A′ `6f487a5…`** / `trackedContentHash 1638c8a1…` / `apiSnapshotSha256 0dd43793…`（1533）；本仓 `provider.source.commit/contentHash` 同步为 A′ / `1638c8a1…`，`verification.snapshot.baselineCommit` 与 `SOURCES.baseline.iosCommit` 也是 A′。**两个字段描述同一棵树**（A′ 的内容；metadata-only 提交被排除在 hash 外）。`currentRepoHead` = A′（内容提交），`currentTagNote` 明确写「HEAD 可能是其后的 metadata-only 提交」，不再绑定某个 HEAD sha。
 2. **卡片 symbol 长度上限（api-card.schema.json）**：`WDCalendarMonth` 的 13 参数 init 路径约 226 字符（schema `symbol.maxLength = 200`）⇒ `WDCalendarMonth.main` 卡锚在**类型符号** `WDCalendarMonth` 上，init 的逐字 decl 只存在于 api 快照与冻结档 §2。若要卡内直接给 init 签名，需放宽 schema 上限（跨仓）。
 3. **tag / 打包时序**：HEAD 未打 tag（0.2.1 在 `f153227`，本批之后还需新 tag）。`manifest.js#assertProviderTagAlignment` 判 HEAD 上的 tag；`libraryVersion` 现为预发布 `0.3.0-SNAPSHOT`（未打 tag 时允许），发布时须 bump `0.3.0` 并在同一提交打 tag（tag 只增不改）。
 4. **动效 not-implemented**：组件按规格 §9 本批未实现动效（相邻月位移 / 非相邻交叉淡化 / 选中缩放 / 按下缩放 / Reduce Motion），组件当前零动画；规格侧需 design-lead 补 not-implemented 标记。
