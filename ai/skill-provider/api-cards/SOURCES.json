@@ -19,12 +19,12 @@
     },
     "currentRepoHead": "f15322771f98ee747fb5c68d0f9d4837e018a6d9",
     "currentTag": "0.2.1",
-    "currentApiSnapshotSha256": "8b3347e3dfda84aacf7e402b95fad5c4702e1e6be68165d8cce4088e7c1c08e3",
-    "currentSymbolCount": 1474,
+    "currentApiSnapshotSha256": "e17ea192f30606091a40fa86b9676bfa2c8c3654255d82f9db30a1880a1629b4",
+    "currentSymbolCount": 1476,
     "baselineSymbolCount": 1463,
     "cardCount": 85,
     "stale": true,
-    "note": "Pinned baseline = 0.2.0 content commit 33a1936 (api fabc9aa9, 1463 symbol entries, 85 cards; the design catalog now has 39 semantic components after T1.3 adds #39 WDCalendarMonth; +8 symbols = WDTabBarAccessory, its members and WDTabBar.init(items:selection:accessory:)). Cards replay deterministically from this commit (re-run 2026-12-12, exit 0). Cards cover 37 of the 39 catalog components; WDAssigneePicker (no card in this slice) and WDCalendarMonth (new component; iOS cards land with the T2 implementation batch) are spec-only. The working tree api dump is 8b3347e3 / 1474 symbol entries (HEAD tag 0.2.1); the +11 entries are Foundation layout tokens (WDBreakpoint, WDContentMaxWidth, WDPaneListWidth and members), none of them a carded component, so the card set is unchanged and stale=true is the honest declaration until wisdomdesign/ai/skill/m0/baseline.json is re-pinned (cross-repo, out of this provider's scope). The provider version is the pre-release 0.3.0-SNAPSHOT so an untagged branch HEAD stays buildable (manifest.js#assertProviderTagAlignment); trackedContentHash covers the content commit only (provider metadata is excluded, two-commit model, see SNAPSHOT.md)."
+    "note": "Pinned baseline = 0.2.0 content commit 33a1936 (api fabc9aa9, 1463 symbol entries, 85 cards; the design catalog now has 39 semantic components after T1.3 adds #39 WDCalendarMonth; +8 symbols = WDTabBarAccessory, its members and WDTabBar.init(items:selection:accessory:)). Cards replay deterministically from this commit (re-run 2026-12-12, exit 0). Cards cover 37 of the 39 catalog components; WDAssigneePicker (no card in this slice) and WDCalendarMonth (new component; iOS cards land with the T2 implementation batch) are spec-only. The working tree api dump is e17ea192 / 1476 symbol entries (HEAD 8b2b134, untagged, 2 commits after tag 0.2.1); the +13 entries vs the pinned baseline are 11 Foundation layout tokens (WDBreakpoint, WDContentMaxWidth, WDPaneListWidth and members) + WDIconName.previous/.next (icons 47→49), none of them a carded component, so the card set is unchanged and stale=true is the honest declaration until wisdomdesign/ai/skill/m0/baseline.json is re-pinned (cross-repo, out of this provider's scope). The provider version is the pre-release 0.3.0-SNAPSHOT so an untagged branch HEAD stays buildable (manifest.js#assertProviderTagAlignment); trackedContentHash covers the content commit only (provider metadata is excluded, two-commit model, see SNAPSHOT.md)."
   },
   "sourceRefs": {
     "api/WisdomUI.api.json": "Canonical public symbol snapshot; source of every signature and overload.",

@@ -8,9 +8,9 @@ import UIKit
 @MainActor
 @Suite("图标契约生成物")
 struct WDIconNameTests {
-  @Test("条数 == 47（契约计数）")
+  @Test("条数 == 49（契约计数）")
   func count() {
-    #expect(WDIconName.allCases.count == 47)
+    #expect(WDIconName.allCases.count == 49)
   }
 
   @Test("每个语义名在本平台都有对应符号（SF Symbols 存在性）")
@@ -33,7 +33,7 @@ struct WDIconNameTests {
     for icon in WDIconName.allCases {
       #expect(icon.mirrorsInRTL == declared.contains(icon))
     }
-    // 当前声明值 = 5 条（设计签发契约列后随 icons.json 更新；此断言防"悄悄改动"）
-    #expect(declared.count == 5)
+    // 当前声明值 = 7 条（back / previous / next / sort / undo / redo / disclose；随 icons.json 更新，此断言防"悄悄改动"）
+    #expect(declared.count == 7)
   }
 }

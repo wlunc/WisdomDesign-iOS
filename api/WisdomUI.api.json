@@ -4710,6 +4710,12 @@
     },
     {
       "access" : "public",
+      "decl" : "case next",
+      "kind" : "swift.enum.case",
+      "path" : "WDIconName.next"
+    },
+    {
+      "access" : "public",
       "decl" : "case offline",
       "kind" : "swift.enum.case",
       "path" : "WDIconName.offline"
@@ -4737,6 +4743,12 @@
       "decl" : "case plant",
       "kind" : "swift.enum.case",
       "path" : "WDIconName.plant"
+    },
+    {
+      "access" : "public",
+      "decl" : "case previous",
+      "kind" : "swift.enum.case",
+      "path" : "WDIconName.previous"
     },
     {
       "access" : "public",
