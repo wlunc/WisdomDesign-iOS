@@ -632,7 +632,10 @@ struct M5ComponentsTests {
     #expect(height(stepper.wdDensity(.compact)) >= WDSize.touchTargetMin)
   }
 
-  @Test("组件类型名清单 == contracts/*.yaml 的 component 集合（38 语义 + 18-A 变体 = 39 件）")
+  /// 口径：**40 = `contracts/*.yaml` 的文件数**（39 个语义组件 + 1 个 `WDListRowWithAccessory` 18-A 行变体），
+  /// **39 = 语义组件数**（catalog #1…#39，第 39 件 = `WDCalendarMonth`）。
+  /// 变体不是新的语义组件，但它有自己的契约文件与 `component:` 值，所以「按 yaml 数」的口径里要计数。
+  @Test("组件类型名清单 == contracts/*.yaml 的 component 集合（39 语义 + 18-A 变体 = 40 件）")
   func contractTypeNames() throws {
     let directory = try WDContracts.locate()
     let urls = try FileManager.default.contentsOfDirectory(
@@ -657,8 +660,10 @@ struct M5ComponentsTests {
       "WDSegmentedControl", "WDPicker", "WDDatePicker", "WDFormRow",
       "WDPullRefresh", "WDNavigationBar", "WDTabBar", "WDToolbar", "WDFAB",
       "WDAssigneePicker", "WDStatusSelector", "WDListRowWithAccessory",
+      "WDCalendarMonth",
     ]
     #expect(names == expected, "契约集合与实现清单不一致：\(names.symmetricDifference(expected))")
-    #expect(names.count == 39)
+    // 40 = 39 语义组件 + WDListRowWithAccessory 变体（catalog 语义组件数已随 #39 变为 39）。
+    #expect(names.count == 40)
   }
 }
