@@ -7,7 +7,20 @@
 
 ## [Unreleased]
 
-（暂无）
+### Added
+
+- **`WDCalendarMonth`（第 39 个语义组件）+ 6 个值类型（2026-12-13，M2）**：13 个参数
+  （契约 `contracts/WDCalendarMonth.yaml`；含契约变更单 D-2 的可选 `todayButtonTitle: Text? = nil`，nil 时可见文案回落读屏名），
+  月历浏览 + 受控选中 + 每日标记 + 固定 6 行。
+  - **公开 API**（纯追加、零删除）：`WDCalendarMonth`、`WDMonth`、`WDCalendarDay`、`WDCalendarMark`、
+    `WDCalendarMarks`、`WDCalendarDayState`、`WDWeekday`；`api/WisdomUI.api.json` 按 `dump-api.sh --update` 显式更新
+    （symbols **1476 → 1533**，+57 条）。
+  - **API 卡**：85 → **92** 张（7 张新卡）；provider 重钉到 M2 api（`0dd43793…` / 1533 symbol entries），
+    `snapshot.status` 由 stale 转 current（卡片基线前移的必然结果）。
+    **残留**：跨仓 `wisdomdesign/ai/skill/m0/baseline.json` 仍是 0.2.0，`provider.source.commit/contentHash`
+    只能继续声明 0.2.0，待流水线重钉（见 `ai/skill-provider/SNAPSHOT.md` §4-1）。
+  - **【未验证】** M2 之后未重跑 consumer build / 最小 typecheck / UI 矩阵 / 真机 / VoiceOver；
+    动效按规格 §9 **本批未实现**（组件零动画，待设计侧在规格标注 not-implemented）。
 
 ## [0.2.1] - 2026-12-06
 

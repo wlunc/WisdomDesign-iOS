@@ -28,6 +28,11 @@
     "WDButton.verbatim.json",
     "WDButton.viewBuilder.json",
     "WDButtonStyle.wd.json",
+    "WDCalendarDay.main.json",
+    "WDCalendarDayState.main.json",
+    "WDCalendarMark.main.json",
+    "WDCalendarMarks.main.json",
+    "WDCalendarMonth.main.json",
     "WDCard.action.json",
     "WDCard.main.json",
     "WDCard.media.json",
@@ -59,6 +64,7 @@
     "WDListSection.withFooter.json",
     "WDListSectionAction.json",
     "WDListSectionRowContext.json",
+    "WDMonth.main.json",
     "WDNavigationBar.main.json",
     "WDPicker.main.json",
     "WDProgressBar.segments.json",
@@ -87,6 +93,7 @@
     "WDTabBarAccessory.main.json",
     "WDTextField.main.json",
     "WDTextFieldAppearance.json",
-    "WDToolbar.main.json"
+    "WDToolbar.main.json",
+    "WDWeekday.main.json"
   ]
 }

@@ -182,6 +182,7 @@
       "WDBanner",
       "WDBottomSheet",
       "WDButton",
+      "WDCalendarMonth",
       "WDCard",
       "WDCheckbox",
       "WDChip",

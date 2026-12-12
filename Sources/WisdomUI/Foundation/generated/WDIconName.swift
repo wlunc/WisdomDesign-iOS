@@ -1,10 +1,10 @@
 // 本文件由 wisdomdesign/tools/token-build/build.js 生成，请勿手改。
 // 修改请编辑 wisdomdesign/contracts/icons.json 后重新生成。
-// contracts v1.1.0 · sha256:d403a955bd37
+// contracts v1.2.0 · sha256:c06d73cfe91d
 
 import Foundation
 
-/// 图标语义名（47 条；契约真源 = contracts/icons.json）。
+/// 图标语义名（49 条；契约真源 = contracts/icons.json）。
 ///
 /// 本文件由设计仓生成器写入（R12）；**不要手改**。
 public enum WDIconName: String, CaseIterable, Sendable, Hashable {
@@ -13,6 +13,8 @@ public enum WDIconName: String, CaseIterable, Sendable, Hashable {
   case members = "members"
   case profile = "profile"
   case back = "back"
+  case previous = "previous"
+  case next = "next"
   case close = "close"
   case more = "more"
   case add = "add"
@@ -64,6 +66,8 @@ public enum WDIconName: String, CaseIterable, Sendable, Hashable {
     case .members: return "person.2.fill"
     case .profile: return "person.fill"
     case .back: return "chevron.left"
+    case .previous: return "chevron.left"
+    case .next: return "chevron.right"
     case .close: return "xmark"
     case .more: return "ellipsis"
     case .add: return "plus"
@@ -113,5 +117,5 @@ public enum WDIconName: String, CaseIterable, Sendable, Hashable {
   public var mirrorsInRTL: Bool { Self.mirrorsInRTLNames.contains(self) }
 
   /// 需要镜像的语义名集合（契约列）。
-  public static let mirrorsInRTLNames: Set<WDIconName> = [.back, .sort, .undo, .redo, .disclose]
+  public static let mirrorsInRTLNames: Set<WDIconName> = [.back, .previous, .next, .sort, .undo, .redo, .disclose]
 }

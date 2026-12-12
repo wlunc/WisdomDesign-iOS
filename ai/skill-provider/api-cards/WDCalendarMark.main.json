@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0",
+  "platform": "ios",
+  "component": "WDCalendarMark",
+  "canonicalParam": "count",
+  "symbol": "WDCalendarMark.init(count:isOverdue:)",
+  "signature": "init(count: Int, isOverdue: Bool = false)",
+  "callShape": "WDCalendarMark(count: 2, isOverdue: false)",
+  "evidence": "discovered",
+  "sourceRefs": [
+    "api/WisdomUI.api.json#WDCalendarMark.init(count:isOverdue:)",
+    "ai/skill-provider/api-cards/SOURCES.json#/baseline/apiSnapshotSha256"
+  ],
+  "limitations": [
+    "Public symbol graph only; overloads and associated types preserved verbatim.",
+    "iOS label mapping: count/isOverdue",
+    "count = 0 equals a missing key (no events). At most 3 dots are drawn; the true count only goes to the accessibility label.",
+    "Value-type card: canonicalParam names the primary accessor; it is not a C-15 controlled value."
+  ]
+}

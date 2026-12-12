@@ -1596,6 +1596,264 @@
     },
     {
       "access" : "public",
+      "decl" : "struct WDCalendarDay",
+      "kind" : "swift.struct",
+      "path" : "WDCalendarDay"
+    },
+    {
+      "access" : "public",
+      "decl" : "static func < (lhs: WDCalendarDay, rhs: WDCalendarDay) -> Bool",
+      "kind" : "swift.func.op",
+      "path" : "WDCalendarDay.<(_:_:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "let day: Int",
+      "kind" : "swift.property",
+      "path" : "WDCalendarDay.day"
+    },
+    {
+      "access" : "public",
+      "decl" : "static func daysInMonth(year: Int, month: Int) -> Int",
+      "kind" : "swift.type.method",
+      "path" : "WDCalendarDay.daysInMonth(year:month:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "init(year: Int, month: Int, day: Int)",
+      "kind" : "swift.init",
+      "path" : "WDCalendarDay.init(year:month:day:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "static func isLeapYear(_ year: Int) -> Bool",
+      "kind" : "swift.type.method",
+      "path" : "WDCalendarDay.isLeapYear(_:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "let month: Int",
+      "kind" : "swift.property",
+      "path" : "WDCalendarDay.month"
+    },
+    {
+      "access" : "public",
+      "decl" : "let year: Int",
+      "kind" : "swift.property",
+      "path" : "WDCalendarDay.year"
+    },
+    {
+      "access" : "public",
+      "decl" : "struct WDCalendarDayState",
+      "kind" : "swift.struct",
+      "path" : "WDCalendarDayState"
+    },
+    {
+      "access" : "public",
+      "decl" : "let count: Int",
+      "kind" : "swift.property",
+      "path" : "WDCalendarDayState.count"
+    },
+    {
+      "access" : "public",
+      "decl" : "init(count: Int, isOverdue: Bool, isToday: Bool, isSelected: Bool, isOutsideMonth: Bool)",
+      "kind" : "swift.init",
+      "path" : "WDCalendarDayState.init(count:isOverdue:isToday:isSelected:isOutsideMonth:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "let isOutsideMonth: Bool",
+      "kind" : "swift.property",
+      "path" : "WDCalendarDayState.isOutsideMonth"
+    },
+    {
+      "access" : "public",
+      "decl" : "let isOverdue: Bool",
+      "kind" : "swift.property",
+      "path" : "WDCalendarDayState.isOverdue"
+    },
+    {
+      "access" : "public",
+      "decl" : "let isSelected: Bool",
+      "kind" : "swift.property",
+      "path" : "WDCalendarDayState.isSelected"
+    },
+    {
+      "access" : "public",
+      "decl" : "let isToday: Bool",
+      "kind" : "swift.property",
+      "path" : "WDCalendarDayState.isToday"
+    },
+    {
+      "access" : "public",
+      "decl" : "struct WDCalendarMark",
+      "kind" : "swift.struct",
+      "path" : "WDCalendarMark"
+    },
+    {
+      "access" : "public",
+      "decl" : "let count: Int",
+      "kind" : "swift.property",
+      "path" : "WDCalendarMark.count"
+    },
+    {
+      "access" : "public",
+      "decl" : "init(count: Int, isOverdue: Bool = false)",
+      "kind" : "swift.init",
+      "path" : "WDCalendarMark.init(count:isOverdue:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "let isOverdue: Bool",
+      "kind" : "swift.property",
+      "path" : "WDCalendarMark.isOverdue"
+    },
+    {
+      "access" : "public",
+      "decl" : "struct WDCalendarMarks",
+      "kind" : "swift.struct",
+      "path" : "WDCalendarMarks"
+    },
+    {
+      "access" : "public",
+      "decl" : "static let empty: WDCalendarMarks",
+      "kind" : "swift.type.property",
+      "path" : "WDCalendarMarks.empty"
+    },
+    {
+      "access" : "public",
+      "decl" : "init(_ storage: [WDCalendarDay : WDCalendarMark] = [:])",
+      "kind" : "swift.init",
+      "path" : "WDCalendarMarks.init(_:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "var isEmpty: Bool { get }",
+      "kind" : "swift.property",
+      "path" : "WDCalendarMarks.isEmpty"
+    },
+    {
+      "access" : "public",
+      "decl" : "subscript(day: WDCalendarDay) -> WDCalendarMark? { get }",
+      "kind" : "swift.subscript",
+      "path" : "WDCalendarMarks.subscript(_:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor struct WDCalendarMonth",
+      "kind" : "swift.struct",
+      "path" : "WDCalendarMonth"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor var body: some View { get }",
+      "kind" : "swift.property",
+      "path" : "WDCalendarMonth.body"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor init(month: Binding<WDMonth>, selection: Binding<WDCalendarDay?>, marks: WDCalendarMarks = .empty, today: WDCalendarDay, weekStart: WDWeekday, weekdaySymbol: @escaping (WDWeekday) -> Text, title: Text, previousMonthAccessibilityLabel: Text, nextMonthAccessibilityLabel: Text, todayButtonAccessibilityLabel: Text, dayAccessibilityLabel: @escaping (WDCalendarDay, WDCalendarDayState) -> Text, maxCellSize: CGFloat, todayButtonTitle: Text? = nil)",
+      "kind" : "swift.init",
+      "path" : "WDCalendarMonth.init(month:selection:marks:today:weekStart:weekdaySymbol:title:previousMonthAccessibilityLabel:nextMonthAccessibilityLabel:todayButtonAccessibilityLabel:dayAccessibilityLabel:maxCellSize:todayButtonTitle:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func wdActionSheet(isPresented: Binding<Bool>, title: Text? = nil, message: Text? = nil, items: [WDActionSheetItem], onSelect: @escaping (WDActionSheetItem.ID) -> Void, onCancel: (() -> Void)? = nil) -> some View",
+      "kind" : "swift.method",
+      "path" : "WDCalendarMonth.wdActionSheet(isPresented:title:message:items:onSelect:onCancel:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func wdAlert(isPresented: Binding<Bool>, title: Text, message: Text? = nil, actions: [WDAlertAction], onDismiss: (() -> Void)? = nil) -> some View",
+      "kind" : "swift.method",
+      "path" : "WDCalendarMonth.wdAlert(isPresented:title:message:actions:onDismiss:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func wdAlert<Content>(isPresented: Binding<Bool>, title: Text, message: Text? = nil, actions: [WDAlertAction], onDismiss: (() -> Void)? = nil, @ViewBuilder content: @escaping () -> Content) -> some View where Content : View",
+      "kind" : "swift.method",
+      "path" : "WDCalendarMonth.wdAlert(isPresented:title:message:actions:onDismiss:content:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func wdAnnouncer(_ announcer: (@MainActor @Sendable (Text, WDAnnouncementPriority) -> Void)?) -> some View",
+      "kind" : "swift.method",
+      "path" : "WDCalendarMonth.wdAnnouncer(_:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func wdColors(_ colors: WDColorValues) -> some View",
+      "kind" : "swift.method",
+      "path" : "WDCalendarMonth.wdColors(_:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func wdDensity(_ density: WDLayoutDensity) -> some View",
+      "kind" : "swift.method",
+      "path" : "WDCalendarMonth.wdDensity(_:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func wdEffectsBudget(_ budget: WDEffectsBudget) -> some View",
+      "kind" : "swift.method",
+      "path" : "WDCalendarMonth.wdEffectsBudget(_:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func wdFont(_ style: WDTextStyle) -> some View",
+      "kind" : "swift.method",
+      "path" : "WDCalendarMonth.wdFont(_:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func wdLineBox(_ style: WDTextStyle, lines: Int = 1) -> some View",
+      "kind" : "swift.method",
+      "path" : "WDCalendarMonth.wdLineBox(_:lines:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func wdPullRefresh(isRefreshing: Binding<Bool>, label: Text? = nil, onRefreshError: (@MainActor @Sendable (any Error) -> Void)? = nil, timeout: Duration = .seconds(10), texts: WDPullRefreshTexts? = nil, onRefresh: @escaping @MainActor @Sendable () async throws -> Void) -> some View",
+      "kind" : "swift.method",
+      "path" : "WDCalendarMonth.wdPullRefresh(isRefreshing:label:onRefreshError:timeout:texts:onRefresh:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func wdScrollOffsetY(_ offset: CGFloat?) -> some View",
+      "kind" : "swift.method",
+      "path" : "WDCalendarMonth.wdScrollOffsetY(_:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func wdShadow(_ layers: [WDShadowLayer]) -> some View",
+      "kind" : "swift.method",
+      "path" : "WDCalendarMonth.wdShadow(_:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func wdSheet<Content, Footer>(isPresented: Binding<Bool>, detents: WDBottomSheetDetents = .all, initialDetent: WDBottomSheetDetent = .half, interactiveDismissDisabled: Bool = false, title: Text? = nil, closeButtonAccessibilityLabel: Text, onCloseButtonTap: (() -> Void)? = nil, onDismiss: (() -> Void)? = nil, @ViewBuilder content: @escaping () -> Content, @ViewBuilder footer: @escaping () -> Footer) -> some View where Content : View, Footer : View",
+      "kind" : "swift.method",
+      "path" : "WDCalendarMonth.wdSheet(isPresented:detents:initialDetent:interactiveDismissDisabled:title:closeButtonAccessibilityLabel:onCloseButtonTap:onDismiss:content:footer:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func wdTheme(_ theme: WDTheme) -> some View",
+      "kind" : "swift.method",
+      "path" : "WDCalendarMonth.wdTheme(_:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@ViewBuilder @MainActor func wdTheme(scheme: String) -> some View",
+      "kind" : "swift.method",
+      "path" : "WDCalendarMonth.wdTheme(scheme:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "@MainActor func wdToast(isPresented: Binding<Bool>, variant: WDToastVariant = .neutral, message: Text, action: WDToastAction? = nil, durationMilliseconds: Int = 3000, onDismiss: (() -> Void)? = nil) -> some View",
+      "kind" : "swift.method",
+      "path" : "WDCalendarMonth.wdToast(isPresented:variant:message:action:durationMilliseconds:onDismiss:)"
+    },
+    {
+      "access" : "public",
       "decl" : "@MainActor struct WDCard<Content> where Content : View",
       "kind" : "swift.struct",
       "path" : "WDCard"
@@ -4710,6 +4968,12 @@
     },
     {
       "access" : "public",
+      "decl" : "case next",
+      "kind" : "swift.enum.case",
+      "path" : "WDIconName.next"
+    },
+    {
+      "access" : "public",
       "decl" : "case offline",
       "kind" : "swift.enum.case",
       "path" : "WDIconName.offline"
@@ -4737,6 +5001,12 @@
       "decl" : "case plant",
       "kind" : "swift.enum.case",
       "path" : "WDIconName.plant"
+    },
+    {
+      "access" : "public",
+      "decl" : "case previous",
+      "kind" : "swift.enum.case",
+      "path" : "WDIconName.previous"
     },
     {
       "access" : "public",
@@ -5445,6 +5715,42 @@
       "decl" : "case tone4",
       "kind" : "swift.enum.case",
       "path" : "WDMemberTone.tone4"
+    },
+    {
+      "access" : "public",
+      "decl" : "struct WDMonth",
+      "kind" : "swift.struct",
+      "path" : "WDMonth"
+    },
+    {
+      "access" : "public",
+      "decl" : "static func < (lhs: WDMonth, rhs: WDMonth) -> Bool",
+      "kind" : "swift.func.op",
+      "path" : "WDMonth.<(_:_:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "func advanced(by months: Int) -> WDMonth",
+      "kind" : "swift.method",
+      "path" : "WDMonth.advanced(by:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "init(year: Int, month: Int)",
+      "kind" : "swift.init",
+      "path" : "WDMonth.init(year:month:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "let month: Int",
+      "kind" : "swift.property",
+      "path" : "WDMonth.month"
+    },
+    {
+      "access" : "public",
+      "decl" : "let year: Int",
+      "kind" : "swift.property",
+      "path" : "WDMonth.year"
     },
     {
       "access" : "public",
@@ -8865,6 +9171,54 @@
       "decl" : "static func textStyle(for style: WDTextStyle) -> Font.TextStyle",
       "kind" : "swift.type.method",
       "path" : "WDTypographyMapping.textStyle(for:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "enum WDWeekday",
+      "kind" : "swift.enum",
+      "path" : "WDWeekday"
+    },
+    {
+      "access" : "public",
+      "decl" : "case friday",
+      "kind" : "swift.enum.case",
+      "path" : "WDWeekday.friday"
+    },
+    {
+      "access" : "public",
+      "decl" : "case monday",
+      "kind" : "swift.enum.case",
+      "path" : "WDWeekday.monday"
+    },
+    {
+      "access" : "public",
+      "decl" : "case saturday",
+      "kind" : "swift.enum.case",
+      "path" : "WDWeekday.saturday"
+    },
+    {
+      "access" : "public",
+      "decl" : "case sunday",
+      "kind" : "swift.enum.case",
+      "path" : "WDWeekday.sunday"
+    },
+    {
+      "access" : "public",
+      "decl" : "case thursday",
+      "kind" : "swift.enum.case",
+      "path" : "WDWeekday.thursday"
+    },
+    {
+      "access" : "public",
+      "decl" : "case tuesday",
+      "kind" : "swift.enum.case",
+      "path" : "WDWeekday.tuesday"
+    },
+    {
+      "access" : "public",
+      "decl" : "case wednesday",
+      "kind" : "swift.enum.case",
+      "path" : "WDWeekday.wednesday"
     }
   ]
 }

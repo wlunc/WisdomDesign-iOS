@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0",
+  "platform": "ios",
+  "component": "WDCalendarDay",
+  "canonicalParam": "day",
+  "symbol": "WDCalendarDay.init(year:month:day:)",
+  "signature": "init(year: Int, month: Int, day: Int)",
+  "callShape": "WDCalendarDay(year: 2024, month: 9, day: 23)",
+  "evidence": "discovered",
+  "sourceRefs": [
+    "api/WisdomUI.api.json#WDCalendarDay.init(year:month:day:)",
+    "ai/skill-provider/api-cards/SOURCES.json#/baseline/apiSnapshotSha256"
+  ],
+  "limitations": [
+    "Public symbol graph only; overloads and associated types preserved verbatim.",
+    "iOS label mapping: year/month/day",
+    "Identity is integer y/m/d; no Date or time zone (09 6-8). Debug asserts and Release normalizes out-of-range values.",
+    "Value-type card: canonicalParam names the primary accessor; it is not a C-15 controlled value."
+  ]
+}

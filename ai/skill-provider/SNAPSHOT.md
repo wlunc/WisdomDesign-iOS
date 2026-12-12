@@ -1,36 +1,40 @@
-# iOS Provider 快照与复现（0.2.0 基线）
+# iOS Provider 快照与复现（M2 基线 · 92 卡）
 
 > 维护者：iOS Provider（`ai/skill-provider`）。本文件登记**当前基线、复现命令、两提交发布模型与已知偏差**。
-> 2026-11-29 按 **0.2.0**（N1 Tab 动作位）重写；旧的 0.1.1 基线记录作废。
+> 2026-12-13 按 **M2（#39 WDCalendarMonth）** 重钉：卡片基线从 0.2.0 的 api 前移到包含新组件与 6 个值类型的快照（`0dd43793…` / 1533 symbol entries），卡片 85 → **92**。
+> 2026-12-13 两次重钉：**t38** 重钉到内容提交 **A `43b08d3…`**（`trackedContentHash 91cd70ef…`），随后 **t50** 又重钉到内容提交 **A′ `6f487a5…`**（`trackedContentHash 1638c8a1…`，含 t43/t48 的卡片与生成器对齐、t42 的格式化、t46 的测试口径）。跨仓 baseline 与 provider metadata 现在都指向 **A′**；metadata-only 提交（B `4dfefb5`、本提交 B′）不改变 contentHash。
+> 重钉的**原因**：新公开类型在 0.2.0 的 api 里不存在，生成器无法为它们建卡 ⇒ 生成器 pin 与 `SOURCES.baseline` 必须一起前移。
 
-## 1. 当前快照状态：current（0.2.0 已提交并打 tag）
+## 1. 当前状态：**current**（卡片与 api 同一快照；跨仓 commit/contentHash 仍是 0.2.0）
 
 | 项 | 值 |
 | --- | --- |
-| 内容提交 A | `33a19369b3046656bc91188fcce2e35be74a0359`（clean） |
-| 发布 tag | `0.2.0`（指向 metadata 提交 B：provider.json / SOURCES / verification / SNAPSHOT 与 libraryVersion） |
-| 基线 API 快照 | `api/WisdomUI.api.json` sha256 `fabc9aa9…`（1463 symbols，85 张卡） |
-| 图标生成物 | `WDIconName.swift` sha256 `fc89ad39…57b959`（契约 v1.1.0，47 图标；N1 未改） |
-| 卡片 | **85 张** = 0.2.0 全量（含 `WDTabBar.accessory` 与 `WDTabBarAccessory.main` 两张新卡；`WDTabBar.main` 追加 1 行交叉引用） |
-| 语义组件 | **38**（动作位是 `WDTabBar` 的值类型/槽位，不是第 39 个组件） |
-| 生成器 pin | 单 pin：`EXPECTED_API_SHA = fabc9aa9…`（0.2.0 基线）；图标 pin 共用 |
-| 内容哈希（声明） | `64cc7ace0c75…da4a` = `ai/skill-provider` 子树在**提交 A** 上的哈希（§3 配方） |
-| 声明位置 | `provider.json#/source`、`verification.json#/snapshot`（status=`current`）、`api-cards/SOURCES.json#/baseline`（stale=`false`）、`wisdomdesign/ai/skill/m0/baseline.json#/repositories/ios` |
+| 内容提交 A′ | **`6f487a501b7be2146b534a38830ec1e34b02606c`**（clean；A 的 M2 内容 + t42 格式化 + t43 卡片限制说明 + t46 测试口径 + t48 生成器 parity） |
+| metadata 提交 | B = `4dfefb5`、B′ = 本文件所在提交（分支 `feat/wdcalendar-month`，HEAD 未打 tag；`libraryVersion 0.3.0-SNAPSHOT`）；metadata-only，不入 trackedContentHash |
+| 真实 API dump（工作树） | `api/WisdomUI.api.json` sha256 `0dd43793…fdb1b2` = **1533 symbol entries**（`Scripts/dump-api.sh` 复跑零 diff，symbols=1533） |
+| 卡片 | **92 张** = 原 85 + 7（`WDCalendarMonth` + 6 个值类型；`WDCalendarTodayButtonLabels` 是 internal，无卡） |
+| 卡片覆盖 | **38/39** catalog 组件（`WDAssigneePicker` 仍 spec-only）；foundationEntryPoints = 11 |
+| 生成器 pin | `EXPECTED_API_SHA = 0dd43793…`、`EXPECTED_ICON_SHA = 4b4798f9…`（49 图标） |
+| 快照状态 | `snapshot.status = current`（baseline api == current api == 0dd43793）；`SOURCES.baseline.stale = false` |
+| 语义组件 | **39**（#39 `WDCalendarMonth` 已落地；动作位仍是 `WDTabBar` 的值类型/槽位） |
+| 跨仓对齐 | **已重钉到 A′**（t50 + 本提交 B′）：`wisdomdesign/ai/skill/m0/baseline.json#/repositories/ios` = commit **6f487a5** / `trackedContentHash 1638c8a1…` / `apiSnapshotSha256 0dd43793…` / `apiSnapshotSymbolCount 1533`；`provider.source.commit/contentHash` 与之一致。 |
 
 ## 2. 复现
 
 ```bash
-# 从 tag 0.2.0 或内容提交 A 复现 85 张卡
-git -C iOS worktree add --detach /tmp/wd-ios-0.2.0 0.2.0
+# ① 卡片重放（只认 pin 指向的 api；92 张，exit 0）
 node iOS/ai/skill-provider/api-cards/generate_api_cards.js \
-  --api /tmp/wd-ios-0.2.0/api/WisdomUI.api.json --out /tmp/api-cards-020
-# exit 0 → "wrote 85 API cards … (snapshot=baseline: 0.2.0 baseline (tag 0.2.0))"
+  --api iOS/api/WisdomUI.api.json --out /tmp/api-cards-m2
+# → wrote 92 API cards … (snapshot=baseline: M2 baseline (post-#39 WDCalendarMonth), api sha256=0dd43793…)
 
-node iOS/ai/skill-provider/validate_provider.js   # exit 0
+# ② 平台门禁（exit 0）
+node iOS/ai/skill-provider/validate_provider.js
+
+# ③ 真实 API dump 自证（需要先跑 PR-1 的 build-for-testing）
+xcodebuild build-for-testing -scheme WisdomDesign-iOS-Package -destination "platform=iOS Simulator,id=<UDID>" \
+  -derivedDataPath .build/dd SWIFT_ACTIVE_COMPILATION_CONDITIONS='$(inherited) WD_API_SMOKE'
+Scripts/dump-api.sh     # → 与基线零 diff（symbols=1533）；未提交时 exit 1 来自 git diff 那一步
 ```
-
-- 生成器对任何其他 API/图标哈希对故意 exit 1（防漂移）。
-- 0.1.1 的 83 张卡仍可从 tag `0.1.1` 用该版本的生成器复现；0.2.0 起单 pin 指向新基线。
 
 ## 3. 两提交发布模型与 contentHash 配方
 
@@ -40,16 +44,19 @@ node iOS/ai/skill-provider/validate_provider.js   # exit 0
 | **B（metadata）** | `provider.json`、`verification.json`、`api-cards/SOURCES.json`、`SNAPSHOT.md`、`libraryVersion` 与 tag | ❌（排除） |
 
 配方：sha256 over 排序后的 `"<path>\0<file sha256>"` 行，范围 `ai/skill-provider`，排除上述四个 metadata 文件。
-实现 = `wisdomdesign/tools/ai-skill/lib/manifest.js#REPOSITORIES.ios.exclude`，重算断言 =
-`wisdomdesign/tools/ai-skill/tests/provenance-hash.test.js`（从 `baseline.repositories.ios.commit` 复算）。
+实现 = `wisdomdesign/tools/ai-skill/lib/manifest.js#REPOSITORIES.ios.exclude`。
 
 ## 4. 已知偏差
 
-1. **0.1.1 期遗留**：`api-cards/generate_api_cards.js` 的 pin 与 `capabilities.json#/componentCoverage/experimental` 曾在 metadata 期改动，0.1.1 已折进内容提交 A；0.2.0 起二者都在 A 内。
-2. **dist 状态**：`wisdomdesign/dist/ai-skill/v1.0.0/` 由 0.2.0 打包流程重建（core / ios / android / all 四包），见 `checksums.json`；本文件不记录 dist 内容。
+1. **跨仓 baseline 已重钉到 A′（2026-12-13，t50 + 本提交 B′）**：`wisdomdesign/ai/skill/m0/baseline.json` 的 iOS 段 = commit **A′ `6f487a5…`** / `trackedContentHash 1638c8a1…` / `apiSnapshotSha256 0dd43793…`（1533）；本仓 `provider.source.commit/contentHash` 同步为 A′ / `1638c8a1…`，`verification.snapshot.baselineCommit` 与 `SOURCES.baseline.iosCommit` 也是 A′。**两个字段描述同一棵树**（A′ 的内容；metadata-only 提交被排除在 hash 外）。`currentRepoHead` = A′（内容提交），`currentTagNote` 明确写「HEAD 可能是其后的 metadata-only 提交」，不再绑定某个 HEAD sha。
+2. **卡片 symbol 长度上限（api-card.schema.json）**：`WDCalendarMonth` 的 13 参数 init 路径约 226 字符（schema `symbol.maxLength = 200`）⇒ `WDCalendarMonth.main` 卡锚在**类型符号** `WDCalendarMonth` 上，init 的逐字 decl 只存在于 api 快照与冻结档 §2。若要卡内直接给 init 签名，需放宽 schema 上限（跨仓）。
+3. **tag / 打包时序**：HEAD 未打 tag（0.2.1 在 `f153227`，本批之后还需新 tag）。`manifest.js#assertProviderTagAlignment` 判 HEAD 上的 tag；`libraryVersion` 现为预发布 `0.3.0-SNAPSHOT`（未打 tag 时允许），发布时须 bump `0.3.0` 并在同一提交打 tag（tag 只增不改）。
+4. **动效 not-implemented**：组件按规格 §9 本批未实现动效（相邻月位移 / 非相邻交叉淡化 / 选中缩放 / 按下缩放 / Reduce Motion），组件当前零动画；规格侧需 design-lead 补 not-implemented 标记。
+5. **`CI-INTEGRATION.md` 是提交 A 的文件**：其历史行按当时事实保留；当前状态以本文件与 `verification.json#/snapshot` 为准。
 
 ## 5. 未验证
 
 - 真机/模拟器 UI 矩阵、VoiceOver 焦点顺序（见 `verification.json#/unverified`）。
-- 两张 0.2.0 新卡：未针对新重载重跑 consumer build / 最小 typecheck / UI 矩阵（沿用 0.1.1 证据）。
-- 动作位视觉截图（浅/深、非默认槽位、RTL）与真机禁用态读屏仍为【未验证】。
+- consumer build / 最小 typecheck 未在 M2 之后重跑（沿用 0.2.0 证据）；M2 的 92 张卡与新参数 `todayButtonTitle` 未过消费方编译。
+- 8 张 `calendar-*` 快照基线已人工目视（T2.5），但**真机**、AX 实排观感、横屏未验证。
+- `provider.source.contentHash` 与内容树的一致性（见 §4-1）。

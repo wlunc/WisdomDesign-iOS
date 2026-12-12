@@ -882,7 +882,7 @@ extension View {
 
 **废弃与迁移（pre-1.0 一次性）**：删 `WDTextStyle.lineSpacing`/`.font`/`.text(_:)`（现状 `WDTokenTypes.swift:18-24,29-33`）；`wdShadow` 内部改用链式 `.shadow`（公开签名不变，去掉 `AnyView`，`WDTokenTypes.swift:53-64`）；`WDButton(_ title:)` → `_ text:`（调用点无标签 ⇒ 源码零影响）。
 
-### 2.10 37 组件矩阵（含槽位词表约束、播报/触觉列、默认值对照）
+### 2.10 39 组件矩阵（含槽位词表约束、播报/触觉列、默认值对照）
 
 **槽位 vs 参数的边界（I23a；IOS-02 采纳：词表扩到 21 名）**：只有下面的**冻结词表**里的名字算"槽位"（进 U3，两端逐字相同）；其余一律是"参数"，不计入 U3：
 
@@ -894,7 +894,7 @@ extension View {
 - **IOS-02 的 5 个补入名**（**以本节 21 名为准**；原 16 名版本漏了矩阵实际用到的这 5 个名字）：`subtitle`（#18）、`valueText`（#15/#16）、`options`（#7/#22）、`placeholder`（#4）、`control`（#24）⇒ 16 + 5 = **21 名**，必须在同一份词表里，否则 M0-5 按旧口径冻结即错；
 - **两端共用同一份词表**（Android 侧由 t11 引用同一份，不得各自扩名）；冻结后新增名字 = 改 U3（需 android-lead + 架构师）；
 - 无槽位的组件必须在契约里**显式写"无"**；
-- **M0-5 产出**：`contracts/README.md` 的"槽位词表（21 名）"表 + **`{组件 → 槽位名 ∈ 21 名词表 | 无}` 的 37 行表（必须由同一份词表生成）** + **21 名的「分类」副表**（槽位/值参数/值数组，见下）+ "组件类型名清单"（37 条 + `WDBottomSheetDetent`/`WDBottomSheetDetents` 家族，**不得出现 `WDSheet*`**）。
+- **M0-5 产出**：`contracts/README.md` 的"槽位词表（21 名）"表 + **`{组件 → 槽位名 ∈ 21 名词表 | 无}` 的 39 行表（必须由同一份词表生成）** + **21 名的「分类」副表**（槽位/值参数/值数组，见下）+ "组件类型名清单"（39 条 + `WDBottomSheetDetent`/`WDBottomSheetDetents` 家族，**不得出现 `WDSheet*`**）。
 
 **21 名的「分类」副表（R3-03；分类值域 = 槽位 / 值参数 / 值数组）**
 
@@ -969,6 +969,8 @@ extension View {
 | 35 | `WDToolbar` | — | `items` | 溢出收菜单 | 1 行 | — | M5 |
 | 36 | `WDFAB` | — | `icon`,`label`（必填） | 热区 ≥44 | — | 轻 ×1 | M5 |
 | 37 | `WDAssigneePicker` | `selection` ✓ | `items`,`label` | 落 `Composites` | 1 行 | 选择一次 | M6 |
+| 38 | `WDStatusSelector` | `selection` / `Binding<String>` ✓ | `options`,`label` | `options`/`selection`/`label` 必填；`positionText = nil`；`positionSeparator` 空文本 | — | — | 38 |
+| 39 | `WDCalendarMonth` | `selection` / `Binding<WDCalendarDay?>` ✓（`month` 为第二值入口） | `title` | `marks = .empty`；`todayButtonTitle = nil`（可见文案，nil 回落 `todayButtonAccessibilityLabel`）；其余 11 个参数必填（含 `maxCellSize`） | — | 切月播报 | 39 |
 
 **M0-5 追加交付**（I23b/I23c；IOS-15 采纳 = 按 `20-ios-leader-review.md` §5.1 的三步可执行化）：
 

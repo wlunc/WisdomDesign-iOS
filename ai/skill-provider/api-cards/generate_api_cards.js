@@ -29,8 +29,10 @@ const path = require("node:path");
 const ROOT = path.resolve(path.dirname(fs.realpathSync(__filename)), "..", "..", "..");
 const API = path.join(ROOT, "api", "WisdomUI.api.json");
 const OUT = path.join(ROOT, "ai", "skill-provider", "api-cards");
-const EXPECTED_API_SHA = "fabc9aa9dff3a90f1bf66bea94c322350a0eb99e9ff619cca7c2bf01f525e810";
-const EXPECTED_ICON_SHA = "fc89ad39b8429e7c187c5ee1ce5941875af1d8ba6a5a5da91245701557a7b959";
+// M2 baseline (2026-12-13): re-pinned from the 0.2.0 card baseline to the snapshot that contains
+// #39 WDCalendarMonth and its value types, so the new public types can be carded at all.
+const EXPECTED_API_SHA = "0dd437939b900c11b848ccdd7e289242190b108a2c51d01cd1a9145637fdb1b2";
+const EXPECTED_ICON_SHA = "4b4798f91bbf27abf4fe84df458044f49a114690bc588230adfe2cee35a06df7";
 // All cards point at the same pinned snapshot evidence (M0 baseline); the
 // canonical per-card symbol evidence is the api/WisdomUI.api.json entry.
 const SOURCE_REF_SNAPSHOT = "ai/skill-provider/api-cards/SOURCES.json#/baseline/apiSnapshotSha256";
@@ -126,6 +128,19 @@ const CARD_SPECS = [
   // catalog component (contracts/WDTabBar.yaml, D-2/A2). Both cards belong to the 0.2.0 set.
   ["WDTabBar.accessory","WDTabBar","accessory","WDTabBar.init(items:selection:accessory:)","items/selection/accessory","WDTabBar(items: items, selection: $current, accessory: WDTabBarAccessory(icon: .add, label: Text(verbatim: \"记一下\"), action: {}))",["动作位重载（0.2.0 新增）：只新增 init(items:selection:accessory:)，旧 init 签名与默认路径不变（contracts/WDTabBar.yaml，A2）。","accessory 无默认值：必须显式走本重载；不给旧 init 追加带默认值的参数，也不做独立 composite（拿不到栏内第 k 格）。","动作位占第 k 格间隔（k 缺省 floor(n/2)、越界夹取）：Tab 仍单行等分，动作位叠加定位，默认字号单行时不改变栏高。","语义：胶囊容器 → 一个 tab 组容器（m 个 tab）+ 同级 button；动作位不计数、不标 selected，读「label，按钮」，禁用读「label，不可用」。","点击只执行调用方 action：不切换页面、不改 selection、不滚动内容；面板关闭后的焦点归还属调用方职责。","未做 consumer build / UI 矩阵验证（沿用 0.1.1 证据）；真机读屏与视觉截图仍为未验证。"]],
   ["WDTabBarAccessory.main","WDTabBar","accessory","WDTabBarAccessory.init(icon:label:slotIndex:isEnabled:action:)","icon/label/slotIndex/isEnabled/action","WDTabBarAccessory(icon: .add, label: Text(verbatim: \"记一下\"), slotIndex: 2, action: {})",["值类型（0.2.0 新增）：icon/label/slotIndex/isEnabled/action，@MainActor，未声明 Equatable/Sendable。","label 必填（Text，2–6 字动词短语，由调用方给；库内零文案）——缺失即无名称按钮，API 不给 nil 兜底（F-08/L-B）。","slotIndex 省略时取 floor(n/2)，组件内夹取到 0…n；isEnabled 省略时为 true，禁用不隐藏、保留可读性且不可激活。","action 是单一动作：不改变 WDTabBar.selection、不切换页面、不重置导航栈；无圆底放大成面板的联动动画。","未做 consumer build / UI 矩阵验证（沿用 0.1.1 证据）；真机 VoiceOver 朗读与视觉截图仍为未验证。"]],
+  // --- M2 specs: #39 WDCalendarMonth (contracts/WDCalendarMonth.yaml, 13 params) ---
+  // One card per public type in the frozen signature (docs/M7-SIGNATURE-FREEZE.md §4):
+  // WDCalendarMonth + 6 value types. WDCalendarTodayButtonLabels is internal, so it has no card.
+  // Symbol note: the 13-param init path is ~226 chars and api-card.schema.json caps symbol at 200,
+  // so this card anchors on the public type symbol; the full init signature stays verbatim in
+  // api/WisdomUI.api.json (WDCalendarMonth.init(...)) and docs/M7-SIGNATURE-FREEZE.md 2.
+  ["WDCalendarMonth.main","WDCalendarMonth","selection","WDCalendarMonth","type symbol (init signature in freeze doc 2 / api snapshot)","WDCalendarMonth(month: $month, selection: $day, today: today, weekStart: .monday, weekdaySymbol: { Text(verbatim: \"日\") }, title: title, previousMonthAccessibilityLabel: prev, nextMonthAccessibilityLabel: next, todayButtonAccessibilityLabel: todayLabel, dayAccessibilityLabel: { day, state in label }, maxCellSize: 53.6)",["C-15 canonical controlled value = selection; month is the secondary value entry (C-15 row 39).","todayButtonTitle (D-2) is a copy param, not a C-15 controlled value: nil falls back to todayButtonAccessibilityLabel; the accessible name never depends on it.","The 13-param init symbol path exceeds the api-card schema limit (symbol maxLength 200), so this card anchors on the type; the init decl is verbatim in the api snapshot.","Grid/gridcell accessibility roles are unavailable in SwiftUI: the container is a group (.contain) and each cell is one focusable element with .isSelected.","Motion spec 9 (month displacement / selection scale / press scale) is not implemented in this batch: the component is animation-free by design."]],
+  ["WDMonth.main","WDMonth","month","WDMonth.init(year:month:)","year/month","WDMonth(year: 2024, month: 9)",["Identity is integer year+month; no Date, no time zone. advanced(by:) is pure Int arithmetic.","Value-type card: canonicalParam names the primary accessor; it is not a C-15 controlled value."]],
+  ["WDCalendarDay.main","WDCalendarDay","day","WDCalendarDay.init(year:month:day:)","year/month/day","WDCalendarDay(year: 2024, month: 9, day: 23)",["Identity is integer y/m/d; no Date or time zone (09 6-8). Debug asserts and Release normalizes out-of-range values.","Value-type card: canonicalParam names the primary accessor; it is not a C-15 controlled value."]],
+  ["WDCalendarMark.main","WDCalendarMark","count","WDCalendarMark.init(count:isOverdue:)","count/isOverdue","WDCalendarMark(count: 2, isOverdue: false)",["count = 0 equals a missing key (no events). At most 3 dots are drawn; the true count only goes to the accessibility label.","Value-type card: canonicalParam names the primary accessor; it is not a C-15 controlled value."]],
+  ["WDCalendarMarks.main","WDCalendarMarks","marks","WDCalendarMarks.init(_:)","storage day-to-mark dictionary","WDCalendarMarks([day: WDCalendarMark(count: 2)])",["Value wrapper around a day-to-mark dictionary; the raw dictionary is not part of the API (Android G6 stability). Missing key means no events; the 42-day window may span 1-3 months.","Value-type card: canonicalParam names the primary accessor; it is not a C-15 controlled value."]],
+  ["WDCalendarDayState.main","WDCalendarDayState","state","WDCalendarDayState.init(count:isOverdue:isToday:isSelected:isOutsideMonth:)","count/isOverdue/isToday/isSelected/isOutsideMonth","WDCalendarDayState(count: 2, isOverdue: false, isToday: true, isSelected: false, isOutsideMonth: false)",["Second parameter of dayAccessibilityLabel (F4-amendment-1). The five fields are one contract order: count, isOverdue, isToday, isSelected, isOutsideMonth.","Value-type card: canonicalParam names the primary accessor; it is not a C-15 controlled value."]],
+  ["WDWeekday.main","WDWeekday","weekday","WDWeekday","enum sunday...saturday (String raw)","WDWeekday.monday",["String rawValue + CaseIterable + Sendable; no @frozen (a new case is source-breaking, F-20).","The case order is the internal ordinal source (sunday = 0); weekStart decides column order only.","Value-type card: canonicalParam names the primary accessor; it is not a C-15 controlled value."]],
 ];
 
 function sha256(filePath) {
@@ -158,9 +173,9 @@ function resolveSnapshot(apiSha, iconSha) {
     process.exit(1);
   }
   if (apiSha === EXPECTED_API_SHA) {
-    return {name: "baseline", label: "0.2.0 baseline (tag 0.2.0)"};
+    return {name: "baseline", label: "M2 baseline (post-#39 WDCalendarMonth)"};
   }
-  console.error("public snapshot drift: api=" + apiSha + " is not the pinned 0.2.0 baseline ("
+  console.error("public snapshot drift: api=" + apiSha + " is not the pinned M2 baseline ("
     + EXPECTED_API_SHA + "); regenerate from a pinned snapshot (see ai/skill-provider/SNAPSHOT.md)");
   process.exit(1);
 }
@@ -169,7 +184,7 @@ function printHelp() {
   console.log(usage());
   console.log("");
   console.log("Generate the pinned iOS API card set from the public API snapshot.");
-  console.log("  pinned snapshot (tag 0.2.0 api blob) -> 85 cards");
+  console.log("  pinned snapshot (M2 api blob) -> 92 cards");
   console.log("");
   console.log("options:");
   console.log("  -h, --help  show this help message and exit");
