@@ -3,13 +3,13 @@
   "id": "ios",
   "displayName": "WisdomDesign iOS SwiftUI Provider",
   "library": "WisdomUI",
-  "libraryVersion": "0.3.0-SNAPSHOT (cards pinned 0.2.0 @33a19369; API e17ea192, 1476 symbols)",
+  "libraryVersion": "0.3.0-SNAPSHOT (cards pinned @43b08d3; API 0dd43793, 1533 symbols)",
   "source": {
     "repository": "iOS",
-    "commit": "33a19369b3046656bc91188fcce2e35be74a0359",
+    "commit": "43b08d301f8a182831642e9fff7eb12d7f4906e2",
     "dirty": false,
     "dirtyFiles": [],
-    "contentHash": "64cc7ace0c75311e3e03efc95843b81f8300e762d25c3000c96d84e368c1da4a"
+    "contentHash": "91cd70ef330612d5061325d09add44df27cceed527d51298f1b9cab33774d277"
   },
   "adapters": {
     "api": "ai/skill-provider/api-cards/generate_api_cards.js (reads api/WisdomUI.api.json only)",
@@ -22,7 +22,7 @@
   "status": {
     "effective": "experimental",
     "declared": "experimental",
-    "reason": "validate_provider.js: 85 cards=discovered, build+typecheck passed, library gate passed, device checks unverified. Snapshot=stale: cards pinned to 0.2.0 33a1936 (fabc9aa9/1463), HEAD 8b2b134 (e17ea192/1476). Catalog 39: 37 carded; WDAssigneePicker + WDCalendarMonth spec-only. Version 0.3.0-SNAPSHOT.",
+    "reason": "validate_provider.js: 92 cards=discovered (+7 #39), build+typecheck+library gate passed, device checks unverified. Snapshot=current: cards and api pinned to content commit 43b08d3 (api 0dd43793/1533). Cross-repo baseline re-pinned. Version 0.3.0-SNAPSHOT.",
     "evidenceRefs": [
       "api/WisdomUI.api.json",
       "ai/skill-provider/api-cards/index.json",

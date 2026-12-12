@@ -5,7 +5,7 @@
   "apiEvidenceMinimumScope": "golden-page",
   "apiEvidenceMinimumNote": "The minimum applies to API usage in the golden page/consumer build; individual API cards remain 'discovered' (public symbol graph only).",
   "statusPolicy": "effective status is recomputed by ai/skill-provider/validate_provider.js from card/capability/verification evidence; no self-verified claim.",
-  "updatedAt": "2026-12-12T22:08:00+08:00",
+  "updatedAt": "2026-12-13T01:14:00+08:00",
   "commands": [
     {
       "id": "ios-consumer-xcodebuild-release",
@@ -63,7 +63,7 @@
     "computedBy": "ai/skill-provider/validate_provider.js",
     "command": "node iOS/ai/skill-provider/validate_provider.js",
     "cwd": ".",
-    "computedAt": "2026-12-12T22:08:00+08:00",
+    "computedAt": "2026-12-13T01:14:00+08:00",
     "derivedEffective": "experimental",
     "inputs": [
       "api-cards/index.json + api-cards/*.json evidence",
@@ -75,19 +75,19 @@
     "ci": "exempt-registered — see ciIntegration and CI-INTEGRATION.md"
   },
   "snapshot": {
-    "status": "stale",
-    "baselineCommit": "33a19369b3046656bc91188fcce2e35be74a0359",
+    "status": "current",
+    "baselineCommit": "43b08d301f8a182831642e9fff7eb12d7f4906e2",
     "baselineDirty": false,
     "baselineDirtyFiles": [],
-    "baselineApiSnapshotSha256": "fabc9aa9dff3a90f1bf66bea94c322350a0eb99e9ff619cca7c2bf01f525e810",
-    "baselineSymbolCount": 1463,
-    "currentRepoHead": "8b2b134aa806147b6b66b1eb353ce98b3582c70d",
+    "baselineApiSnapshotSha256": "0dd437939b900c11b848ccdd7e289242190b108a2c51d01cd1a9145637fdb1b2",
+    "baselineSymbolCount": 1533,
+    "currentRepoHead": "43b08d301f8a182831642e9fff7eb12d7f4906e2",
     "currentTag": "none",
-    "currentTagNote": "untagged HEAD 8b2b134 (2 commits after tag 0.2.1); the dump includes the generated WDIconName.swift icons 47→49 change committed together with this api update",
-    "currentApiSnapshotSha256": "e17ea192f30606091a40fa86b9676bfa2c8c3654255d82f9db30a1880a1629b4",
-    "currentSymbolCount": 1476,
-    "cardCount": 85,
-    "replayCommand": "git -C iOS worktree add --detach /tmp/wd-ios-0.2.0 33a19369b3046656bc91188fcce2e35be74a0359 && node iOS/ai/skill-provider/api-cards/generate_api_cards.js --api /tmp/wd-ios-0.2.0/api/WisdomUI.api.json --out /tmp/api-cards-020  # 85 cards; pinned baseline api sha256=fabc9aa9; deterministic (re-run 2026-12-12, exit 0)",
+    "currentTagNote": "untagged HEAD 43b08d3 = content commit A (M2); the metadata commit B follows on the same branch",
+    "currentApiSnapshotSha256": "0dd437939b900c11b848ccdd7e289242190b108a2c51d01cd1a9145637fdb1b2",
+    "currentSymbolCount": 1533,
+    "cardCount": 92,
+    "replayCommand": "node iOS/ai/skill-provider/api-cards/generate_api_cards.js --api iOS/api/WisdomUI.api.json --out /tmp/api-cards-m2  # 92 cards; pinned M2 api sha256=0dd43793; deterministic (re-run 2026-12-13, exit 0)",
     "replayExitCode": 0,
     "toolchain": {
       "xcode": "27.2",
@@ -109,11 +109,11 @@
     "note": "dist/ai-skill/v1.0.0 is a core-only build (packages/wisdom-page-core.zip); the iOS provider payload is not embedded there yet, so the old wisdom-page-ios manifest audit no longer applies. Pipeline owner rebuilds platform payloads after this re-baseline."
   },
   "apiCardCoverage": {
-    "cards": 85,
+    "cards": 92,
     "catalogComponentsTotal": 39,
-    "catalogComponentsWithCards": 37,
-    "catalogComponentsWithoutCards": 2,
-    "foundationEntryPoints": 5,
+    "catalogComponentsWithCards": 38,
+    "catalogComponentsWithoutCards": 1,
+    "foundationEntryPoints": 11,
     "withCards": [
       "WDActionSheet",
       "WDAlert",
@@ -123,6 +123,7 @@
       "WDBanner",
       "WDBottomSheet",
       "WDButton",
+      "WDCalendarMonth",
       "WDCard",
       "WDCheckbox",
       "WDChip",
@@ -154,10 +155,9 @@
       "WDToolbar"
     ],
     "withoutCards": [
-      "WDAssigneePicker",
-      "WDCalendarMonth"
+      "WDAssigneePicker"
     ],
-    "note": "Catalog is now 39 semantic components (T1.3 adds #39 WDCalendarMonth); 37 have API cards (incl. 3 WDStatusSelector cards and the 18-A row variant card under component WDListRow) plus 5 Foundation entry points. Without cards: WDAssigneePicker (no card in this slice) and WDCalendarMonth (new component; iOS API cards land with the T2 implementation batch, so it is spec-only today — a page needing either must stop rather than guess the signature). The 85 cards are pinned to the 0.2.0 content commit 33a1936 (api fabc9aa9, 1463 symbol entries) and replay byte-identically from it (re-run 2026-12-12, exit 0). Current API dump is e17ea192 / 1476 symbol entries (HEAD 8b2b134, untagged, 2 commits after tag 0.2.1): the delta vs the pinned baseline is +13 = 11 Foundation layout-token symbols (WDBreakpoint, WDContentMaxWidth, WDPaneListWidth and members) + WDIconName.previous/.next (icons 47→49, T1.8b). None of them is a carded component, so the card set is unchanged and the snapshot stays stale until a cross-repo re-pin."
+    "note": "92 cards = 85 previous + 7 for #39 WDCalendarMonth (component + 6 value types: WDMonth, WDCalendarDay, WDCalendarMark, WDCalendarMarks, WDCalendarDayState, WDWeekday; WDCalendarTodayButtonLabels is internal so it has no card). Catalog 39: 38 carded, WDAssigneePicker spec-only. Card baseline = M2 api (sha 0dd43793 / 1533 symbol entries), re-pinned from 0.2.0 because the new public types do not exist in the old blob."
   },
   "ciIntegration": {
     "status": "exempt-registered",
