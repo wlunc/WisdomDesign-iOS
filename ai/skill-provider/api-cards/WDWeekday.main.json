@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0",
+  "platform": "ios",
+  "component": "WDWeekday",
+  "canonicalParam": "weekday",
+  "symbol": "WDWeekday",
+  "signature": "enum WDWeekday",
+  "callShape": "WDWeekday.monday",
+  "evidence": "discovered",
+  "sourceRefs": [
+    "api/WisdomUI.api.json#WDWeekday",
+    "ai/skill-provider/api-cards/SOURCES.json#/baseline/apiSnapshotSha256"
+  ],
+  "limitations": [
+    "Public symbol graph only; overloads and associated types preserved verbatim.",
+    "iOS label mapping: enum sunday...saturday (String raw)",
+    "String rawValue + CaseIterable + Sendable; no @frozen (a new case is source-breaking, F-20).",
+    "The case order is the internal ordinal source (sunday = 0); weekStart decides column order only."
+  ]
+}

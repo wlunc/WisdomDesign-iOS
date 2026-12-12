@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "1.0",
+  "platform": "ios",
+  "component": "WDCalendarMarks",
+  "canonicalParam": "marks",
+  "symbol": "WDCalendarMarks.init(_:)",
+  "signature": "init(_ storage: [WDCalendarDay : WDCalendarMark] = [:])",
+  "callShape": "WDCalendarMarks([day: WDCalendarMark(count: 2)])",
+  "evidence": "discovered",
+  "sourceRefs": [
+    "api/WisdomUI.api.json#WDCalendarMarks.init(_:)",
+    "ai/skill-provider/api-cards/SOURCES.json#/baseline/apiSnapshotSha256"
+  ],
+  "limitations": [
+    "Public symbol graph only; overloads and associated types preserved verbatim.",
+    "iOS label mapping: storage day-to-mark dictionary",
+    "Value wrapper around a day-to-mark dictionary; the raw dictionary is not part of the API (Android G6 stability). Missing key means no events; the 42-day window may span 1-3 months."
+  ]
+}

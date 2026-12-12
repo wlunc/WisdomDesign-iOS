@@ -1,0 +1,127 @@
+import SwiftUI
+
+/// 月历单元（一格）：选中底 / 今天环 / 日期数字 / 标记行。
+///
+/// 视觉口径（设计 39 §5）：
+/// - 选中：实心圆（`min(宽, 高) − 2 × space.1`）+ 配对前景；**不画标记点**；
+/// - 今天：描边环（环宽 `size.avatar.ring`、环径 `≥ size.icon.lg`，随行盒长）；选中时环改前景色；
+/// - 日期数字：`typography.subheadline` + 等宽数字；本月外 `text.tertiary`；
+/// - 标记行：贴底（底距 `space.1`）1–3 个点（`text.tertiary`）；逾期整行改方块（`status.danger`）。
+///
+/// 无障碍：整格是**一个**可聚焦元素（`Button` + 调用方给的 label + `selected` trait）；
+/// 装饰层（圆/环/点/方块）全部 `.accessibilityHidden(true)`，数量与逾期只进 label（设计 39 §10）。
+struct WDCalendarCell: View {
+  /// 该格的日期（决定数字）。
+  let day: WDCalendarDay
+  /// 该格这次渲染的状态（含 count / isOverdue / isToday / isSelected / isOutsideMonth）。
+  let state: WDCalendarDayState
+  /// 标记点个数（0…3；已按上限裁剪）。
+  let visibleDotCount: Int
+  /// 今天环直径（由单元几何给）。
+  let ringDiameter: CGFloat
+  /// 调用方给的整格朗读标签。
+  let label: Text
+  /// 点按。
+  let onTap: () -> Void
+
+  @Environment(\.wdColors) private var colors
+
+  /// 选中态前景（唯一 helper：按对比度择优，不做 colorScheme 分支）。
+  private var selectedInk: Color {
+    WDCalendarSelectionInk.color(brand: colors.textBrand, colors: colors)
+  }
+
+  /// 今天环颜色：选中时改前景色（否则品牌环画在品牌圆上不可见）。
+  private var ringColor: Color {
+    state.isSelected ? selectedInk : colors.textBrand
+  }
+
+  /// 数字颜色：未选中的本月外格弱化；选中格用配对前景。
+  private var numberColor: Color {
+    if state.isSelected { return selectedInk }
+    if state.isOutsideMonth { return colors.textTertiary }
+    return colors.textPrimary
+  }
+
+  var body: some View {
+    Button(action: onTap) {
+      ZStack {
+        if state.isSelected {
+          // 圆形底 = min(单元宽, 单元高) − 2 × space.1。
+          // padding 会得到非正方形 proposal（AX 起单元高 > 宽），必须 aspectRatio(.fit) 才是**圆**而不是椭圆。
+          Circle()
+            .fill(colors.textBrand)
+            .aspectRatio(1, contentMode: .fit)
+            .padding(WDSpacing.s1)
+            .accessibilityHidden(true)
+        }
+        // R-1 B-refined 的竖直栈：上内距（宽度主导时吸收余量）· 环槽 · 间隙 space.1 · 标记行 · 下内距 space.1。
+        // 环槽与标记行**恒预留**（无今天/无日程时也占位）⇒ 同一行所有格子的数字与点行对齐。
+        VStack(spacing: 0) {
+          Spacer(minLength: WDSpacing.s1)
+          numberSlot
+            .frame(width: ringDiameter, height: ringDiameter)
+          Color.clear
+            .frame(height: WDSpacing.s1)
+          markSlot
+            .frame(height: WDCalendarCellMetrics.markRowHeight)
+          Color.clear
+            .frame(height: WDSpacing.s1)
+        }
+      }
+      .frame(maxWidth: .infinity, maxHeight: .infinity)
+      .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+    .accessibilityLabel(label)
+    .accessibilityAddTraits(state.isSelected ? .isSelected : [])
+  }
+
+  /// 环槽 = 今天环（可选）+ 数字；数字始终居中于环槽，保证「环在数字外」且跨格子对齐。
+  private var numberSlot: some View {
+    ZStack {
+      if state.isToday {
+        Circle()
+          .strokeBorder(ringColor, lineWidth: WDSize.avatarRing)
+          .accessibilityHidden(true)
+      }
+      number
+    }
+  }
+
+  /// 标记行：恒占一个点径高；选中格不画点，但行位保留（对齐用）。
+  private var markSlot: some View {
+    ZStack {
+      if !state.isSelected, visibleDotCount > 0 {
+        marks
+          .accessibilityHidden(true)
+      }
+    }
+  }
+
+  /// 日期数字（等宽数字；库内零文案 —— 只有数字，没有本地化单位）。
+  private var number: some View {
+    Text(verbatim: "\(day.day)")
+      .monospacedDigit()
+      .wdFont(WDType.subheadline)
+      .wdLineBox(WDType.subheadline)
+      .foregroundStyle(numberColor)
+  }
+
+  /// 标记行：逾期整行改方块；点/方块都是 7pt，点距与底距 space.1。
+  private var marks: some View {
+    HStack(spacing: WDSpacing.s1) {
+      ForEach(0..<visibleDotCount, id: \.self) { _ in
+        if state.isOverdue {
+          Rectangle()
+            .fill(colors.statusDanger)
+            .frame(width: WDCalendarCellMetrics.dotSize, height: WDCalendarCellMetrics.dotSize)
+        } else {
+          Circle()
+            .fill(colors.textTertiary)
+            .frame(width: WDCalendarCellMetrics.dotSize, height: WDCalendarCellMetrics.dotSize)
+        }
+      }
+    }
+  }
+}

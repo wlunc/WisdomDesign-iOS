@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "1.0",
+  "platform": "ios",
+  "component": "WDCalendarDayState",
+  "canonicalParam": "state",
+  "symbol": "WDCalendarDayState.init(count:isOverdue:isToday:isSelected:isOutsideMonth:)",
+  "signature": "init(count: Int, isOverdue: Bool, isToday: Bool, isSelected: Bool, isOutsideMonth: Bool)",
+  "callShape": "WDCalendarDayState(count: 2, isOverdue: false, isToday: true, isSelected: false, isOutsideMonth: false)",
+  "evidence": "discovered",
+  "sourceRefs": [
+    "api/WisdomUI.api.json#WDCalendarDayState.init(count:isOverdue:isToday:isSelected:isOutsideMonth:)",
+    "ai/skill-provider/api-cards/SOURCES.json#/baseline/apiSnapshotSha256"
+  ],
+  "limitations": [
+    "Public symbol graph only; overloads and associated types preserved verbatim.",
+    "iOS label mapping: count/isOverdue/isToday/isSelected/isOutsideMonth",
+    "Second parameter of dayAccessibilityLabel (F4-amendment-1). The five fields are one contract order: count, isOverdue, isToday, isSelected, isOutsideMonth."
+  ]
+}

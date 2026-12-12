@@ -970,7 +970,7 @@ extension View {
 | 36 | `WDFAB` | — | `icon`,`label`（必填） | 热区 ≥44 | — | 轻 ×1 | M5 |
 | 37 | `WDAssigneePicker` | `selection` ✓ | `items`,`label` | 落 `Composites` | 1 行 | 选择一次 | M6 |
 | 38 | `WDStatusSelector` | `selection` / `Binding<String>` ✓ | `options`,`label` | `options`/`selection`/`label` 必填；`positionText = nil`；`positionSeparator` 空文本 | — | — | 38 |
-| 39 | `WDCalendarMonth` | `selection` / `Binding<WDCalendarDay?>` ✓（`month` 为第二值入口） | `title` | `marks = .empty`；`today`/`weekStart`/`weekdaySymbol`/`title`/三个按钮标签/`dayAccessibilityLabel`/`maxCellSize` 必填 | — | 切月播报 | 39 |
+| 39 | `WDCalendarMonth` | `selection` / `Binding<WDCalendarDay?>` ✓（`month` 为第二值入口） | `title` | `marks = .empty`；`todayButtonTitle = nil`（可见文案，nil 回落 `todayButtonAccessibilityLabel`）；其余 11 个参数必填（含 `maxCellSize`） | — | 切月播报 | 39 |
 
 **M0-5 追加交付**（I23b/I23c；IOS-15 采纳 = 按 `20-ios-leader-review.md` §5.1 的三步可执行化）：
 
