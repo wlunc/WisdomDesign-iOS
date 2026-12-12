@@ -7,6 +7,10 @@
 
 ## [Unreleased]
 
+（暂无）
+
+## [0.2.2] - 2026-12-12
+
 ### Changed
 
 - **库内断言全部改为 DEBUG 诊断日志（release 无日志、无断言）**：`WDButton` 加载态漏传
@@ -16,6 +20,19 @@
   改为 `Internal/WDLog` 的 `warning`（`subsystem = io.github.wlunc.wisdom`、`category = diagnostics`）。
   `WDLog` **只在 DEBUG 构建输出**：release 编译为 no-op，既不写日志也不中断进程；公开签名与
   契约（`requiredWhen` 等）不变。跨端登记：Android 侧仍为 debug 断言（F37 已按端标注）。
+
+### 兼容性
+
+- **无源级 breaking**：公开签名与符号快照零变化（`Scripts/dump-api.sh` 零 diff，symbols 仍 **1474**）。
+- **运行时行为**：release 构建不写日志、不断言（`assert` 在 release 本就被编译掉，线上行为不变）；
+  debug 由「断言崩溃」改为一条 `WDLog.warning` 诊断日志。
+- **迁移**：无需改代码；可选动作 = 在 debug 构建里按 `subsystem`/`category` 过滤本库诊断日志。
+
+### 【未验证】（发布时如实记录，不勾为已通过）
+
+- **nightly 连续 3 日绿**：本次未跑（沿用 0.2.1 的 26.5-vs-27.2 运行时漂移口径）。
+- **发布前层**（真机 hitch / 首帧 / 归档 Thinning 增量）：未跑。
+- **skill-provider 基线**：`ai/skill-provider/provider.json` 仍声明 0.2.0 基线（既有欠账，本批未重建）。
 
 ## [0.2.1] - 2026-12-06
 
@@ -658,7 +675,7 @@
 | --- | --- | --- |
 | 令牌数据 | `1.1.0`（sha12 `e13e40ce8d8d`） | `../wisdomdesign/dist/tokens.manifest.json` |
 | 契约 | `39` 个 YAML（38 语义组件 + 18-A 行变体） | `../wisdomdesign/contracts/` |
-| 库 | `0.2.1`（tag `0.2.1`） | 本仓 SPM tag |
+| 库 | `0.2.2`（tag `0.2.2`） | 本仓 SPM tag |
 | iOS API 基线 | `1474` 符号 | `api/WisdomUI.api.json` |
 
 ## 发布 checklist（逐条可勾；口径 = `docs/DEV-PLAN.md` §10）
