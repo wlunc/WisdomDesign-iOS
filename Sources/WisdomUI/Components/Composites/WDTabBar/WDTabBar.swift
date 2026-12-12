@@ -94,10 +94,9 @@ public struct WDTabBar: View {
       .animation(WDMotion.Spring.gentle, value: isCollapsed)
       .accessibilityElement(children: .contain)
       .onAppear {
-        assert(
-          (Self.minItems...Self.maxItems).contains(items.count),
-          "WDTabBar 项目数须为 2–5（设计 34 §5）"
-        )
+        if !(Self.minItems...Self.maxItems).contains(items.count) {
+          WDLog.warning("WDTabBar 项目数须为 2–5（设计 34 §5）")
+        }
       }
   }
 

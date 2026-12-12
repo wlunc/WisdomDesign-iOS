@@ -601,7 +601,7 @@ extension ButtonStyle where Self == WDButtonStyle {
 1. `body` **必须是真 `Button`**：pressed 唯一来源（U6/INT-1）、键盘/开关控制/焦点/`.disabled` 传播、`accessibilityAction` 都依赖它；**禁止** `.onTapGesture` + 自绘按下态；
 2. **禁用态只能读 `@Environment(\.isEnabled)`**——`ButtonStyleConfiguration` 只有 `role`/`label`/`isPressed`（`[SDK]` `SwiftUI:9946-9956`，无 `isEnabled`）；`makeBody` 转交给内部 `View`（`_WDButtonChrome`）是**安全形态**（在 `ButtonStyle` 里直接 `@Environment` 能否被注入**仍【待实测】**）；
 3. **加载态宽度不变用 `.overlay` 式**（spinner 不参与尺寸），`ZStack` 会把容器撑到 `max(label, spinner)`；判据：外层容器 `sizeThatFits(in: .unspecified).width` 两态差 ≤ 0.5pt（默认档）；
-4. `loadingAccessibilityText` 三件套（A6）：`assertionFailure`（开发期）+ 契约 `requiredWhen: loading` + M2 单测（断言"处理中"这一读屏串非空/变更）。
+4. `loadingAccessibilityText` 三件套（A6）：`WDLog.warning` 诊断日志（**仅 DEBUG**；release 不写日志、不断言，`Internal/WDLog.swift`）+ 契约 `requiredWhen: loading` + M2 单测（断言"处理中"这一读屏串非空/变更；漏传时只记日志、不 assert）。
 
 ### 2.3 `WDTextField`（Primitives，M2）
 
@@ -851,7 +851,7 @@ extension View {
 | --- | --- |
 | 超长文本 | 只做规格规定的那一种截断；按钮标签 `lineLimit(1)` 不换行、容器外扩；`WDListRow` 标题/副标题各 1 行；**禁 `minimumScaleFactor`** |
 | **1 行截断 vs 允许 2 行（I24d 新增）** | 逐组件决定并写进 §2.10 矩阵的"文本策略"列：**允许 2 行** = `WDTabBar` 标签、`WDBanner`、`WDEmptyState` 说明；**强制 1 行** = `WDButton`/`WDListRow` 标题与副标题/`WDBadge`/`WDChip`（U7 降级顺序的 iOS 落点） |
-| 空数据 | 列表类组件不渲染空态（调用方组合 `WDEmptyState`）；`WDActionSheet(items: [])`/`WDPicker(options: [])` ⇒ debug 断言 |
+| 空数据 | 列表类组件不渲染空态（调用方组合 `WDEmptyState`）；`WDActionSheet(items: [])`/`WDPicker(options: [])` ⇒ DEBUG 诊断日志（release 无日志、不断言） |
 | 极端尺寸 | 只声明自身内边距与 `minWidth`（`WDTextField` 190）；宽 0 不崩、无 `NaN` |
 | 快速点击 / 重复提交 | `Button` action 包装 `guard !isLoading`；**不做时间节流**；幂等归调用方 |
 | 测量 | `onGeometryChange`（`[SDK]` `SwiftUICore:6070`）优先，**不用 `GeometryReader` 包内容** |
@@ -953,12 +953,12 @@ extension View {
 | 19 | `WDListSection` | `selection` ✓ | `header`,`footer`,`items` | 末行无分隔 | — | — | M3 |
 | 20 | `WDIcon` | — | `icon` | 装饰：不进树 | — | 不进树 | M2 |
 | 21 | `WDSegmentedControl` | `selection` ✓ | `items` | 容器 `contain` | 1 行 | 切换一次 | M5 |
-| 22 | `WDPicker` | `selection` ✓ | `label`,`options` | 空数组断言；**三形态（menu / wheel / inline）** | 1 行 | 自绘菜单浮层（44 行 / 14 圆角 / 翻转） | M5 |
+| 22 | `WDPicker` | `selection` ✓ | `label`,`options` | 空数组 DEBUG 日志；**三形态（menu / wheel / inline）** | 1 行 | 自绘菜单浮层（44 行 / 14 圆角 / 翻转） | M5 |
 | 23 | `WDDatePicker` | `date` ✓ | `label` | `mode = .date`（不变）；`range = nil`；`showsClearButton = false`；`clearAccessibilityLabel = nil`；`locale 由系统` | 1 行 | — | M5 |
 | 24 | `WDFormRow` | — | `label`,`control` | 标签关联（Q-A11Y-2 规则 1） | 2 行允许 | — | M5 |
 | 25 | `WDAlert` | `presented` / `isPresented` ✓ | `title`,`message`,`actions` | 焦点归入/归还 | — | `ScreenChanged` 归入 | M4 |
 | 26 | `WDBottomSheet` | `presented` / `isPresented` ✓ | `title`,`content`,`footer` | `.all`/`.half` | — | 焦点陷阱 + 归还 | M4 |
-| 27 | `WDActionSheet` | `presented` / `isPresented` ✓ | `title`,`message`,`items` | 空 items 断言 | — | 同上 | M4 |
+| 27 | `WDActionSheet` | `presented` / `isPresented` ✓ | `title`,`message`,`items` | 空 items DEBUG 日志 | — | 同上 | M4 |
 | 28 | `WDToast` | `presented` / `isPresented` ✓ | `message`,`actions` | **`variant = .neutral`**；duration 支持 ≥5000ms | 2 行允许 | polite；暂停=继续剩余时间 | M4 |
 | 29 | `WDBanner` | `visible` / `isVisible` ✓ | `message`,`actions` | **`variant = .info`**；软底而非玻璃 | 2 行允许 | polite | M4 |
 | 30 | `WDEmptyState` | — | `title`,`message`,`actions` | — | 说明 2 行允许 | — | M4 |
@@ -1194,7 +1194,7 @@ extension View {
 | **F34** | 容器语义近似 | 无容器 trait ⇒ `children:.contain` + `.isSelected` 近似 | `Role` 无容器角色 ⇒ `isTraversalGroup` + `collectionInfo` | 只追求"读屏行为一致"，不与 ARIA 一一对应 |
 | **F35** | 软键盘避让责任 | 库不做；调用方 `.scrollDismissesKeyboard`；`WDBottomSheet` 例外 | `ime.union` 白名单 | **"库不做键盘避让"进 acceptance**；浮层例外两端各自登记 |
 | **F36** | **安全区责任划分**（IOS-12） | 组件不消费；调用方 `.safeAreaInset` 安装；四类浮层例外 = `WDBottomSheet`（`.safeAreaInset(edge:.bottom)`）/`WDToast`（调用方挂安全区内）/`WDNavigationBar`/`WDTabBar`；`WDAlert`/`WDActionSheet` 由系统呈现接管 | **6 组件白名单**，组件自身承担 | **一句契约**：**安全区只留一次；由谁施加（系统 `safeAreaInset` vs 组件自身）属平台惯例，两端都不得重复留白** |
-| **F37** | 状态文案类型 | `Text?`（`loadingAccessibilityText`） | `String?`（`loadingLabel`） | `requiredWhen: loading` 语义一致；nil → debug 断言 |
+| **F37** | 状态文案类型 | `Text?`（`loadingAccessibilityText`） | `String?`（`loadingLabel`） | `requiredWhen: loading` 语义一致；nil → DEBUG 诊断日志（iOS，release 无日志无断言）/ debug 断言（Android），两端均不阻塞渲染 |
 | **F38** | sheet/detent 表达与默认档 | `WDBottomSheetDetents`（`all`/`fixed`：**iOS 独有的联合类型**）+ `initialDetent` 形参 | 档位集合 + 属性（`initialDetent` 位置差异） | **默认档集合一致**（`{half, large}`）；单档类型 `WDBottomSheetDetent` 与 case `half`/`large` 两端同名 |
 | **F39** | 触觉常量与执行 | `UIFeedbackGenerator` | `performHapticFeedback`（无 VIBRATE 权限） | "同一次操作只给一次" + 频控 fixtures |
 | **F40** | 渐变几何与 RTL 不镜像 | 令牌物理角度 | 同 | 品牌渐变与色晕**不随 RTL 镜像** |
@@ -1272,7 +1272,7 @@ extension View {
 | A3 互斥槽位枚举 | **采纳** | 含 `Text` 的枚举只 `Sendable, Equatable`；含闭包的枚举 `@MainActor`；统一"必须有 `.none`" | §2.3、§2.4 |
 | A4 状态机 | **采纳** | 同一串输入表驱动两端 fixtures（disabled×loading、loading×pressed、focused×disabled…） | §2.6.1 |
 | A5 `action == nil` | **采纳** | 补三条连带（无 `.isButton`/无 `contentShape`/`focusable(false)`）+ `action==nil && isSelected` 的归属规则 | §2.4 |
-| A6 加载态播报 | **采纳** | 三件套齐上（断言 + `requiredWhen` + M2 单测） | §2.2 |
+| A6 加载态播报 | **采纳** | 三件套齐上（DEBUG 诊断日志 + `requiredWhen` + M2 单测；release no-op） | §2.2 |
 | I14/B1 Hashable | **采纳** | 6 处按替代签名修正；新增 **R17** 防复发 | §2.2、§2.3、§0.2 |
 | I19 WDButton | **采纳** | ① `body` = 真 `Button`（写死）；② `WDButtonStyle` 经内部 `_WDButtonChrome`（`ButtonStyleConfiguration` 无 `isEnabled`，`[组长实测]`；`ButtonStyle` 内直接 `@Environment` 的注入行为**【待实测】**）；③ spinner 改 `.overlay` 式；④ 宽度判据 = 外层容器 `sizeThatFits(in: .unspecified).width` 两态差 ≤0.5pt | §2.2 |
 | I20 WDTextField | **采纳** | 46 加在 **`HStack` 输入行** + `.accessibilityIdentifier("wd-textfield-box")`；只读态登记 U6 之外；显隐切换默认"单实例 + 自绘密文" + 单测；appearance `var` 保留但 README 声明不可变语义 | §2.3 |

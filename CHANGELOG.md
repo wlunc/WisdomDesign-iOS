@@ -7,7 +7,15 @@
 
 ## [Unreleased]
 
-（暂无）
+### Changed
+
+- **库内断言全部改为 DEBUG 诊断日志（release 无日志、无断言）**：`WDButton` 加载态漏传
+  `loadingAccessibilityText`、`WDPicker`/`WDActionSheet` 空集合、`WDNavigationBar`/`WDFAB`
+  动作数越界、`WDTabBar`/`WDSegmentedControl`/`WDStatusSelector` 项目数越界、`WDRadio`
+  选项数越界、`WDStepper` step < 1、`WDDatePicker` 范围重载收到 `.time`——全部由 `assert`
+  改为 `Internal/WDLog` 的 `warning`（`subsystem = io.github.wlunc.wisdom`、`category = diagnostics`）。
+  `WDLog` **只在 DEBUG 构建输出**：release 编译为 no-op，既不写日志也不中断进程；公开签名与
+  契约（`requiredWhen` 等）不变。跨端登记：Android 侧仍为 debug 断言（F37 已按端标注）。
 
 ## [0.2.1] - 2026-12-06
 

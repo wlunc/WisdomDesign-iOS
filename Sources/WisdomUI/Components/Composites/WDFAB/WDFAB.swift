@@ -121,7 +121,9 @@ public struct WDFAB: View {
       .animation(Self.scrollAnimation, value: scrollScale)
       .animation(Self.scrollAnimation, value: scrollOpacity)
       .onAppear {
-        assert(actions.count <= Self.maxActions, "WDFAB 展开态最多 4 个子操作（设计 36 §7）")
+        if actions.count > Self.maxActions {
+          WDLog.warning("WDFAB 展开态最多 4 个子操作（设计 36 §7）")
+        }
       }
   }
 

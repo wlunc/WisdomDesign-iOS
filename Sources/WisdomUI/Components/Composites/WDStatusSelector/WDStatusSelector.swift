@@ -96,10 +96,9 @@ public struct WDStatusSelector: View {
     .accessibilityElement(children: .contain)
     .accessibilityLabel(label)
     .onAppear {
-      assert(
-        (Self.minOptions...Self.maxOptions).contains(options.count),
-        "WDStatusSelector 选项数须为 2–4（设计 38 §3）"
-      )
+      if !(Self.minOptions...Self.maxOptions).contains(options.count) {
+        WDLog.warning("WDStatusSelector 选项数须为 2–4（设计 38 §3）")
+      }
     }
   }
 

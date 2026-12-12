@@ -89,7 +89,9 @@ public struct WDPicker: View {
     }
     .opacity(isEnabled ? 1 : disabledOpacity)
     .onAppear {
-      assert(!options.isEmpty, "WDPicker options 不能为空（设计 22）")
+      if options.isEmpty {
+        WDLog.warning("WDPicker options 不能为空（设计 22）")
+      }
     }
     .onDisappear {
       WDPickerMenuPresenter.shared.dismiss()

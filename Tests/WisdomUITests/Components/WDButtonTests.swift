@@ -47,6 +47,17 @@ struct WDButtonTests {
     #expect(abs(normal - loading) <= 0.5, "宽度跳变：\(normal) → \(loading)")
   }
 
+  @Test("加载态漏传 loadingAccessibilityText：只记诊断日志、不中断（A6 不再断言）")
+  func missingLoadingTextLogsInsteadOfTrapping() {
+    let controller = UIHostingController(
+      rootView: WDButton(verbatim: "提交", isLoading: true) {}
+        .wdTheme(.light)
+    )
+    let size = controller.sizeThatFits(in: CGSize(width: 320, height: 200))
+    #expect(size.width > 0)
+    #expect(size.height > 0)
+  }
+
   @Test("六个变体齐（filled / tonal / glass / outline / plain / destructive）")
   func variants() {
     #expect(

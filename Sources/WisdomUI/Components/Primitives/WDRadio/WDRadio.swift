@@ -97,7 +97,9 @@ public struct WDRadio: View {
     .accessibilityElement(children: .contain)
     .accessibilityLabel(label)
     .onAppear {
-      assert(options.count <= Self.maxOptions, "WDRadio 组内最多 5 项（设计 07 §6）")
+      if options.count > Self.maxOptions {
+        WDLog.warning("WDRadio 组内最多 5 项（设计 07 §6）")
+      }
     }
   }
 
