@@ -1,12 +1,13 @@
 {
   "schemaVersion": "1.0",
   "platform": "ios",
-  "generatedAt": "2026-11-29T23:10:00+08:00",
+  "generatedAt": "2026-12-12T21:36:00+08:00",
   "policy": "Only public symbols from api/WisdomUI.api.json; no Sources/WisdomUI/Internal/**; no private Demo helpers; no design token values copied into provider cards.",
   "labelPolicy": "iOS parameter labels are preserved verbatim in card.signature; the former non-conformant iosLabel property is recorded in card.limitations as 'iOS label mapping: ...' because api-card.schema.json has additionalProperties:false.",
   "baseline": {
     "iosCommit": "33a19369b3046656bc91188fcce2e35be74a0359",
     "iosDirty": false,
+    "iosTag": "0.2.0",
     "apiSnapshotSha256": "fabc9aa9dff3a90f1bf66bea94c322350a0eb99e9ff619cca7c2bf01f525e810",
     "generatedIconNamesSha256": "fc89ad39b8429e7c187c5ee1ce5941875af1d8ba6a5a5da91245701557a7b959",
     "apiSnapshotManifest": {
@@ -16,9 +17,14 @@
       "swift": "6.4.2",
       "generator": "Scripts/canonicalize-api.swift"
     },
-    "currentRepoHead": "33a19369b3046656bc91188fcce2e35be74a0359",
-    "stale": false,
-    "note": "Pinned baseline = 0.2.0 content commit 33a1936 (api fabc9aa9, 1463 symbols, 85 cards, 38 semantic components; +8 symbols = WDTabBarAccessory, its members and WDTabBar.init(items:selection:accessory:)). Cards replay deterministically from this commit; trackedContentHash covers the content commit only (provider metadata is excluded, two-commit model, see SNAPSHOT.md)."
+    "currentRepoHead": "f15322771f98ee747fb5c68d0f9d4837e018a6d9",
+    "currentTag": "0.2.1",
+    "currentApiSnapshotSha256": "8b3347e3dfda84aacf7e402b95fad5c4702e1e6be68165d8cce4088e7c1c08e3",
+    "currentSymbolCount": 1474,
+    "baselineSymbolCount": 1463,
+    "cardCount": 85,
+    "stale": true,
+    "note": "Pinned baseline = 0.2.0 content commit 33a1936 (api fabc9aa9, 1463 symbol entries, 85 cards; the design catalog now has 39 semantic components after T1.3 adds #39 WDCalendarMonth; +8 symbols = WDTabBarAccessory, its members and WDTabBar.init(items:selection:accessory:)). Cards replay deterministically from this commit (re-run 2026-12-12, exit 0). Cards cover 37 of the 39 catalog components; WDAssigneePicker (no card in this slice) and WDCalendarMonth (new component; iOS cards land with the T2 implementation batch) are spec-only. The working tree api dump is 8b3347e3 / 1474 symbol entries (HEAD tag 0.2.1); the +11 entries are Foundation layout tokens (WDBreakpoint, WDContentMaxWidth, WDPaneListWidth and members), none of them a carded component, so the card set is unchanged and stale=true is the honest declaration until wisdomdesign/ai/skill/m0/baseline.json is re-pinned (cross-repo, out of this provider's scope). The provider version is the pre-release 0.3.0-SNAPSHOT so an untagged branch HEAD stays buildable (manifest.js#assertProviderTagAlignment); trackedContentHash covers the content commit only (provider metadata is excluded, two-commit model, see SNAPSHOT.md)."
   },
   "sourceRefs": {
     "api/WisdomUI.api.json": "Canonical public symbol snapshot; source of every signature and overload.",
@@ -32,5 +38,5 @@
     "ai/skill-provider/SNAPSHOT.md": "Snapshot provenance, stale declaration, replay and dist audit.",
     "../wisdomdesign/ai/skill/m0/baseline.json": "Baseline commit and dirty-file isolation."
   },
-  "driftPolicy": "Regenerate API cards only from the pinned 0.2.0 snapshot (EXPECTED_API_SHA = fabc9aa9…, generatedIconNamesSha256 = fc89ad39…); any other API/icon pair exits 1 instead of producing a card set no commit can reproduce. Replay: node ai/skill-provider/api-cards/generate_api_cards.js (85 cards, deterministic). The 0.1.1 set stays reproducible from tag 0.1.1 with that release's generator."
+  "driftPolicy": "Regenerate API cards only from the pinned 0.2.0 snapshot (EXPECTED_API_SHA = fabc9aa9…, generatedIconNamesSha256 = fc89ad39…); any other API/icon pair exits 1 instead of producing a card set no commit can reproduce. Because the working tree is now 0.2.1 (api 8b3347e3, 1474 symbol entries), running the generator against the working tree is expected to exit 1 by design; the supported replay is against the pinned commit: git -C iOS worktree add --detach /tmp/wd-ios-0.2.0 33a19369b3046656bc91188fcce2e35be74a0359 && node iOS/ai/skill-provider/api-cards/generate_api_cards.js --api /tmp/wd-ios-0.2.0/api/WisdomUI.api.json --out /tmp/api-cards-020 (85 cards, deterministic, exit 0). The 0.1.1 set stays reproducible from tag 0.1.1 with that release's generator."
 }

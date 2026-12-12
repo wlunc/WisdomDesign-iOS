@@ -5,7 +5,7 @@
   "apiEvidenceMinimumScope": "golden-page",
   "apiEvidenceMinimumNote": "The minimum applies to API usage in the golden page/consumer build; individual API cards remain 'discovered' (public symbol graph only).",
   "statusPolicy": "effective status is recomputed by ai/skill-provider/validate_provider.js from card/capability/verification evidence; no self-verified claim.",
-  "updatedAt": "2026-11-29T21:50:00+08:00",
+  "updatedAt": "2026-12-12T21:58:00+08:00",
   "commands": [
     {
       "id": "ios-consumer-xcodebuild-release",
@@ -63,7 +63,7 @@
     "computedBy": "ai/skill-provider/validate_provider.js",
     "command": "node iOS/ai/skill-provider/validate_provider.js",
     "cwd": ".",
-    "computedAt": "2026-11-29T21:50:00+08:00",
+    "computedAt": "2026-12-12T21:58:00+08:00",
     "derivedEffective": "experimental",
     "inputs": [
       "api-cards/index.json + api-cards/*.json evidence",
@@ -75,14 +75,18 @@
     "ci": "exempt-registered — see ciIntegration and CI-INTEGRATION.md"
   },
   "snapshot": {
-    "status": "current",
+    "status": "stale",
     "baselineCommit": "33a19369b3046656bc91188fcce2e35be74a0359",
     "baselineDirty": false,
     "baselineDirtyFiles": [],
     "baselineApiSnapshotSha256": "fabc9aa9dff3a90f1bf66bea94c322350a0eb99e9ff619cca7c2bf01f525e810",
-    "currentRepoHead": "33a19369b3046656bc91188fcce2e35be74a0359",
-    "currentApiSnapshotSha256": "fabc9aa9dff3a90f1bf66bea94c322350a0eb99e9ff619cca7c2bf01f525e810",
-    "replayCommand": "node iOS/ai/skill-provider/api-cards/generate_api_cards.js  # 85 cards; api sha256=fabc9aa9; deterministic",
+    "baselineSymbolCount": 1463,
+    "currentRepoHead": "f15322771f98ee747fb5c68d0f9d4837e018a6d9",
+    "currentTag": "0.2.1",
+    "currentApiSnapshotSha256": "8b3347e3dfda84aacf7e402b95fad5c4702e1e6be68165d8cce4088e7c1c08e3",
+    "currentSymbolCount": 1474,
+    "cardCount": 85,
+    "replayCommand": "git -C iOS worktree add --detach /tmp/wd-ios-0.2.0 33a19369b3046656bc91188fcce2e35be74a0359 && node iOS/ai/skill-provider/api-cards/generate_api_cards.js --api /tmp/wd-ios-0.2.0/api/WisdomUI.api.json --out /tmp/api-cards-020  # 85 cards; pinned baseline api sha256=fabc9aa9; deterministic (re-run 2026-12-12, exit 0)",
     "replayExitCode": 0,
     "toolchain": {
       "xcode": "27.2",
@@ -105,9 +109,9 @@
   },
   "apiCardCoverage": {
     "cards": 85,
-    "catalogComponentsTotal": 38,
+    "catalogComponentsTotal": 39,
     "catalogComponentsWithCards": 37,
-    "catalogComponentsWithoutCards": 1,
+    "catalogComponentsWithoutCards": 2,
     "foundationEntryPoints": 5,
     "withCards": [
       "WDActionSheet",
@@ -149,9 +153,10 @@
       "WDToolbar"
     ],
     "withoutCards": [
-      "WDAssigneePicker"
+      "WDAssigneePicker",
+      "WDCalendarMonth"
     ],
-    "note": "37/38 catalog components have API cards (3 new WDStatusSelector cards + the 18-A row variant card under component WDListRow) plus 5 Foundation entry points. WDAssigneePicker still has no card in this slice; a page needing it must stop rather than guess the signature. 85 cards = 83 pinned-baseline cards + 2 0.2.0 candidate cards (WDTabBar.accessory + WDTabBarAccessory.main, both component=WDTabBar, snapshot=stale); the accessory adds no catalog component, so coverage stays 37/38 and foundationEntryPoints stays 5."
+    "note": "Catalog is now 39 semantic components (T1.3 adds #39 WDCalendarMonth); 37 have API cards (incl. 3 WDStatusSelector cards and the 18-A row variant card under component WDListRow) plus 5 Foundation entry points. Without cards: WDAssigneePicker (no card in this slice) and WDCalendarMonth (new component; iOS API cards land with the T2 implementation batch, so it is spec-only today — a page needing either must stop rather than guess the signature). The 85 cards are pinned to the 0.2.0 content commit 33a1936 (api fabc9aa9, 1463 symbol entries) and replay byte-identically from it (re-run 2026-12-12, exit 0). Current API dump is 8b3347e3 / 1474 symbol entries (HEAD tag 0.2.1): the delta is +11 Foundation layout-token symbols (WDBreakpoint, WDContentMaxWidth, WDPaneListWidth and members), none of them a carded component, so the card set is unchanged and the snapshot stays stale until a cross-repo re-pin."
   },
   "ciIntegration": {
     "status": "exempt-registered",
