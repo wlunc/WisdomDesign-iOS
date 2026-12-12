@@ -14,6 +14,7 @@
   "limitations": [
     "Public symbol graph only; overloads and associated types preserved verbatim.",
     "iOS label mapping: year/month",
-    "Identity is integer year+month; no Date, no time zone. advanced(by:) is pure Int arithmetic."
+    "Identity is integer year+month; no Date, no time zone. advanced(by:) is pure Int arithmetic.",
+    "Value-type card: canonicalParam names the primary accessor; it is not a C-15 controlled value."
   ]
 }

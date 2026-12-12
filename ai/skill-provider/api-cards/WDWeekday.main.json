@@ -15,6 +15,7 @@
     "Public symbol graph only; overloads and associated types preserved verbatim.",
     "iOS label mapping: enum sunday...saturday (String raw)",
     "String rawValue + CaseIterable + Sendable; no @frozen (a new case is source-breaking, F-20).",
-    "The case order is the internal ordinal source (sunday = 0); weekStart decides column order only."
+    "The case order is the internal ordinal source (sunday = 0); weekStart decides column order only.",
+    "Value-type card: canonicalParam names the primary accessor; it is not a C-15 controlled value."
   ]
 }

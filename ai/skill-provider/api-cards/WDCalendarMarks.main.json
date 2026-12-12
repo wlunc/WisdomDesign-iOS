@@ -14,6 +14,7 @@
   "limitations": [
     "Public symbol graph only; overloads and associated types preserved verbatim.",
     "iOS label mapping: storage day-to-mark dictionary",
-    "Value wrapper around a day-to-mark dictionary; the raw dictionary is not part of the API (Android G6 stability). Missing key means no events; the 42-day window may span 1-3 months."
+    "Value wrapper around a day-to-mark dictionary; the raw dictionary is not part of the API (Android G6 stability). Missing key means no events; the 42-day window may span 1-3 months.",
+    "Value-type card: canonicalParam names the primary accessor; it is not a C-15 controlled value."
   ]
 }

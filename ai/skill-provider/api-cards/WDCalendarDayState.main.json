@@ -14,6 +14,7 @@
   "limitations": [
     "Public symbol graph only; overloads and associated types preserved verbatim.",
     "iOS label mapping: count/isOverdue/isToday/isSelected/isOutsideMonth",
-    "Second parameter of dayAccessibilityLabel (F4-amendment-1). The five fields are one contract order: count, isOverdue, isToday, isSelected, isOutsideMonth."
+    "Second parameter of dayAccessibilityLabel (F4-amendment-1). The five fields are one contract order: count, isOverdue, isToday, isSelected, isOutsideMonth.",
+    "Value-type card: canonicalParam names the primary accessor; it is not a C-15 controlled value."
   ]
 }

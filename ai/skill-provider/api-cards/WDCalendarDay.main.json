@@ -14,6 +14,7 @@
   "limitations": [
     "Public symbol graph only; overloads and associated types preserved verbatim.",
     "iOS label mapping: year/month/day",
-    "Identity is integer y/m/d; no Date or time zone (09 6-8). Debug asserts and Release normalizes out-of-range values."
+    "Identity is integer y/m/d; no Date or time zone (09 6-8). Debug asserts and Release normalizes out-of-range values.",
+    "Value-type card: canonicalParam names the primary accessor; it is not a C-15 controlled value."
   ]
 }
