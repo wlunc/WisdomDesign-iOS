@@ -111,7 +111,8 @@ struct WDCalendarMonthSnapshotTests {
       let titleFont = WDFontMetrics.uiFont(for: WDType.headline, dynamicTypeSize: size)
       let buttonFont = WDFontMetrics.uiFont(for: WDType.body, dynamicTypeSize: size)
       let titleWidth = (title as NSString).size(withAttributes: [.font: titleFont]).width
-      let todayWidthLowerBound = (todayText as NSString).size(withAttributes: [.font: buttonFont]).width
+      let todayWidthLowerBound = (todayText as NSString).size(withAttributes: [.font: buttonFont])
+        .width
       let needed = titleWidth + todayWidthLowerBound + fixedWidth
       print(
         "TITLE \(label): headline=\(titleFont.pointSize)pt titleW=\(String(format: "%.1f", titleWidth))pt todayLowerBound=\(String(format: "%.1f", todayWidthLowerBound))pt needed>=\(String(format: "%.1f", needed))pt width=375 fits=\(needed <= 375)"

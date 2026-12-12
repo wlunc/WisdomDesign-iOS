@@ -26,7 +26,9 @@ struct WDCalendarTodayButtonLabels {
   let accessibilitySource: Source
 
   /// 解析：`nil` → 可见文案回落读屏名；读屏名永远是入参。
-  static func resolve(todayButtonTitle: Text?, accessibilityLabel: Text) -> WDCalendarTodayButtonLabels {
+  static func resolve(todayButtonTitle: Text?, accessibilityLabel: Text)
+    -> WDCalendarTodayButtonLabels
+  {
     WDCalendarTodayButtonLabels(
       visible: todayButtonTitle ?? accessibilityLabel,
       accessibility: accessibilityLabel,

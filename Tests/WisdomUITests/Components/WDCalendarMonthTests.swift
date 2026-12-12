@@ -84,9 +84,12 @@ struct WDCalendarMonthTests {
 
   @Test("WDCalendarDay 的 Comparable：年 → 月 → 日")
   func dayIsLexicographicallyComparable() {
-    #expect(WDCalendarDay(year: 2024, month: 2, day: 29) < WDCalendarDay(year: 2024, month: 3, day: 1))
-    #expect(WDCalendarDay(year: 2023, month: 12, day: 31) < WDCalendarDay(year: 2024, month: 1, day: 1))
-    #expect(!(WDCalendarDay(year: 2024, month: 6, day: 1) < WDCalendarDay(year: 2024, month: 6, day: 1)))
+    #expect(
+      WDCalendarDay(year: 2024, month: 2, day: 29) < WDCalendarDay(year: 2024, month: 3, day: 1))
+    #expect(
+      WDCalendarDay(year: 2023, month: 12, day: 31) < WDCalendarDay(year: 2024, month: 1, day: 1))
+    #expect(
+      !(WDCalendarDay(year: 2024, month: 6, day: 1) < WDCalendarDay(year: 2024, month: 6, day: 1)))
   }
 
   @Test("WDMonth 的 Comparable：先年、后月")
@@ -120,7 +123,10 @@ struct WDCalendarMonthTests {
       count: 2, isOverdue: true, isToday: false, isSelected: true, isOutsideMonth: false)
     let children = Array(Mirror(reflecting: state).children)
     #expect(children.count == 5)
-    #expect(children.map { $0.label ?? "" } == ["count", "isOverdue", "isToday", "isSelected", "isOutsideMonth"])
+    #expect(
+      children.map { $0.label ?? "" } == [
+        "count", "isOverdue", "isToday", "isSelected", "isOutsideMonth",
+      ])
     #expect(state.count == 2)
     #expect(state.isOverdue)
     #expect(!state.isToday)

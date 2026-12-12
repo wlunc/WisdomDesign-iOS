@@ -33,13 +33,22 @@ enum WDCalendarMonthGrid {
 
   /// 距 1970-01-01 的天数（可为负；纯 Int，无 `Calendar`）。
   static func daysSinceEpoch(_ day: WDCalendarDay) -> Int {
-    let adjustedYear = day.year - (day.month <= 2 ? 1 : 0)  // wd-structure-check:disable R7 — 1/2 月归到上一年
-    let era = (adjustedYear >= 0 ? adjustedYear : adjustedYear - 399) / 400  // wd-structure-check:disable R7 — 400 年一个 era
+    let isJanFeb = day.month <= 2  // wd-structure-check:disable R7 — 2 月
+    let adjustedYear = day.year - (isJanFeb ? 1 : 0)  // wd-structure-check:disable R7 — 归年
+    let eraBase =
+      adjustedYear >= 0
+      ? adjustedYear
+      : adjustedYear - 399  // wd-structure-check:disable R7 — 399
+    let era = eraBase / 400  // wd-structure-check:disable R7 — 400
     let yearOfEra = adjustedYear - era * 400  // wd-structure-check:disable R7 — 400 年一个 era
+    let monthOffset = day.month + (day.month > 2 ? -3 : 9)  // wd-structure-check:disable R7 — 2 月
     let dayOfYear =
-      (153 * (day.month + (day.month > 2 ? -3 : 9)) + 2) / 5 + day.day - 1  // wd-structure-check:disable R7 — Hinnant 公式常数
-    let dayOfEra = yearOfEra * 365 + yearOfEra / 4 - yearOfEra / 100 + dayOfYear  // wd-structure-check:disable R7 — 公历 365/4/100
-    return era * 146097 + dayOfEra - 719468  // wd-structure-check:disable R7 — 146097 天/era、1970 纪元偏移
+      (153 * monthOffset + 2) / 5 + day.day - 1  // wd-structure-check:disable R7 — 常数
+    let dayOfEra =
+      yearOfEra * 365 + yearOfEra / 4  // wd-structure-check:disable R7 — 365/4
+      - yearOfEra / 100  // wd-structure-check:disable R7 — 100
+      + dayOfYear
+    return era * 146097 + dayOfEra - 719468  // wd-structure-check:disable R7 — 纪元
   }
 
   /// 星期表头的列顺序（7 个，从 `weekStart` 起）：只由 `weekStart` 决定（无「有序数组 + 另传 weekStart」双真源）。

@@ -40,7 +40,8 @@ public struct WDMonth: Hashable, Comparable, Sendable {
 
   /// 归一（Release 口径）：月夹到 `1...12`；年是身份的一部分，不做夹取。
   static func normalized(year: Int, month: Int) -> WDMonthNormalized {
-    WDMonthNormalized(year: year, month: min(max(month, 1), 12))  // wd-structure-check:disable R7 — 公历一年 12 个月
+    let clampedMonth = min(max(month, 1), 12)  // wd-structure-check:disable R7 — 12 个月
+    return WDMonthNormalized(year: year, month: clampedMonth)
   }
 
   /// 向负无穷取整的整数除法（`-1 / 12` 必须落到 -1，而不是 0）。
@@ -92,7 +93,10 @@ public struct WDCalendarDay: Hashable, Comparable, Sendable {
       return isLeapYear(year) ? 29 : 28  // wd-structure-check:disable R7 — 闰年 29 / 平年 28
     }
     // 公历月长（1...12）：大月 31、小月 30。
-    let lengths = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]  // wd-structure-check:disable R7 — 公历年月长表
+    let lengths = [  // wd-structure-check:disable R7 — 公历年月长表
+      31, 28, 31, 30, 31, 30,  // wd-structure-check:disable R7 — 月长
+      31, 31, 30, 31, 30, 31,  // wd-structure-check:disable R7 — 月长
+    ]
     return lengths[clamped - 1]
   }
 

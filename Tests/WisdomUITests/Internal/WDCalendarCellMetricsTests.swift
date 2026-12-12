@@ -51,10 +51,12 @@ struct WDCalendarCellMetricsTests {
 
   @Test("AX2：环 44 ⇒ 高 57（44 + 3×2 + 7）；AX5：环 69.3 ⇒ 高 82.3")
   func heightAtAX2AndAX5() {
-    let ax2 = WDCalendarCellMetrics.resolve(containerWidth: 375, maxCellSize: Self.bigCap, lineBox: 40)
+    let ax2 = WDCalendarCellMetrics.resolve(
+      containerWidth: 375, maxCellSize: Self.bigCap, lineBox: 40)
     #expect(ax2.ringDiameter == 44)
     #expect(ax2.height == 57)
-    let ax5 = WDCalendarCellMetrics.resolve(containerWidth: 375, maxCellSize: Self.bigCap, lineBox: 65.3)
+    let ax5 = WDCalendarCellMetrics.resolve(
+      containerWidth: 375, maxCellSize: Self.bigCap, lineBox: 65.3)
     #expect(abs(ax5.ringDiameter - 69.3) < 0.001)
     #expect(abs(ax5.height - 82.3) < 0.001)
   }
@@ -86,7 +88,8 @@ struct WDCalendarCellMetricsTests {
   @Test("高度随行盒单调增长：AX2 起长高（57 / 65 / 82.3）")
   func heightGrowsMonotonicallyWithLineBox() {
     let heights = [CGFloat(20), 40, 48, 65.3].map {
-      WDCalendarCellMetrics.resolve(containerWidth: 375, maxCellSize: Self.bigCap, lineBox: $0).height
+      WDCalendarCellMetrics.resolve(containerWidth: 375, maxCellSize: Self.bigCap, lineBox: $0)
+        .height
     }
     let expected: [CGFloat] = [53.571428, 57, 65, 82.3]
     for (actual, want) in zip(heights, expected) {
@@ -118,8 +121,12 @@ struct WDCalendarCellMetricsTests {
 
   @Test("今天环径：默认 24（size.icon.lg 下限）、AX3 52（行盒 48 + 2 × space.1）")
   func ringDiameterFollowsLineBox() {
-    #expect(WDCalendarCellMetrics.resolve(containerWidth: 375, maxCellSize: 96, lineBox: 20).ringDiameter == 24)
-    #expect(WDCalendarCellMetrics.resolve(containerWidth: 375, maxCellSize: 96, lineBox: 48).ringDiameter == 52)
+    #expect(
+      WDCalendarCellMetrics.resolve(containerWidth: 375, maxCellSize: 96, lineBox: 20).ringDiameter
+        == 24)
+    #expect(
+      WDCalendarCellMetrics.resolve(containerWidth: 375, maxCellSize: 96, lineBox: 48).ringDiameter
+        == 52)
     #expect(WDCalendarCellMetrics.ringDiameter(lineBox: 40) == 44)
   }
 

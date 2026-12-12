@@ -91,9 +91,12 @@ struct WDCalendarGridSlotsTests {
     #expect(WDCalendarMonthGrid.leadingBlankCount(month: month, weekStart: Self.sunday) == 0)
     #expect(WDCalendarMonthGrid.leadingBlankCount(month: month, weekStart: Self.monday) == 6)
     #expect(WDCalendarMonthGrid.leadingBlankCount(month: month, weekStart: Self.saturday) == 1)
-    #expect(WDCalendarMonthGrid.slots(month: month, weekStart: Self.sunday)[0] == Self.day(2024, 9, 1))
-    #expect(WDCalendarMonthGrid.slots(month: month, weekStart: Self.monday)[0] == Self.day(2024, 8, 26))
-    #expect(WDCalendarMonthGrid.slots(month: month, weekStart: Self.saturday)[0] == Self.day(2024, 8, 31))
+    #expect(
+      WDCalendarMonthGrid.slots(month: month, weekStart: Self.sunday)[0] == Self.day(2024, 9, 1))
+    #expect(
+      WDCalendarMonthGrid.slots(month: month, weekStart: Self.monday)[0] == Self.day(2024, 8, 26))
+    #expect(
+      WDCalendarMonthGrid.slots(month: month, weekStart: Self.saturday)[0] == Self.day(2024, 8, 31))
   }
 
   // MARK: - 闰年 / 跨年 / 补位
@@ -290,7 +293,8 @@ struct WDCalendarGridSlotsTests {
     let mondayFirst = WDCalendarMonthGrid.weekdayColumnOrder(weekStart: Self.monday)
     #expect(mondayFirst == [.monday, .tuesday, .wednesday, .thursday, .friday, .saturday, .sunday])
     let saturdayFirst = WDCalendarMonthGrid.weekdayColumnOrder(weekStart: Self.saturday)
-    #expect(saturdayFirst == [.saturday, .sunday, .monday, .tuesday, .wednesday, .thursday, .friday])
+    #expect(
+      saturdayFirst == [.saturday, .sunday, .monday, .tuesday, .wednesday, .thursday, .friday])
     #expect(Set(saturdayFirst).count == 7)
   }
 

@@ -19,12 +19,15 @@ enum WDCalendarSelectionInk {
 
   /// 按对比度择优：平局取 `onDark`（与浅色端一致）。
   static func choice(brand: Color, onDark: Color, onLightPrimary: Color) -> Choice {
-    WDContrast.ratio(onDark, brand) >= WDContrast.ratio(onLightPrimary, brand) ? .onDark : .onLightPrimary
+    WDContrast.ratio(onDark, brand) >= WDContrast.ratio(onLightPrimary, brand)
+      ? .onDark : .onLightPrimary
   }
 
   /// 取实际颜色。
   static func color(brand: Color, colors: WDColorValues) -> Color {
-    switch choice(brand: brand, onDark: colors.textOnDark, onLightPrimary: colors.textOnLightPrimary) {
+    switch choice(
+      brand: brand, onDark: colors.textOnDark, onLightPrimary: colors.textOnLightPrimary)
+    {
     case .onDark: return colors.textOnDark
     case .onLightPrimary: return colors.textOnLightPrimary
     }

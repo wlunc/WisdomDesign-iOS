@@ -68,6 +68,7 @@ public struct WDCalendarMonth: View {
     self.todayButtonTitle = todayButtonTitle
   }
 
+  /// 月历主体：标题行 · 星期表头 · 6 × 7 网格。
   public var body: some View {
     VStack(alignment: .leading, spacing: WDSpacing.s3) {
       header

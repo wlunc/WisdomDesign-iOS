@@ -55,8 +55,11 @@ struct WDCalendarMonthPreviewTests {
   }
 
   /// 渲染成 PNG 并落盘，返回路径与字节数。
-  private func render(_ view: some View, name: String, dynamicTypeSize: DynamicTypeSize) -> (URL, Int)? {
-    let content = view
+  private func render(_ view: some View, name: String, dynamicTypeSize: DynamicTypeSize) -> (
+    URL, Int
+  )? {
+    let content =
+      view
       .frame(width: 375, alignment: .topLeading)
       .fixedSize(horizontal: false, vertical: true)
       .environment(\.dynamicTypeSize, dynamicTypeSize)
