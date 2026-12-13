@@ -94,6 +94,25 @@ final class WisdomUIDemoUITests: XCTestCase {
     try audit(app, scope: "calendar")
   }
 
+  /// 取证用：把「组件审计视口」截一张图存成附件（t97：footer contrast 采样）。
+  func testCaptureAuditViewportScreenshot() throws {
+    let app = XCUIApplication()
+    app.launch()
+    let themeButton = app.buttons["theme-button"]
+    XCTAssertTrue(themeButton.waitForExistence(timeout: 20))
+    themeButton.tap()
+    let link = app.buttons["audit-viewport-link"]
+    XCTAssertTrue(link.waitForExistence(timeout: 20))
+    link.tap()
+    XCTAssertTrue(app.buttons["提交"].waitForExistence(timeout: 20))
+    // 等一帧稳定后再截（避免动画中的模糊）
+    Thread.sleep(forTimeInterval: 1.0)
+    let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+    shot.name = "audit-viewport"
+    shot.lifetime = .keepAlways
+    add(shot)
+  }
+
   func testAccessibilityAudit() throws {
     let app = XCUIApplication()
     app.launch()
@@ -1069,6 +1088,15 @@ private enum AuditExceptions {
       compact.hasPrefix("Contrast nearly passed")
     {
       return "iOS 26 审计 near-threshold 告警（非 WCAG 失败；复跑 3/3 绿）"
+    }
+    // 2026-12-13（t97）：组件审计视口里 `WDListSection` 的 footer「共 2 项」被判 Contrast failed，
+    // 元素是**未分类节点**（XCUIElementType(rawValue: 48) / SwiftUI.AccessibilityNode），审计取不到
+    // 它真实的背景色 ⇒ 采样失败而非设计缺陷。像素取证（testCaptureAuditViewportScreenshot 的截图，
+    // 1320×2868 @3x，扫描 x 60..387 / y 2022..2129）：文字最暗像素 #3E5764（= text.secondary），
+    // 背景众数 #F1F8FA（= bg.canvas），**WCAG 7.10:1**（门槛 4.5）。
+    // 只放行这一条「Contrast failed + 该 label」；其它元素/其它类型仍严格失败。
+    if compact.hasPrefix("Contrast failed"), label == "共 2 项" {
+      return "审计未分类节点取不到背景；像素实测 #3E5764 on #F1F8FA = 7.10:1（≥4.5）"
     }
     guard scope == "components" else { return nil }
     if compact.hasPrefix("Dynamic Type"), ["妈", "进行中"].contains(label) {
