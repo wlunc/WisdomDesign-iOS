@@ -3,13 +3,13 @@
   "id": "ios",
   "displayName": "WisdomDesign iOS SwiftUI Provider",
   "library": "WisdomUI",
-  "libraryVersion": "0.3.0-SNAPSHOT (cards pinned @6f487a5; API 0dd43793, 1533 symbols)",
+  "libraryVersion": "0.3.0-SNAPSHOT (cards pinned @aa5b89e; API a26cb5d0, 1537 symbols)",
   "source": {
     "repository": "iOS",
-    "commit": "6f487a501b7be2146b534a38830ec1e34b02606c",
+    "commit": "aa5b89e94abc0de905c0ffd2b810f72053dba557",
     "dirty": false,
     "dirtyFiles": [],
-    "contentHash": "1638c8a1143ae04e5f5bbe9f46fa0661d601262a82ba8ce00e08b1b43c5bcd03"
+    "contentHash": "b790b47ad4eff19e093120f259cac2455efddca96fe1a29b568f8fe320c3437f"
   },
   "adapters": {
     "api": "ai/skill-provider/api-cards/generate_api_cards.js (reads api/WisdomUI.api.json only)",
@@ -22,7 +22,7 @@
   "status": {
     "effective": "experimental",
     "declared": "experimental",
-    "reason": "validate_provider.js: 92 cards=discovered (+7 #39), build+typecheck+library gate passed, device checks unverified. Snapshot=current: cards and api pinned to content commit 6f487a5 (api 0dd43793/1533). Cross-repo baseline re-pinned to A-prime. Version 0.3.0-SNAPSHOT.",
+    "reason": "validate_provider.js: 92 cards=discovered (+7 #39), build+typecheck+library gate passed, device checks unverified. Snapshot=current: cards and api pinned to content commit aa5b89e (api a26cb5d0/1537, text.on-brand). Cross-repo baseline re-pinned to A-triple-prime. Version 0.3.0-SNAPSHOT.",
     "evidenceRefs": [
       "api/WisdomUI.api.json",
       "ai/skill-provider/api-cards/index.json",
