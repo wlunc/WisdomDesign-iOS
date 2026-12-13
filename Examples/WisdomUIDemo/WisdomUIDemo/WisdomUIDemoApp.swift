@@ -35,6 +35,24 @@ struct AuditCalendarView: View {
   @State private var selection: WDCalendarDay? = WDCalendarDay(year: 2024, month: 9, day: 23)
 
   private static let today = WDCalendarDay(year: 2024, month: 9, day: 12)
+  /// 星期几的读屏名（#39 §10 样例含星期几）。
+  private static let weekdayNames = [
+    "星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六",
+  ]
+
+  /// 由年月日算星期几（固定 Asia/Shanghai，避免依赖运行环境的时区，快照/证据可复现）。
+  private static func weekdayName(_ day: WDCalendarDay) -> String {
+    var components = DateComponents()
+    components.year = day.year
+    components.month = day.month
+    components.day = day.day
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = TimeZone(identifier: "Asia/Shanghai") ?? calendar.timeZone
+    guard let date = calendar.date(from: components) else { return "" }
+    let index = calendar.component(.weekday, from: date) - 1
+    return weekdayNames[index]
+  }
+
   private static let symbols: [WDWeekday: String] = [
     .sunday: "日", .monday: "一", .tuesday: "二", .wednesday: "三",
     .thursday: "四", .friday: "五", .saturday: "六",
@@ -59,17 +77,20 @@ struct AuditCalendarView: View {
       title: Text(verbatim: "2024 年 9 月"),
       previousMonthAccessibilityLabel: Text(verbatim: "上一个月"),
       nextMonthAccessibilityLabel: Text(verbatim: "下一个月"),
-      todayButtonAccessibilityLabel: Text(verbatim: "今天"),
+      todayButtonAccessibilityLabel: Text(verbatim: "今天，\(Self.today.month) 月 \(Self.today.day) 日"),
+
       dayAccessibilityLabel: { day, state in
-        var parts = ["\(day.month) 月 \(day.day) 日"]
+        // 串的**形状**按 #39 §10 样例：日期，星期几，[今天]，[本月外]，[n 个日程 | 无日程]，[已逾期]，[已选中]。
+        var parts = ["\(day.month)月\(day.day)日", Self.weekdayName(day)]
         if state.isToday { parts.append("今天") }
         if state.isOutsideMonth { parts.append("本月外") }
-        if state.count > 0 { parts.append("\(state.count) 个日程") }
+        parts.append(state.count > 0 ? "\(state.count) 个日程" : "无日程")
         if state.isOverdue { parts.append("已逾期") }
         if state.isSelected { parts.append("已选中") }
-        return Text(verbatim: parts.joined(separator: " "))
+        return Text(verbatim: parts.joined(separator: "，"))
       },
-      maxCellSize: 96
+      maxCellSize: 96,
+      todayButtonTitle: Text(verbatim: "今天")
     )
     .padding(WDSpacing.s4)
     .accessibilityIdentifier("audit-calendar")

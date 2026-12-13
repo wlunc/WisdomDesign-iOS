@@ -93,24 +93,32 @@ public struct WDCalendarMonth: View {
         .wdLineBox(WDType.headline)
         .foregroundStyle(colors.textPrimary)
       Spacer(minLength: WDSpacing.s3)
-      WDIconButton(
-        icon: .previous,
-        accessibilityLabel: previousMonthAccessibilityLabel,
-        variant: .plain
-      ) {
-        flip(by: -1)
-      }
+      monthButton(.previous, label: previousMonthAccessibilityLabel, by: -1)
       todayButton
         .accessibilityLabel(todayButtonAccessibilityLabel)
-      WDIconButton(
-        icon: .next,
-        accessibilityLabel: nextMonthAccessibilityLabel,
-        variant: .plain
-      ) {
-        flip(by: 1)
-      }
+      monthButton(.next, label: nextMonthAccessibilityLabel, by: 1)
     }
     .frame(minHeight: WDSize.controlMd)
+  }
+
+  /// 标题行的切月按钮：**单个可聚焦元素**（I-a11y-1）。
+  ///
+  /// 问题：`WDIconButton` 内部的 `WDIcon` 会把自己的 SF Symbol 名（`Back` / `Forward`）带进树的子 `Image`，
+  /// VoiceOver 有把它一起读出来的风险。`WDIcon` 自己已经 `accessibilityHidden(true)`，但 XCUITest 树里**仍然**
+  /// 出现该 `Image` 节点（`children: .ignore` 也不管用，实测会多包一层 Button）。
+  /// 解法 = `accessibilityRepresentation`：用「只有一个 Text 的 Button」替换整棵子树的 AX 表示。
+  /// 注意：库内 `accessibilityRepresentation` **只允许**用于这种「单元素」场景；网格禁用（会把 42 格塌成一个）。
+  private func monthButton(_ icon: WDIconName, label: Text, by delta: Int) -> some View {
+    WDIconButton(icon: icon, accessibilityLabel: label, variant: .plain) {
+      flip(by: delta)
+    }
+    .accessibilityRepresentation {
+      Button {
+        flip(by: delta)
+      } label: {
+        label
+      }
+    }
   }
 
   /// 「今天」按钮：可见文案按契约 D-2 解析（`nil` 回落读屏名），读屏名恒为入参。
