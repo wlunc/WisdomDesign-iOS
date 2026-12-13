@@ -17,6 +17,15 @@ struct WDCalendarMonthSnapshotTests {
   private struct Sample: View {
     let marks: WDCalendarMarks
 
+    /// AX（无障碍字号）下页面必须给「单行放得下」的短标题（09 R-3 的页面约束）。实测（AX3 headline 40pt）：
+    /// 「2024 年 9 月」= **225.2pt**、**「2024-09」= 168.1pt（仍超 159pt 预算！）**、「9 月」= **72.2pt** ⇒ 取「9 月」。
+    /// 组件本身不截断、不缩字，文案由调用方决定；这里演示的是页面侧该给出的长度。
+    private var titleText: String {
+      dynamicTypeSize.isAccessibilitySize ? "9 月" : "2024 年 9 月"
+    }
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     @State private var month = WDMonth(year: 2024, month: 9)
     @State private var selection: WDCalendarDay? = WDCalendarDay(year: 2024, month: 9, day: 23)
 
@@ -34,7 +43,7 @@ struct WDCalendarMonthSnapshotTests {
         today: Self.today,
         weekStart: .sunday,
         weekdaySymbol: { weekday in Text(verbatim: Self.symbols[weekday] ?? "") },
-        title: Text(verbatim: "2024 年 9 月"),
+        title: Text(verbatim: titleText),
         previousMonthAccessibilityLabel: Text(verbatim: "上一个月"),
         nextMonthAccessibilityLabel: Text(verbatim: "下一个月"),
         todayButtonAccessibilityLabel: Text(verbatim: "今天"),
@@ -102,6 +111,22 @@ struct WDCalendarMonthSnapshotTests {
   ///
   /// 标题行 = [title][Spacer][‹ 44][今天（文字按钮）][› 44]，间距 3×space.3。
   /// 「今天」按钮宽度未知（= 文字宽 + 内距），这里取**下界**（只算文字宽）⇒ 若下界已溢出，折行就是必然。
+  @Test("短标题在 AX3 下的实测宽度 ≤ 页面预算 159pt（全称 225.2pt 超预算）")
+  func shortTitleFitsAX3Budget() {
+    let font = WDFontMetrics.uiFont(for: WDType.headline, dynamicTypeSize: .accessibility3)
+    for candidate in ["2024 年 9 月", "2024-09", "9 月"] {
+      let width = (candidate as NSString).size(withAttributes: [.font: font]).width
+      print("SHORTTITLE \(candidate) = \(String(format: "%.1f", width))pt")
+    }
+    let budget = 159.0
+    let long = ("2024 年 9 月" as NSString).size(withAttributes: [.font: font]).width
+    let dashed = ("2024-09" as NSString).size(withAttributes: [.font: font]).width
+    let short = ("9 月" as NSString).size(withAttributes: [.font: font]).width
+    #expect(long > budget)   // 全称超预算（225.2）
+    #expect(dashed > budget)  // 设计稿举例的「2024-09」在 40pt 下 168.1 也超预算
+    #expect(short <= budget)  // 实际取用的「9 月」72.2 达标
+  }
+
   @Test("标题宽度：默认放得下、AX3 必然折行（今天钮按下界只算文字）")
   func titleWidthVersusAvailable() {
     let title = "2024 年 9 月"
