@@ -132,6 +132,58 @@ resolve_dest() {
   fi
 }
 
+# ── 快照基准设备：nightly 必须与基线录制设备同一台（t92：换设备 = 135 张假红）。
+# 口径：读 Scripts/snapshot-device.env（可被同名环境变量覆盖），**不按设备名硬编码**、
+# 也**不回退**到「最新可用运行时」——找不到就失败，避免把设备漂移伪装成内容回归。
+load_snapshot_device() {
+  local env_file="$SCRIPT_DIR/snapshot-device.env"
+  [ -f "$env_file" ] || die "缺少快照基准设备文件：$env_file（t93）"
+  # .env 只允许 KEY=VALUE 与注释；不 source 任意脚本
+  local key value
+  while IFS='=' read -r key value; do
+    case "$key" in
+      ''|'#'*) continue ;;
+    esac
+    case "$key" in
+      WD_SNAPSHOT_SIM_UDID) [ -n "${WD_SNAPSHOT_SIM_UDID:-}" ] || WD_SNAPSHOT_SIM_UDID="$value" ;;
+      WD_SNAPSHOT_SIM_NAME) [ -n "${WD_SNAPSHOT_SIM_NAME:-}" ] || WD_SNAPSHOT_SIM_NAME="$value" ;;
+    esac
+  done < "$env_file"
+  export WD_SNAPSHOT_SIM_UDID WD_SNAPSHOT_SIM_NAME
+}
+assert_sim_udid_available() {
+  xcrun simctl list -j devices available | python3 -c '
+import json, sys
+want = sys.argv[1]
+d = json.load(sys.stdin)
+hit = []
+for rt, ds in d["devices"].items():
+    if "iOS" not in rt:
+        continue
+    for x in ds:
+        if x.get("udid") == want and x.get("isAvailable"):
+            hit.append((rt, x.get("name")))
+if not hit:
+    sys.exit(1)
+print(hit[-1][0] + " / " + hit[-1][1])' "$1"
+}
+resolve_snapshot_dest() {
+  load_snapshot_device
+  local udid="${WD_SNAPSHOT_SIM_UDID:-}"
+  [ -n "$udid" ] || die "snapshot-device.env 里没有 WD_SNAPSHOT_SIM_UDID（t93：不得回退到最新设备）"
+  local info
+  if ! info="$(assert_sim_udid_available "$udid")"; then
+    printf 'ci.sh: 快照基准设备不可用 UDID=%s（%s）
+' "$udid" "${WD_SNAPSHOT_SIM_NAME:-?}" >&2
+    printf '       快照基线是按这台设备录的，换设备会产生上百张假红（t92）。
+' >&2
+    printf '       处理：启动/安装该模拟器；或"换基准设备 + 重录全部基线"并更新 Scripts/snapshot-device.env。
+' >&2
+    exit 2
+  fi
+  printf '%s' "platform=iOS Simulator,id=$udid"
+}
+
 list_schemes() {
   xcodebuild -list 2>/dev/null | awk '
     /^[[:space:]]*Schemes:/ { f = 1; next }
@@ -325,12 +377,18 @@ cmd_nightly() {
     -scheme "$SCHEME" -destination 'generic/platform=iOS' -derivedDataPath "$DD" -quiet
   phase_end
 
+  load_snapshot_device
+  printf 'snapshot-device=%s（%s）\n' "${WD_SNAPSHOT_SIM_UDID:-?}" "${WD_SNAPSHOT_SIM_NAME:-?}"
+  local SNAP_DEST
+  SNAP_DEST="$(resolve_snapshot_dest)"
+  printf 'snapshot-destination=%s\n' "$SNAP_DEST"
+
   phase_begin "nightly-1b 六态快照（WisdomUISnapshotTests）"
   rm -rf "$DD/nightly.xcresult"
   # 快照必须串行：M4 Toast 等窗口级 presenter 与 M5 的 UIHostingController 快照并发时会互相
   # 顶掉窗口（实测 Toast 8 态像素差 8–14%）；加 -parallel-testing-enabled NO 后整条绿。
   run_logged nightly-snapshots xcodebuild test \
-    -scheme "$SCHEME" -destination "$DEST" -derivedDataPath "$DD" \
+    -scheme "$SCHEME" -destination "$SNAP_DEST" -derivedDataPath "$DD" \
     -parallel-testing-enabled NO \
     -only-testing:WisdomUISnapshotTests -resultBundlePath "$DD/nightly.xcresult"
   assert_tests_passed "$DD/nightly.xcresult"
