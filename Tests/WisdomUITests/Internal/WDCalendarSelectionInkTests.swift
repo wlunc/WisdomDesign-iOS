@@ -3,50 +3,30 @@ import Testing
 
 @testable import WisdomUI
 
-/// 选中态前景的**唯一 helper**（T2.3）：按「哪个候选与品牌底对比度更高」机械选择，不做 colorScheme 分支。
+/// 选中态前景（T2.3 终态）：只读 `text.on-brand` 单槽位，不再按品牌底亮度二选一。
 struct WDCalendarSelectionInkTests {
-  @Test("浅色品牌底 → onDark（白字，4.86:1）")
-  func lightBrandUsesOnDark() {
-    let choice = WDCalendarSelectionInk.choice(
-      brand: WDColorValues.light.textBrand,
-      onDark: WDColorValues.light.textOnDark,
-      onLightPrimary: WDColorValues.light.textOnLightPrimary)
-    #expect(choice == .onDark)
-  }
-
-  @Test("深色品牌底 → onLightPrimary（近黑字，8.94:1）")
-  func darkBrandUsesOnLightPrimary() {
-    let choice = WDCalendarSelectionInk.choice(
-      brand: WDColorValues.dark.textBrand,
-      onDark: WDColorValues.dark.textOnDark,
-      onLightPrimary: WDColorValues.dark.textOnLightPrimary)
-    #expect(choice == .onLightPrimary)
-  }
-
-  @Test("两套方案的选中前景都达到正文 4.5:1")
-  func bothSchemesMeetBodyTextThreshold() {
-    let lightInk = WDCalendarSelectionInk.color(
-      brand: WDColorValues.light.textBrand, colors: .light)
-    let darkInk = WDCalendarSelectionInk.color(
-      brand: WDColorValues.dark.textBrand, colors: .dark)
-    #expect(WDContrast.meetsBodyText(WDContrast.ratio(lightInk, WDColorValues.light.textBrand)))
-    #expect(WDContrast.meetsBodyText(WDContrast.ratio(darkInk, WDColorValues.dark.textBrand)))
-    #expect(WDContrast.ratio(lightInk, WDColorValues.light.textBrand) > 4.5)
-    #expect(WDContrast.ratio(darkInk, WDColorValues.dark.textBrand) > 4.5)
-  }
-
-  @Test("helper 取的是「对比度更高」的那个，而不是固定字色")
-  func helperPicksHigherContrast() {
+  @Test("两套方案都直接取 text.on-brand 槽位（与画布/品牌底亮度无关）")
+  func returnsTheTextOnBrandSlot() {
     for colors in [WDColorValues.light, WDColorValues.dark] {
-      let brand = colors.textBrand
-      let chosen = WDCalendarSelectionInk.color(brand: brand, colors: colors)
-      let other =
-        WDCalendarSelectionInk.choice(
-          brand: brand, onDark: colors.textOnDark, onLightPrimary: colors.textOnLightPrimary)
-          == .onDark
-        ? colors.textOnLightPrimary
-        : colors.textOnDark
-      #expect(WDContrast.ratio(chosen, brand) >= WDContrast.ratio(other, brand))
+      #expect(WDCalendarSelectionInk.color(colors: colors) == colors.textOnBrand)
     }
+  }
+
+  @Test("浅色 text.on-brand 对品牌底达到正文 4.5:1（实测 4.86）")
+  func lightInkMeetsBodyText() {
+    let ink = WDCalendarSelectionInk.color(colors: .light)
+    let ratio = WDContrast.ratio(ink, WDColorValues.light.textBrand)
+    #expect(WDContrast.meetsBodyText(ratio))
+    #expect(ratio > 4.5)
+    print("INK light ratio=", ratio)
+  }
+
+  @Test("深色 text.on-brand 对品牌底达到正文 4.5:1（实测 8.94）")
+  func darkInkMeetsBodyText() {
+    let ink = WDCalendarSelectionInk.color(colors: .dark)
+    let ratio = WDContrast.ratio(ink, WDColorValues.dark.textBrand)
+    #expect(WDContrast.meetsBodyText(ratio))
+    #expect(ratio > 4.5)
+    print("INK dark ratio=", ratio)
   }
 }

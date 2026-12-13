@@ -2646,6 +2646,12 @@
     },
     {
       "access" : "public",
+      "decl" : "static let textOnBrand: Color",
+      "kind" : "swift.type.property",
+      "path" : "WDColor.textOnBrand"
+    },
+    {
+      "access" : "public",
       "decl" : "static let textOnDark: Color",
       "kind" : "swift.type.property",
       "path" : "WDColor.textOnDark"
@@ -2748,9 +2754,9 @@
     },
     {
       "access" : "public",
-      "decl" : "init(bgCanvas: Color? = nil, bgGrouped: Color? = nil, surfaceCard: Color? = nil, surfaceCardSolid: Color? = nil, surfaceCardSunken: Color? = nil, surfaceTint: Color? = nil, surfaceGlass: Color? = nil, surfaceGlassStrong: Color? = nil, textPrimary: Color? = nil, textSecondary: Color? = nil, textTertiary: Color? = nil, textDisabled: Color? = nil, textOnLightPrimary: Color? = nil, textOnLightSecondary: Color? = nil, textOnLightTertiary: Color? = nil, textOnSoft: Color? = nil, textOnFill: Color? = nil, textOnDark: Color? = nil, textBrand: Color? = nil, borderHairline: Color? = nil, borderHairlineStrong: Color? = nil, borderGlassTop: Color? = nil, fillField: Color? = nil, fillPressed: Color? = nil, statusSuccess: Color? = nil, statusInfo: Color? = nil, statusWarning: Color? = nil, statusDanger: Color? = nil, statusSoftSuccess: Color? = nil, statusSoftInfo: Color? = nil, statusSoftWarning: Color? = nil, statusSoftDanger: Color? = nil)",
+      "decl" : "init(bgCanvas: Color? = nil, bgGrouped: Color? = nil, surfaceCard: Color? = nil, surfaceCardSolid: Color? = nil, surfaceCardSunken: Color? = nil, surfaceTint: Color? = nil, surfaceGlass: Color? = nil, surfaceGlassStrong: Color? = nil, textPrimary: Color? = nil, textSecondary: Color? = nil, textTertiary: Color? = nil, textDisabled: Color? = nil, textOnLightPrimary: Color? = nil, textOnLightSecondary: Color? = nil, textOnLightTertiary: Color? = nil, textOnSoft: Color? = nil, textOnFill: Color? = nil, textOnDark: Color? = nil, textOnBrand: Color? = nil, textBrand: Color? = nil, borderHairline: Color? = nil, borderHairlineStrong: Color? = nil, borderGlassTop: Color? = nil, fillField: Color? = nil, fillPressed: Color? = nil, statusSuccess: Color? = nil, statusInfo: Color? = nil, statusWarning: Color? = nil, statusDanger: Color? = nil, statusSoftSuccess: Color? = nil, statusSoftInfo: Color? = nil, statusSoftWarning: Color? = nil, statusSoftDanger: Color? = nil)",
       "kind" : "swift.init",
-      "path" : "WDColorOverrides.init(bgCanvas:bgGrouped:surfaceCard:surfaceCardSolid:surfaceCardSunken:surfaceTint:surfaceGlass:surfaceGlassStrong:textPrimary:textSecondary:textTertiary:textDisabled:textOnLightPrimary:textOnLightSecondary:textOnLightTertiary:textOnSoft:textOnFill:textOnDark:textBrand:borderHairline:borderHairlineStrong:borderGlassTop:fillField:fillPressed:statusSuccess:statusInfo:statusWarning:statusDanger:statusSoftSuccess:statusSoftInfo:statusSoftWarning:statusSoftDanger:)"
+      "path" : "WDColorOverrides.init(bgCanvas:bgGrouped:surfaceCard:surfaceCardSolid:surfaceCardSunken:surfaceTint:surfaceGlass:surfaceGlassStrong:textPrimary:textSecondary:textTertiary:textDisabled:textOnLightPrimary:textOnLightSecondary:textOnLightTertiary:textOnSoft:textOnFill:textOnDark:textOnBrand:textBrand:borderHairline:borderHairlineStrong:borderGlassTop:fillField:fillPressed:statusSuccess:statusInfo:statusWarning:statusDanger:statusSoftSuccess:statusSoftInfo:statusSoftWarning:statusSoftDanger:)"
     },
     {
       "access" : "public",
@@ -2847,6 +2853,12 @@
       "decl" : "var textDisabled: Color?",
       "kind" : "swift.property",
       "path" : "WDColorOverrides.textDisabled"
+    },
+    {
+      "access" : "public",
+      "decl" : "var textOnBrand: Color?",
+      "kind" : "swift.property",
+      "path" : "WDColorOverrides.textOnBrand"
     },
     {
       "access" : "public",
@@ -3045,6 +3057,12 @@
       "decl" : "case textDisabled",
       "kind" : "swift.enum.case",
       "path" : "WDColorSlot.textDisabled"
+    },
+    {
+      "access" : "public",
+      "decl" : "case textOnBrand",
+      "kind" : "swift.enum.case",
+      "path" : "WDColorSlot.textOnBrand"
     },
     {
       "access" : "public",
@@ -3267,6 +3285,12 @@
       "decl" : "let textDisabled: Color",
       "kind" : "swift.property",
       "path" : "WDColorValues.textDisabled"
+    },
+    {
+      "access" : "public",
+      "decl" : "let textOnBrand: Color",
+      "kind" : "swift.property",
+      "path" : "WDColorValues.textOnBrand"
     },
     {
       "access" : "public",

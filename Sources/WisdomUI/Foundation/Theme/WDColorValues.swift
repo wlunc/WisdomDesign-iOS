@@ -4,9 +4,9 @@ import SwiftUI
 //
 // 契约来源（两处，必须同时满足）：
 //   ① generated/WDColorSlots.swift 文件头的「手写层契约」（I-M0-h）：
-//      本文件提供 `internal init(<32 个命名参数，顺序与生成物一致>)`；WDColorSlot.allCases 顺序与生成物一致；
+//      本文件提供 `internal init(<33 个命名参数，顺序与生成物一致>)`；WDColorSlot.allCases 顺序与生成物一致；
 //      `init(_ patch:)` 的缺省值取 `WDColorValues.default`。
-//   ② docs/SPEC.md §3.1（32 槽位 + 只允许颜色/渐变/材质三类槽位覆盖，R19）。
+//   ② docs/SPEC.md §3.1（33 槽位 + 只允许颜色/渐变/材质三类槽位覆盖，R19）。
 // 槽位清单与叶子路径由令牌真源机械推导（wisdomdesign/tokens/wisdom.tokens.json 的 semantic 叶子），
 // 不要手抄：改令牌 → 重新生成 → 本文件的 32 个名字与顺序由生成器的 --check 兜住。
 
@@ -52,6 +52,8 @@ public struct WDColorValues: Sendable, Equatable {
   public let textOnFill: Color
   /// 槽位 `text.on-dark`。
   public let textOnDark: Color
+  /// 槽位 `text.on-brand`（33 槽位新增）：画在品牌底上的文字色，随方案翻转。
+  public let textOnBrand: Color
   /// 槽位 `text.brand`。
   public let textBrand: Color
   /// 槽位 `border.hairline`。
@@ -101,6 +103,7 @@ public struct WDColorValues: Sendable, Equatable {
     textOnSoft: Color,
     textOnFill: Color,
     textOnDark: Color,
+    textOnBrand: Color,
     textBrand: Color,
     borderHairline: Color,
     borderHairlineStrong: Color,
@@ -134,6 +137,7 @@ public struct WDColorValues: Sendable, Equatable {
     self.textOnSoft = textOnSoft
     self.textOnFill = textOnFill
     self.textOnDark = textOnDark
+    self.textOnBrand = textOnBrand
     self.textBrand = textBrand
     self.borderHairline = borderHairline
     self.borderHairlineStrong = borderHairlineStrong
@@ -172,6 +176,7 @@ public struct WDColorValues: Sendable, Equatable {
       textOnSoft: patch.textOnSoft ?? WDColorValues.default.textOnSoft,
       textOnFill: patch.textOnFill ?? WDColorValues.default.textOnFill,
       textOnDark: patch.textOnDark ?? WDColorValues.default.textOnDark,
+      textOnBrand: patch.textOnBrand ?? WDColorValues.default.textOnBrand,
       textBrand: patch.textBrand ?? WDColorValues.default.textBrand,
       borderHairline: patch.borderHairline ?? WDColorValues.default.borderHairline,
       borderHairlineStrong: patch.borderHairlineStrong
@@ -229,6 +234,8 @@ public struct WDColorOverrides: Sendable {
   public var textOnFill: Color?
   /// 覆盖 `text.on-dark`；`nil` = 用默认主题的值。
   public var textOnDark: Color?
+  /// 覆盖 `text.on-brand`；`nil` = 用默认主题的值。
+  public var textOnBrand: Color?
   /// 覆盖 `text.brand`；`nil` = 用默认主题的值。
   public var textBrand: Color?
   /// 覆盖 `border.hairline`；`nil` = 用默认主题的值。
@@ -278,6 +285,7 @@ public struct WDColorOverrides: Sendable {
     textOnSoft: Color? = nil,
     textOnFill: Color? = nil,
     textOnDark: Color? = nil,
+    textOnBrand: Color? = nil,
     textBrand: Color? = nil,
     borderHairline: Color? = nil,
     borderHairlineStrong: Color? = nil,
@@ -311,6 +319,7 @@ public struct WDColorOverrides: Sendable {
     self.textOnSoft = textOnSoft
     self.textOnFill = textOnFill
     self.textOnDark = textOnDark
+    self.textOnBrand = textOnBrand
     self.textBrand = textBrand
     self.borderHairline = borderHairline
     self.borderHairlineStrong = borderHairlineStrong
@@ -328,9 +337,9 @@ public struct WDColorOverrides: Sendable {
   }
 }
 
-/// 语义色槽位（U12 = 32 个，含 `text.disabled`）。
+/// 语义色槽位（U12 = 33 个，含 `text.disabled`）。
 ///
-/// `allCases` 的顺序 = 生成器写出的槽位顺序（生成器 `--check` 断言计数 == 32）；
+/// `allCases` 的顺序 = 生成器写出的槽位顺序（生成器 `--check` 断言计数 == 33）；
 /// 枚举是 `String` 原始值 + `CaseIterable` + `Sendable`，**不加 `@frozen`**（F-20：新增 case 属源级 breaking）。
 public enum WDColorSlot: String, CaseIterable, Sendable {
   /// 槽位 `bg.canvas`。
@@ -369,6 +378,8 @@ public enum WDColorSlot: String, CaseIterable, Sendable {
   case textOnFill = "text.on-fill"
   /// 槽位 `text.on-dark`。
   case textOnDark = "text.on-dark"
+  /// 槽位 `text.on-brand`。
+  case textOnBrand = "text.on-brand"
   /// 槽位 `text.brand`。
   case textBrand = "text.brand"
   /// 槽位 `border.hairline`。

@@ -1,10 +1,10 @@
 // 本文件由 wisdomdesign/tools/token-build/build.js 生成，请勿手改。
 // 修改请编辑 wisdomdesign/tokens/wisdom.tokens.json 后重新生成。
-// tokens v1.1.0 · sha256:e13e40ce8d8d
+// tokens v1.1.0 · sha256:37ddec7e410b
 
 import SwiftUI
 
-/// 语义色槽位（U12 = 32 个，含 `text.disabled`）· 每套 scheme 一组值（M0-1 `schemes` 维度）。
+/// 语义色槽位（U12 = 33 个，含 `text.disabled`）· 每套 scheme 一组值（M0-1 `schemes` 维度）。
 ///
 /// 手写层契约（I-M0-h，`Foundation/Theme/WDColorValues.swift`）：
 ///   ① `WDColorValues` 提供 `internal init(<以下命名参数，顺序与本文件一致>)`；
@@ -16,7 +16,7 @@ extension WDColorValues {
     /// 默认 scheme（schemes.<name>.isDefault == true）。
     public static let wdDefaultScheme: String = "light"
 
-    /// scheme `light`（appearance = light）的 32 个槽位值。
+    /// scheme `light`（appearance = light）的 33 个槽位值。
     public static let light: WDColorValues = WDColorValues(
         bgCanvas: Color(wd: 0xF1F8FA),
         bgGrouped: Color(wd: 0xE8F2F7),
@@ -36,6 +36,7 @@ extension WDColorValues {
         textOnSoft: Color(wd: 0x123F5C),
         textOnFill: Color(wd: 0x0E3A55),
         textOnDark: Color(wd: 0xFFFFFF),
+        textOnBrand: Color(wd: 0xFFFFFF),
         textBrand: Color(wd: 0x1677B3),
         borderHairline: Color(wd: 0x0A1B24, alpha: 0.078),
         borderHairlineStrong: Color(wd: 0x0A1B24, alpha: 0.161),
@@ -52,7 +53,7 @@ extension WDColorValues {
         statusSoftDanger: Color(wd: 0xFBE7E4)
     )
 
-    /// scheme `dark`（appearance = dark）的 32 个槽位值。
+    /// scheme `dark`（appearance = dark）的 33 个槽位值。
     public static let dark: WDColorValues = WDColorValues(
         bgCanvas: Color(wd: 0x0A1B26),
         bgGrouped: Color(wd: 0x0D2331),
@@ -72,6 +73,7 @@ extension WDColorValues {
         textOnSoft: Color(wd: 0xB0D5DF),
         textOnFill: Color(wd: 0xDCEEF4),
         textOnDark: Color(wd: 0xFFFFFF),
+        textOnBrand: Color(wd: 0x0A1B24),
         textBrand: Color(wd: 0x7EC4CF),
         borderHairline: Color(wd: 0xFFFFFF, alpha: 0.102),
         borderHairlineStrong: Color(wd: 0xFFFFFF, alpha: 0.180),

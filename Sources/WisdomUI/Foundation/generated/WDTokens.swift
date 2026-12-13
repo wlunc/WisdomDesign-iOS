@@ -1,6 +1,6 @@
 // 本文件由 wisdomdesign/tools/token-build/build.js 生成，请勿手改。
 // 修改请编辑 wisdomdesign/tokens/wisdom.tokens.json 后重新生成。
-// tokens v1.1.0 · sha256:e13e40ce8d8d
+// tokens v1.1.0 · sha256:37ddec7e410b
 
 import SwiftUI
 
@@ -25,6 +25,7 @@ public enum WDColor {
     public static let textOnSoft = Color(wdLight: 0x123F5C, dark: 0xB0D5DF)
     public static let textOnFill = Color(wdLight: 0x0E3A55, dark: 0xDCEEF4)
     public static let textOnDark = Color(wdLight: 0xFFFFFF, dark: 0xFFFFFF)
+    public static let textOnBrand = Color(wdLight: 0xFFFFFF, dark: 0x0A1B24)
     public static let textBrand = Color(wdLight: 0x1677B3, dark: 0x7EC4CF)
     public static let borderHairline = Color(wdLight: 0x0A1B24, lightAlpha: 0.078, dark: 0xFFFFFF, darkAlpha: 0.102)
     public static let borderHairlineStrong = Color(wdLight: 0x0A1B24, lightAlpha: 0.161, dark: 0xFFFFFF, darkAlpha: 0.180)
@@ -120,7 +121,7 @@ public enum WDGradient {
     )
 }
 
-/// 成员头像四色（A-11）。组件私有调色板，不进 `WDColor`（U12 槽位冻结在 32）。
+/// 成员头像四色（A-11）。组件私有调色板，不进 `WDColor`（U12 槽位冻结在 33）。
 /// 每个 tone = 底 + 首字色一对；分配按成员 ID 的 FNV-1a 再 mod 4（见 docs/14-member-tones-media-tooltip.md §1.3）。
 public enum WDMemberTone: String, CaseIterable, Sendable {
     case tone1 = "tone-1"

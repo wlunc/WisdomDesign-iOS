@@ -1,35 +1,12 @@
 import SwiftUI
 
-/// 选中态前景色的**唯一 helper**（过渡期口径，设计 39 §5 / §11）。
+/// 选中态前景色的**唯一取值点**（33 槽位后的终态，设计 39 §5 / §11）。
 ///
-/// 为什么需要它：令牌集里还没有 `text.on-brand`（32 槽位里没有「随方案翻转的品牌前景」，
-/// `text.on-fill` 对 `text.brand` 只有 2.46 / 1.65，不能借位）。**禁止**组件内按 `colorScheme` 分支
-/// （那就把两套方案写死进组件）；这里改成按「哪个候选前景与品牌底的对比度更高」机械选择：
-/// 浅色品牌底（#1677B3）→ `text.on-dark`（4.86），深色品牌底（#7EC4CF）→ `text.on-light-primary`（8.94）。
-///
-/// 终态：`text.on-brand` 令牌落地后本类型改为一处取值，调用方不变。
+/// `text.on-brand` 是随方案翻转的**单槽位**：浅色 `#FFFFFF`（对品牌底 4.86:1）、深色 `#0A1B24`（8.94:1）。
+/// 因此这里不再按品牌底亮度二选一（旧的 `WDCalendarSelectionInk.choice` 已删除），也没有 `colorScheme` 分支 —— 组件只读这一个槽位。
 enum WDCalendarSelectionInk {
-  /// 选中的前景候选。
-  enum Choice: Equatable, Sendable {
-    /// 白字（浅色品牌底）。
-    case onDark
-    /// 近黑字（深色品牌底）。
-    case onLightPrimary
-  }
-
-  /// 按对比度择优：平局取 `onDark`（与浅色端一致）。
-  static func choice(brand: Color, onDark: Color, onLightPrimary: Color) -> Choice {
-    WDContrast.ratio(onDark, brand) >= WDContrast.ratio(onLightPrimary, brand)
-      ? .onDark : .onLightPrimary
-  }
-
-  /// 取实际颜色。
-  static func color(brand: Color, colors: WDColorValues) -> Color {
-    switch choice(
-      brand: brand, onDark: colors.textOnDark, onLightPrimary: colors.textOnLightPrimary)
-    {
-    case .onDark: return colors.textOnDark
-    case .onLightPrimary: return colors.textOnLightPrimary
-    }
+  /// 取选中态前景色（`text.on-brand`）。
+  static func color(colors: WDColorValues) -> Color {
+    colors.textOnBrand
   }
 }

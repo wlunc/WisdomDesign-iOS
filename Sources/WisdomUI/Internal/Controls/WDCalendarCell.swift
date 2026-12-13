@@ -28,7 +28,7 @@ struct WDCalendarCell: View {
 
   /// 选中态前景（唯一 helper：按对比度择优，不做 colorScheme 分支）。
   private var selectedInk: Color {
-    WDCalendarSelectionInk.color(brand: colors.textBrand, colors: colors)
+    WDCalendarSelectionInk.color(colors: colors)
   }
 
   /// 今天环颜色：选中时改前景色（否则品牌环画在品牌圆上不可见）。

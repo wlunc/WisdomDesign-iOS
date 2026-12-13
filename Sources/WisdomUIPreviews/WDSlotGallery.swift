@@ -38,7 +38,7 @@ public struct WDSlotGallery: View {
     .background(values.bgCanvas)
   }
 
-  /// 槽位 → 颜色（32 个槽位逐一映射；这是画廊的**穷举**保证，不依赖反射）。
+  /// 槽位 → 颜色（33 个槽位逐一映射；这是画廊的**穷举**保证，不依赖反射）。
   static func color(for slot: WDColorSlot, in values: WDColorValues) -> Color {
     switch slot {
     case .bgCanvas: return values.bgCanvas
@@ -59,6 +59,7 @@ public struct WDSlotGallery: View {
     case .textOnSoft: return values.textOnSoft
     case .textOnFill: return values.textOnFill
     case .textOnDark: return values.textOnDark
+    case .textOnBrand: return values.textOnBrand
     case .textBrand: return values.textBrand
     case .borderHairline: return values.borderHairline
     case .borderHairlineStrong: return values.borderHairlineStrong

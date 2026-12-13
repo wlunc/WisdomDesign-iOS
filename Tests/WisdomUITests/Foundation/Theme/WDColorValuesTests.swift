@@ -3,15 +3,23 @@ import Testing
 
 @testable import WisdomUI
 
-/// 颜色值类型与 32 个语义槽位（U12；M3 的 `Foundation/**` 覆盖率门槛从这里补）。
+/// 颜色值类型与 33 个语义槽位（U12；M3 的 `Foundation/**` 覆盖率门槛从这里补）。
 @MainActor
 @Suite("颜色槽位（WDColorValues）")
 struct WDColorValuesTests {
-  @Test("32 个槽位（U12）、rawValue 唯一、含 text.disabled")
+  @Test("text.on-brand 随方案翻转：浅=白（= 旧 text.on-dark）、深=近黑（= 旧 text.on-light-primary）")
+  func textOnBrandMatchesDesignedInk() {
+    #expect(WDColorValues.light.textOnBrand == WDColorValues.light.textOnDark)
+    #expect(WDColorValues.dark.textOnBrand == WDColorValues.dark.textOnLightPrimary)
+    #expect(WDColorValues.light.textOnBrand != WDColorValues.dark.textOnBrand)
+  }
+
+  @Test("33 个槽位（U12）、rawValue 唯一、含 text.disabled 与 text.on-brand")
   func slotInventory() {
-    #expect(WDColorSlot.allCases.count == 32)
-    #expect(Set(WDColorSlot.allCases.map(\.rawValue)).count == 32)
+    #expect(WDColorSlot.allCases.count == 33)
+    #expect(Set(WDColorSlot.allCases.map(\.rawValue)).count == 33)
     #expect(WDColorSlot.allCases.contains(.textDisabled))
+    #expect(WDColorSlot.allCases.contains(.textOnBrand))
     #expect(
       WDColorSlot.allCases.allSatisfy { slot in
         slot.rawValue == slot.rawValue.lowercased()
