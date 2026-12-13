@@ -31,7 +31,7 @@ const API = path.join(ROOT, "api", "WisdomUI.api.json");
 const OUT = path.join(ROOT, "ai", "skill-provider", "api-cards");
 // M2 baseline (2026-12-13): re-pinned from the 0.2.0 card baseline to the snapshot that contains
 // #39 WDCalendarMonth and its value types, so the new public types can be carded at all.
-const EXPECTED_API_SHA = "0dd437939b900c11b848ccdd7e289242190b108a2c51d01cd1a9145637fdb1b2";
+const EXPECTED_API_SHA = "a26cb5d02c4f2d981ec1a778526fda03f04929b135ab86f015421d0827540681";
 const EXPECTED_ICON_SHA = "4b4798f91bbf27abf4fe84df458044f49a114690bc588230adfe2cee35a06df7";
 // All cards point at the same pinned snapshot evidence (M0 baseline); the
 // canonical per-card symbol evidence is the api/WisdomUI.api.json entry.
