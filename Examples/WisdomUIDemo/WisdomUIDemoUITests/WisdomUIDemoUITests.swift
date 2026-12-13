@@ -95,6 +95,62 @@ final class WisdomUIDemoUITests: XCTestCase {
   }
 
   /// 取证用：把「组件审计视口」截一张图存成附件（t97：footer contrast 采样）。
+  /// 从运行中的 app 提取「朗读串表 + traits + 容器角色」的紧凑摘要（t102）。
+  static func calendarA11ySummary(_ app: XCUIApplication) -> String {
+    var lines: [String] = []
+    let container = app.descendants(matching: .any).matching(identifier: "audit-calendar")
+      .firstMatch
+    lines.append(
+      "container.elementType=\(container.elementType.rawValue) identifier=\(container.identifier)")
+    let dayCells = app.buttons.allElementsBoundByIndex.filter { $0.label.hasPrefix("9 月") }
+    lines.append("dayCellCount=\(dayCells.count)")
+    for cell in dayCells {
+      let selected = cell.isSelected ? " selected=TRUE" : ""
+      lines.append("cell\t\(cell.label)\t frame=\(cell.frame.debugDescription)\t\(selected)")
+    }
+    let headerButtons = app.buttons.allElementsBoundByIndex.filter {
+      ["上一个月", "下一个月", "今天"].contains($0.label)
+    }
+    lines.append("headerButtonCount=\(headerButtons.count)")
+    for button in headerButtons { lines.append("header\t\(button.label)") }
+    let weekdayTexts = app.staticTexts.allElementsBoundByIndex.filter {
+      ["日", "一", "二", "三", "四", "五", "六"].contains($0.label)
+    }
+    lines.append(
+      "weekdayHeaderCount=\(weekdayTexts.count) order=\(weekdayTexts.map { $0.label }.joined(separator: ","))"
+    )
+    let title = app.staticTexts.allElementsBoundByIndex.first {
+      $0.label.contains("年") || $0.label.contains("月")
+    }
+    lines.append("titleLabel=\(title?.label ?? "-")")
+    return lines.joined(separator: "\n")
+  }
+
+  /// 导出日历的无障碍树（t102 朗读证据）：(默认/AX3) × (浅/深) 四种组合。
+  ///
+  /// 树 = `app.debugDescription`，其中每个元素的 label 就是 VoiceOver 会读的字符串；
+  /// 这是**机器证据**（AX label + trait），不替代人工朗读。
+  func testDumpCalendarA11yTree() throws {
+    for variant in CalendarA11yVariant.all {
+      let app = XCUIApplication()
+      app.launchArguments = ["-audit-calendar"] + variant.launchArguments
+      app.launch()
+      XCTAssertTrue(
+        app.otherElements["audit-calendar"].waitForExistence(timeout: 30),
+        "日历屏未出现：\(variant.id)")
+      Thread.sleep(forTimeInterval: 1.0)
+      let tree = XCTAttachment(string: app.debugDescription)
+      tree.name = "a11y-tree-\(variant.id)"
+      tree.lifetime = .keepAlways
+      add(tree)
+      let summary = XCTAttachment(string: Self.calendarA11ySummary(app))
+      summary.name = "a11y-summary-\(variant.id)"
+      summary.lifetime = .keepAlways
+      add(summary)
+      app.terminate()
+    }
+  }
+
   func testCaptureAuditViewportScreenshot() throws {
     let app = XCUIApplication()
     app.launch()
@@ -1120,6 +1176,28 @@ private enum AuditExceptions {
 /// - 点击动作位 → 执行动作、`selection` 不变；禁用 → 在树里、不可用、点击无效果；
 /// - B15（默认字号）：收起/展开的动作位尺寸与槽位 x 不变（±1pt）；
 /// - **不断言** tab / tabGroup 角色（全屏为 0，F5 平台限制），也不依赖 sortPriority。
+/// 日历 a11y 树导出的四种组合（字号 × 色域）。
+struct CalendarA11yVariant {
+  let id: String
+  let launchArguments: [String]
+
+  static let all: [CalendarA11yVariant] = [
+    .init(id: "default-light", launchArguments: []),
+    .init(id: "default-dark", launchArguments: ["-AppleInterfaceStyle", "Dark"]),
+    .init(
+      id: "ax3-light",
+      launchArguments: [
+        "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL",
+      ]),
+    .init(
+      id: "ax3-dark",
+      launchArguments: [
+        "-AppleInterfaceStyle", "Dark",
+        "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL",
+      ]),
+  ]
+}
+
 final class TabBarAccessoryUITests: XCTestCase {
   override func setUp() {
     continueAfterFailure = false
