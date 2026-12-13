@@ -56,7 +56,6 @@ struct WDTabBarAccessoryButton: View {
 
   @Environment(\.wdColors) private var colors
   @Environment(\.wdEffectsBudget) private var budget
-  @Environment(\.colorScheme) private var colorScheme
   /// 读屏焦点落点（B18 口径：聚焦光环只在读屏聚焦时出现）。
   @State private var focusTarget: WDFocusRingTarget?
 
@@ -90,11 +89,12 @@ struct WDTabBarAccessoryButton: View {
     .accessibilityLabel(accessory.label)
   }
 
-  /// 图标色：浅色 `text.on-dark`（白）/ 深色 `text.on-light-primary`（深墨）。
+  /// 图标色：直接用 `colors.textOnBrand`（实心 `text.brand` 圆底上的前景单槽位）。
   ///
-  /// 与 `WDIconButton.filled` 同口径（F17：`gradient.mid` + 白在浅端仅 2.51:1，不达 3:1）。
+  /// 旧的 `colorScheme == .dark ? textOnLightPrimary : textOnDark` 三元已删除：槽位本身随方案翻转
+  /// （浅 #FFFFFF 对 #1677B3 = 4.86:1 / 深 #0A1B24 对 #7EC4CF = 8.94:1），组件不再按外观择一。
   private var iconColor: Color {
-    colorScheme == .dark ? colors.textOnLightPrimary : colors.textOnDark
+    colors.textOnBrand
   }
 
   /// 动作位列宽 = 44（设计 34 §3 的「附属动作位列宽 iOS 44」）。

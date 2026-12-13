@@ -49,7 +49,6 @@ public struct WDIconButton: View {
   @Environment(\.wdColors) private var colors
   @Environment(\.wdEffectsBudget) private var budget
   @Environment(\.isEnabled) private var isEnabled
-  @Environment(\.colorScheme) private var colorScheme
   /// 读屏焦点落点（B18：聚焦光环；由焦点宿主回写）。
   @State private var focusTarget: WDFocusRingTarget?
 
@@ -128,16 +127,15 @@ public struct WDIconButton: View {
   // MARK: - 变体配色（内部；单测直接核对对比度）
 
   private var iconColor: Color {
-    Self.iconColor(for: variant, colors: colors, scheme: colorScheme)
+    Self.iconColor(for: variant, colors: colors)
   }
 
   static func iconColor(
-    for variant: WDIconButtonVariant, colors: WDColorValues, scheme: ColorScheme
+    for variant: WDIconButtonVariant, colors: WDColorValues
   ) -> Color {
     switch variant {
     case .plain: return colors.textBrand
-    case .filled:
-      return scheme == .dark ? colors.textOnLightPrimary : colors.textOnDark
+    case .filled: return colors.textOnBrand
     case .tonal: return colors.textOnSoft
     case .glass, .outline: return colors.textPrimary
     }

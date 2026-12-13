@@ -79,7 +79,7 @@ struct WDIconButtonTests {
     let schemes: [(WDColorValues, ColorScheme)] = [(.light, .light), (.dark, .dark)]
     for (colors, scheme) in schemes {
       for variant in WDIconButtonVariant.allCases {
-        let icon = WDIconButton.iconColor(for: variant, colors: colors, scheme: scheme)
+        let icon = WDIconButton.iconColor(for: variant, colors: colors)
         let raw = WDIconButton.backgroundColor(for: variant, colors: colors)
         let background =
           raw.map { WDContrast.composite($0, over: colors.bgCanvas) }

@@ -613,7 +613,7 @@ public struct WDDatePicker: View {
           Text(verbatim: "\(dayNumber)")
             .wdFont(WDType.subheadline)
             .wdLineBox(WDType.subheadline)
-            .foregroundStyle(selected ? colors.textOnDark : colors.textPrimary)
+            .foregroundStyle(selected ? Self.selectedDayInk(colors: colors) : colors.textPrimary)
           if today && !selected {
             Circle()
               .fill(colors.textBrand)
