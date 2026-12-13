@@ -81,6 +81,19 @@ final class WisdomUIDemoUITests: XCTestCase {
   /// 默认实现只抛一句 "Dynamic Type font sizes are partially unsupported"，定位不到元素。
   ///
   /// 覆盖两个页签：① `主题`（M1 的字阶/槽位画廊）；② `组件`（M2 的 11 件审计视口）。
+  /// WDCalendarMonth 的无障碍审计（`-audit-calendar` 直接把日历屏拉到前台）。
+  ///
+  /// 审计四类目与其它页签一致（contrast / hitRegion / textClipped / dynamicType）；
+  /// `scope="calendar"` 在 AuditExceptions 里没有例外 ⇒ **任何 issue 都会失败并打印明细**。
+  func testCalendarMonthAccessibilityAudit() throws {
+    let app = XCUIApplication()
+    app.launchArguments += ["-audit-calendar"]
+    app.launch()
+    XCTAssertTrue(
+      app.otherElements["audit-calendar"].waitForExistence(timeout: 30), "日历审计屏未出现")
+    try audit(app, scope: "calendar")
+  }
+
   func testAccessibilityAudit() throws {
     let app = XCUIApplication()
     app.launch()
