@@ -122,7 +122,7 @@ struct WDCalendarMonthSnapshotTests {
     let long = ("2024 年 9 月" as NSString).size(withAttributes: [.font: font]).width
     let dashed = ("2024-09" as NSString).size(withAttributes: [.font: font]).width
     let short = ("9 月" as NSString).size(withAttributes: [.font: font]).width
-    #expect(long > budget)   // 全称超预算（225.2）
+    #expect(long > budget)  // 全称超预算（225.2）
     #expect(dashed > budget)  // 设计稿举例的「2024-09」在 40pt 下 168.1 也超预算
     #expect(short <= budget)  // 实际取用的「9 月」72.2 达标
   }
