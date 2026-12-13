@@ -195,7 +195,7 @@ public struct WDFAB: View {
           .fill(WDGradient.fill.linearGradient)
           .wdShadow(WDElevation.brand)
         WDIcon(icon: icon, size: iconSize)
-          .foregroundStyle(colors.textOnDark)
+          .foregroundStyle(Self.iconInk(colors: colors))
           .rotationEffect(.degrees(isExpanded ? Self.expandedRotation : 0))
       }
       .frame(

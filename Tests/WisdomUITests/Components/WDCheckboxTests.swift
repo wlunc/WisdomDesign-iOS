@@ -180,4 +180,25 @@ struct WDCheckboxTests {
     #expect(abs(WDCheckbox.Metrics.box * standard - WDSize.touchTargetMin) <= 0.5)
     #expect(abs(WDCheckbox.Metrics.compactBox * compact - WDSize.touchTargetMin) <= 0.5)
   }
+
+  // MARK: - M-7：选中实心底 + on-brand 勾
+
+  @Test("M-7：选中底是实心 text.brand（不再是 gradient.mid），勾/横杠取 text.on-brand")
+  func checkedFillAndInk() {
+    for colors in [WDColorValues.light, WDColorValues.dark] {
+      #expect(WDCheckbox.checkedFill(colors: colors) == colors.textBrand)
+      #expect(WDCheckbox.checkedInk(colors: colors) == colors.textOnBrand)
+      let ratio = WDContrast.ratio(WDCheckbox.checkedInk(colors: colors), colors.textBrand)
+      #expect(WDContrast.meetsBodyText(ratio))
+      print("CHECKBOX ink ratio=", ratio)
+    }
+  }
+
+  @Test("M-7：旧口径（白勾在 gradient.mid 起点）确实不达标 —— 2.51 债的回归护栏")
+  func legacyGradientInkWasBelowThreshold() {
+    let oldLight = WDContrast.ratio(
+      WDColorValues.light.textOnDark, Color(wdLight: 0x4FB0C8, dark: 0x4FB0C8))
+    #expect(!WDContrast.meetsGraphics(oldLight))
+    print("CHECKBOX legacy ratio=", oldLight)
+  }
 }

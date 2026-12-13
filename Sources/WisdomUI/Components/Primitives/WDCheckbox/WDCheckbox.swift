@@ -262,7 +262,7 @@ struct WDCheckboxBox: View {
       // 光晕在最底层：不遮挡勾/横杠，也不改变布局与热区。
       glow
       if isIndeterminate || isChecked {
-        shape.fill(WDGradient.mid.linearGradient)
+        shape.fill(WDCheckbox.checkedFill(colors: colors))
         if isIndeterminate {
           bar
         } else {
@@ -326,7 +326,7 @@ struct WDCheckboxBox: View {
     return WDCheckmarkShape()
       .trim(from: 0, to: 1)
       .stroke(
-        colors.textOnDark,
+        WDCheckbox.checkedInk(colors: colors),
         style: StrokeStyle(
           lineWidth: Metrics.checkStroke, lineCap: .butt, lineJoin: .miter)
       )
@@ -336,7 +336,7 @@ struct WDCheckboxBox: View {
   /// 半选：12 × 2.4 白色横杠（设计 06 §5）。
   private var bar: some View {
     Rectangle()
-      .fill(colors.textOnDark)
+      .fill(WDCheckbox.checkedInk(colors: colors))
       .frame(width: Metrics.barWidth, height: Metrics.barHeight)
   }
 }

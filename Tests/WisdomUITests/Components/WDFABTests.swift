@@ -169,4 +169,30 @@ struct WDFABTests {
     _ = Self.fab(showsScrimWhenExpanded: true, avoidsTabBar: true)
     #expect(WDFABSize.allCases.map(\.rawValue) == ["small", "standard", "large"])
   }
+
+  // MARK: - M-7：渐变底 + on-fill 图标
+
+  @Test("M-7：FAB 底仍是 gradient.fill，图标前景取 text.on-fill（不再 on-dark）")
+  func iconInkIsOnFill() {
+    for colors in [WDColorValues.light, WDColorValues.dark] {
+      #expect(WDFAB.iconInk(colors: colors) == colors.textOnFill)
+    }
+  }
+
+  @Test("M-7：on-fill 对渐变两端的对比度（浅 5.40–6.92 / 深 4.07–5.48；深端起点 4.07 = M-6）")
+  func iconInkContrastOnGradient() {
+    // 用**静态 hex** 而不是 Color(wdLight:dark:)：后者按当前 trait 解析，测试进程是浅色，会把深色前景对上浅色渐变。
+    let lightStart = Color(wd: 0x8FCFDD)
+    let lightEnd = Color(wd: 0x63BAD2)
+    let darkStart = Color(wd: 0x1677B3)
+    let darkEnd = Color(wd: 0x2A5CAA)
+    let lightInk = WDFAB.iconInk(colors: .light)
+    let darkInk = WDFAB.iconInk(colors: .dark)
+    let lightWorst = min(
+      WDContrast.ratio(lightInk, lightStart), WDContrast.ratio(lightInk, lightEnd))
+    let darkWorst = min(WDContrast.ratio(darkInk, darkStart), WDContrast.ratio(darkInk, darkEnd))
+    print("FAB ink lightWorst=", lightWorst, " darkWorst=", darkWorst)
+    #expect(lightWorst >= 4.5)
+    #expect(darkWorst >= 4.0)  // 4.07 = 已登记的 M-6 债（深端起点），不是本轮回归
+  }
 }
