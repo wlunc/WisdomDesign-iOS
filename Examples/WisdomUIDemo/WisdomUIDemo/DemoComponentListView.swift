@@ -378,7 +378,7 @@ private struct DemoCatalogFooter: View {
         .foregroundStyle(colors.textPrimary)
       Text(
         verbatim:
-          "当前覆盖 M2–M4 的 21 件组件与 2 个组合场景。M5–M6 会继续加入；"
+          "当前覆盖 39 件组件（37 + WDStatusSelector + WDCalendarMonth）与 6 个组合场景。"
           + "主题与令牌、无障碍审计视口在右上角的调色板入口里。"
       )
       .wdFont(WDType.caption1)

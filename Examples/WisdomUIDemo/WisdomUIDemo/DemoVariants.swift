@@ -41,7 +41,8 @@ struct DemoVariantsSection: View {
     case .progressBar:
       DemoProgressBarVariants()
     case .progressRing, .banner, .emptyState, .skeleton,
-      .alert, .actionSheet, .bottomSheet, .toast, .switchControl, .checkbox:
+      .alert, .actionSheet, .bottomSheet, .toast, .switchControl, .checkbox,
+      .statusSelector, .calendarMonth:
       EmptyView()
     }
   }
@@ -145,7 +146,7 @@ struct DemoStatesSection: View {
       DemoM6StatesSection(settings: $settings)
     case .card, .badge, .avatar, .icon, .divider, .listSection,
       .progressBar, .progressRing, .banner, .emptyState, .skeleton,
-      .alert, .actionSheet, .bottomSheet, .toast:
+      .alert, .actionSheet, .bottomSheet, .toast, .statusSelector, .calendarMonth:
       EmptyView()
     }
   }

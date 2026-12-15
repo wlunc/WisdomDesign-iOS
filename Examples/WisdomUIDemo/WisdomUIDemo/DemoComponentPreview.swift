@@ -196,6 +196,8 @@ struct DemoComponentPreview: View {
       DemoM5Preview(component: component, settings: $settings)
     case .assigneePicker:
       DemoM6Preview(component: component, settings: $settings)
+    case .statusSelector, .calendarMonth:
+      DemoM7Preview(component: component, settings: $settings)
     }
   }
 }

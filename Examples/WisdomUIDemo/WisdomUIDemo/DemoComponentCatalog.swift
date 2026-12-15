@@ -80,6 +80,8 @@ enum DemoComponentID: String, CaseIterable, Identifiable, Hashable, Sendable {
   case toolbar = "WDToolbar"
   case fab = "WDFAB"
   case assigneePicker = "WDAssigneePicker"
+  case statusSelector = "WDStatusSelector"
+  case calendarMonth = "WDCalendarMonth"
 
   var id: String { rawValue }
 }
@@ -621,6 +623,34 @@ enum DemoComponentCatalog {
       ],
       hasEnumSettings: true
     ),
+    DemoComponentEntry(
+      id: .statusSelector,
+      category: .input,
+      icon: .statusAvailable,
+      summary: "分段式状态选择。2–4 段互斥单选，软底药丸 + 形状不同的状态图标，48 高触控层（视觉 32）。",
+      layer: "Composites",
+      batch: "M7",
+      highlights: [
+        "2–4 段互斥单选（这里 3 段：充足 / 少量 / 没了）",
+        "触控热区 ≥44、视觉容器 32，高度不随选中改变",
+        "位置措辞由调用方注入；库内零文案",
+      ],
+      hasEnumSettings: false
+    ),
+    DemoComponentEntry(
+      id: .calendarMonth,
+      category: .display,
+      icon: .calendar,
+      summary: "月视图日历。固定 6 行、受控选中、每格最多 3 个日程标记；翻月带位移动效。",
+      layer: "Composites",
+      batch: "M7",
+      highlights: [
+        "固定 6 行（42 槽纯逻辑），切月不跳高",
+        "今天环 / 选中圆 / 逾期方块；选中格不画点，选中+今天不画环",
+        "翻月相邻位移、非相邻淡化；选中 0.9→1.0 入场；Reduce Motion 退化为淡化",
+      ],
+      hasEnumSettings: false
+    ),
   ]
 
   /// 某个分组下的条目（保持目录里的书写顺序）。
@@ -985,6 +1015,8 @@ struct DemoComponentSettings {
       return [fabSize.rawValue, fabShape.rawValue, fabExpandable ? "可展开" : "主操作"]
     case .assigneePicker:
       return [assigneePickerSize.rawValue]
+    case .calendarMonth, .statusSelector:
+      return []
     case .switchControl, .checkbox, .badge, .avatar, .divider, .listSection,
       .progressBar, .progressRing, .banner, .emptyState, .skeleton,
       .alert, .actionSheet, .bottomSheet, .toast:

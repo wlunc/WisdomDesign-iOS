@@ -1,0 +1,143 @@
+import SwiftUI
+import WisdomUI
+
+/// M7 场景组件的 demo 实时预览（可交互）。
+///
+/// 两个组件都是 M7 新件：`WDCalendarMonth`（月视图浏览 + 选中日 + 标记）与 `WDStatusSelector`（分段式状态选择）。
+/// 预览按「真交互」做：绑定真实 `month` / `selection`，因此切月位移、选中入场弹入都会真的播出来。
+struct DemoM7Preview: View {
+  let component: DemoComponentEntry
+  @Binding var settings: DemoComponentSettings
+
+  var body: some View {
+    switch component.id {
+    case .calendarMonth:
+      DemoCalendarMonthLivePreview()
+    case .statusSelector:
+      DemoStatusSelectorLivePreview()
+    default:
+      EmptyView()
+    }
+  }
+}
+
+// MARK: - WDCalendarMonth
+
+/// 日历预览：初始 `selection = 今天`（演示 O-1：选中态不绘制今天环），marks 覆盖数量 / 逾期 / 本月外。
+private struct DemoCalendarMonthLivePreview: View {
+  @Environment(\.wdColors) private var colors
+  @State private var month = WDMonth(year: 2024, month: 9)
+  @State private var selection: WDCalendarDay? = WDCalendarDay(year: 2024, month: 9, day: 12)
+
+  private static let today = WDCalendarDay(year: 2024, month: 9, day: 12)
+  private static let weekdayNames = [
+    "星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六",
+  ]
+  private static let symbols: [WDWeekday: String] = [
+    .sunday: "日", .monday: "一", .tuesday: "二", .wednesday: "三",
+    .thursday: "四", .friday: "五", .saturday: "六",
+  ]
+  private let marks = WDCalendarMarks([
+    WDCalendarDay(year: 2024, month: 9, day: 2): WDCalendarMark(count: 2),
+    WDCalendarDay(year: 2024, month: 9, day: 5): WDCalendarMark(count: 5),
+    WDCalendarDay(year: 2024, month: 9, day: 12): WDCalendarMark(count: 2),
+    WDCalendarDay(year: 2024, month: 9, day: 18): WDCalendarMark(count: 2, isOverdue: true),
+    WDCalendarDay(year: 2024, month: 9, day: 23): WDCalendarMark(count: 1, isOverdue: true),
+    WDCalendarDay(year: 2024, month: 9, day: 30): WDCalendarMark(count: 3),
+    WDCalendarDay(year: 2024, month: 10, day: 1): WDCalendarMark(count: 1),
+  ])
+
+  private static func weekdayName(_ day: WDCalendarDay) -> String {
+    var components = DateComponents()
+    components.year = day.year
+    components.month = day.month
+    components.day = day.day
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = TimeZone(identifier: "Asia/Shanghai") ?? calendar.timeZone
+    guard let date = calendar.date(from: components) else { return "" }
+    return weekdayNames[calendar.component(.weekday, from: date) - 1]
+  }
+
+  private var titleText: String { "\(month.year) 年 \(month.month) 月" }
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: WDSpacing.s4) {
+      WDCalendarMonth(
+        month: $month,
+        selection: $selection,
+        marks: marks,
+        today: Self.today,
+        weekStart: .sunday,
+        weekdaySymbol: { weekday in Text(verbatim: Self.symbols[weekday] ?? "") },
+        title: Text(verbatim: titleText),
+        previousMonthAccessibilityLabel: Text(verbatim: "上一个月"),
+        nextMonthAccessibilityLabel: Text(verbatim: "下一个月"),
+        todayButtonAccessibilityLabel: Text(verbatim: "今天，9 月 12 日"),
+        dayAccessibilityLabel: { day, state in
+          var parts = ["\(day.month)月\(day.day)日", Self.weekdayName(day)]
+          if state.isToday { parts.append("今天") }
+          if state.isOutsideMonth { parts.append("本月外") }
+          parts.append(state.count > 0 ? "\(state.count) 个日程" : "无日程")
+          if state.isOverdue { parts.append("已逾期") }
+          if state.isSelected { parts.append("已选中") }
+          return Text(verbatim: parts.joined(separator: "，"))
+        },
+        maxCellSize: 96,
+        todayButtonTitle: Text(verbatim: "今天")
+      )
+
+      // 交互旋钮：让评审能一站看到「相邻位移 / 非相邻淡化 / 选中入场」三种过渡。
+      HStack(spacing: WDSpacing.s2) {
+        WDButton(verbatim: "上个月", variant: .tonal, size: .sm) {
+          month = month.advanced(by: -1)
+        }
+        WDButton(verbatim: "下个月", variant: .tonal, size: .sm) {
+          month = month.advanced(by: 1)
+        }
+        WDButton(verbatim: "跳到 12 月", variant: .tonal, size: .sm) {
+          month = WDMonth(year: 2024, month: 12)
+        }
+        WDButton(verbatim: "选中今天", variant: .tonal, size: .sm) {
+          month = WDMonth(year: 2024, month: 9)
+          selection = Self.today
+        }
+      }
+
+      Text(verbatim: "当前：\(titleText) · 选中 \(selection.map { "\($0.month)月\($0.day)日" } ?? "无")")
+        .wdFont(WDType.caption1)
+        .foregroundStyle(colors.textSecondary)
+    }
+  }
+}
+
+// MARK: - WDStatusSelector
+
+/// 状态选择器预览：2–4 段互斥单选（这里 3 段），带位置措辞。
+private struct DemoStatusSelectorLivePreview: View {
+  @Environment(\.wdColors) private var colors
+  @State private var selection = "full"
+
+  private let options: [WDStatusOption] = [
+    WDStatusOption(
+      id: "full", label: Text(verbatim: "充足"), icon: .statusAvailable, tone: .success),
+    WDStatusOption(
+      id: "low", label: Text(verbatim: "少量"), icon: .statusLimited, tone: .warning),
+    WDStatusOption(
+      id: "none", label: Text(verbatim: "没了"), icon: .statusUnavailable, tone: .danger),
+  ]
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: WDSpacing.s4) {
+      WDStatusSelector(
+        options: options,
+        selection: $selection,
+        label: Text(verbatim: "库存状态"),
+        positionText: { index, total in Text(verbatim: "第 \(index) 段，共 \(total) 段") },
+        positionSeparator: Text(verbatim: "，")
+      )
+      Text(verbatim: "当前选择：\(selection)")
+        .wdFont(WDType.caption1)
+        .foregroundStyle(colors.textSecondary)
+    }
+  }
+}
