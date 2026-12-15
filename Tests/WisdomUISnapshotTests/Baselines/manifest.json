@@ -399,6 +399,14 @@
     "calendar-light-ax3-ltr": "9efd7e3b526f8f22928e9b20cea59b8d2fb4745674b2309f5e0dd382c567190e",
     "calendar-light-ax3-rtl": "2130cf0aa6087c8e58e98dbad37512a7cff45d8e91415e44a0fee42082a76663",
     "calendar-light-default-ltr": "a7d710f5fc51ad550bf6bd3ecbc25c743506357d79707eb878be1157a85924db",
-    "calendar-light-default-rtl": "82f5ba1835585beb8054e848ee0a75dda7ba921b81f12c878d0f7108af533287"
+    "calendar-light-default-rtl": "82f5ba1835585beb8054e848ee0a75dda7ba921b81f12c878d0f7108af533287",
+    "calendar-selected-today-dark-ax3-ltr": "b850c76eb2fe11c545c5874c13015460e11a1049361670854d4b9c90225c5dad",
+    "calendar-selected-today-dark-ax3-rtl": "10d583a79246746a64fcd034c219b8e19458eac6b6570d3ac6197c8b38a3cf16",
+    "calendar-selected-today-dark-default-ltr": "dacc3cc7fa0b31e370827ba524eaaa3b182d48f6b672784b88dc0e8b97d945e4",
+    "calendar-selected-today-dark-default-rtl": "d819edfe45fc61d744d5c0d505279a7d7dc5a700dfac4d6b62e83444b89d6732",
+    "calendar-selected-today-light-ax3-ltr": "d2bb9b153660b7d48f0cd155e517fc5822e9a0e5d0574258bae47f8a41d0e569",
+    "calendar-selected-today-light-ax3-rtl": "b36d2389dbeb0d3e599c94bd89c31c470a37e1906d83723641caf6271c989bd6",
+    "calendar-selected-today-light-default-ltr": "410c8ece22d5db2485c1b575055f3acd8ede863236aa5e80a8a4f1a8e6a16d84",
+    "calendar-selected-today-light-default-rtl": "05a61b127c071af6be283dcf46f3d6e10c2d82fde8898693980ef059bf119a0d"
   }
 }
