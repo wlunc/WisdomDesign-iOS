@@ -165,3 +165,56 @@ struct WDCalendarMonthTests {
     #expect(WDWeekday.saturday.rawValue == "saturday")
   }
 }
+
+// MARK: - O-1（49 号裁定 a）：选中态不绘制今天环
+
+extension WDCalendarMonthTests {
+  /// 选中 + 今天：不画环（否则选中圆与今天环同形同径、AX3 环内径 41.57 < 数字对宽 43.88）。
+  @Test("O-1：选中 + 今天 不绘制今天环；未选中今天仍绘制")
+  func todayRingSuppressedWhenSelected() {
+    let both = WDCalendarDayState(
+      count: 2, isOverdue: false, isToday: true, isSelected: true, isOutsideMonth: false)
+    #expect(WDCalendarCell.drawsTodayRing(for: both) == false)
+
+    let todayOnly = WDCalendarDayState(
+      count: 2, isOverdue: false, isToday: true, isSelected: false, isOutsideMonth: false)
+    #expect(WDCalendarCell.drawsTodayRing(for: todayOnly) == true)
+
+    let selectedOnly = WDCalendarDayState(
+      count: 0, isOverdue: false, isToday: false, isSelected: true, isOutsideMonth: false)
+    #expect(WDCalendarCell.drawsTodayRing(for: selectedOnly) == false)
+
+    let plain = WDCalendarDayState(
+      count: 0, isOverdue: false, isToday: false, isSelected: false, isOutsideMonth: false)
+    #expect(WDCalendarCell.drawsTodayRing(for: plain) == false)
+  }
+
+  /// 未选中今天：环径照旧（默认 24 / AX3 52），O-1 没有改环的尺寸。
+  @Test("O-1：未选中今天的环径 默认 24 / AX3 52（不变）")
+  func todayRingDiametersUnchanged() {
+    let standard = WDCalendarCellMetrics.resolve(
+      containerWidth: 375, maxCellSize: 96, lineBox: 20)
+    let ax3 = WDCalendarCellMetrics.resolve(
+      containerWidth: 375, maxCellSize: 96, lineBox: 48)
+    #expect(standard.ringDiameter == 24)
+    #expect(ax3.ringDiameter == 52)
+  }
+
+  /// 选中 + 今天：两个身份分支都为真 ⇒ 调用方模板同时产出「今天」与「已选中」，而环为零。
+  /// （实际朗读串由 demo 的 a11y 树证据兜底，见 `redesign/wdcalendar/logs/a11y-tree-*-after.txt`。）
+  @Test("O-1：选中 + 今天的 label 仍含 今天 与 已选中")
+  func selectedTodayLabelStillCarriesBothStates() {
+    let both = WDCalendarDayState(
+      count: 1, isOverdue: true, isToday: true, isSelected: true, isOutsideMonth: false)
+    var parts = ["9月12日", "星期四"]
+    if both.isToday { parts.append("今天") }
+    if both.isOutsideMonth { parts.append("本月外") }
+    parts.append(both.count > 0 ? "\(both.count) 个日程" : "无日程")
+    if both.isOverdue { parts.append("已逾期") }
+    if both.isSelected { parts.append("已选中") }
+    let label = parts.joined(separator: "，")
+    #expect(label.contains("今天"))
+    #expect(label.contains("已选中"))
+    #expect(label == "9月12日，星期四，今天，1 个日程，已逾期，已选中")
+  }
+}

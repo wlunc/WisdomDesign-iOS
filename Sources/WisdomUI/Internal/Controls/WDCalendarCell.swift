@@ -4,7 +4,7 @@ import SwiftUI
 ///
 /// 视觉口径（设计 39 §5）：
 /// - 选中：实心圆（`min(宽, 高) − 2 × space.1`）+ 配对前景；**不画标记点**；
-/// - 今天：描边环（环宽 `size.avatar.ring`、环径 `≥ size.icon.lg`，随行盒长）；选中时环改前景色；
+/// - 今天：描边环（环宽 `size.avatar.ring`、环径 `≥ size.icon.lg`，随行盒长）；**选中态不绘制环**（O-1，49 号裁定）；
 /// - 日期数字：`typography.subheadline` + 等宽数字；本月外 `text.tertiary`；
 /// - 标记行：贴底（底距 `space.1`）1–3 个点（`text.tertiary`）；逾期整行改方块（`status.danger`）。
 ///
@@ -31,9 +31,9 @@ struct WDCalendarCell: View {
     WDCalendarSelectionInk.color(colors: colors)
   }
 
-  /// 今天环颜色：选中时改前景色（否则品牌环画在品牌圆上不可见）。
+  /// 今天环颜色：固定品牌环 —— 选中态已经不画环（O-1），这里不再需要按选中态换色。
   private var ringColor: Color {
-    state.isSelected ? selectedInk : colors.textBrand
+    colors.textBrand
   }
 
   /// 数字颜色：未选中的本月外格弱化；选中格用配对前景。
@@ -77,10 +77,16 @@ struct WDCalendarCell: View {
     .accessibilityAddTraits(state.isSelected ? .isSelected : [])
   }
 
+  /// 是否绘制今天环（O-1 裁定 a）：**选中态不绘制** —— 选中圆与今天环同为大圆，
+  /// 装不下（iOS AX3 环内径 41.57 < 数字对宽 43.88）；今天身份改由选中态 + 读屏 label「今天」承担。
+  nonisolated static func drawsTodayRing(for state: WDCalendarDayState) -> Bool {
+    state.isToday && !state.isSelected
+  }
+
   /// 环槽 = 今天环（可选）+ 数字；数字始终居中于环槽，保证「环在数字外」且跨格子对齐。
   private var numberSlot: some View {
     ZStack {
-      if state.isToday {
+      if Self.drawsTodayRing(for: state) {
         Circle()
           .strokeBorder(ringColor, lineWidth: WDSize.avatarRing)
           .accessibilityHidden(true)
