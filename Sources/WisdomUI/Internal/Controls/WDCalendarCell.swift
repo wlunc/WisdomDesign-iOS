@@ -8,6 +8,7 @@ import SwiftUI
 /// - 日期数字：`typography.subheadline` + 等宽数字；本月外 `text.tertiary`；
 /// - 标记行：贴底（底距 `space.1`）1–3 个点（`text.tertiary`）；逾期整行改方块（`status.danger`）。
 ///
+/// 按下：缩放 0.97 / instant（`WDCalendarCellPressStyle`，与 WDButton 同口径）；Reduce Motion 取消缩放。
 /// 无障碍：整格是**一个**可聚焦元素（`Button` + 调用方给的 label + `selected` trait）；
 /// 装饰层（圆/环/点/方块）全部 `.accessibilityHidden(true)`，数量与逾期只进 label（设计 39 §10）。
 struct WDCalendarCell: View {
@@ -72,7 +73,7 @@ struct WDCalendarCell: View {
       .frame(maxWidth: .infinity, maxHeight: .infinity)
       .contentShape(Rectangle())
     }
-    .buttonStyle(.plain)
+    .buttonStyle(WDCalendarCellPressStyle())
     .accessibilityLabel(label)
     .accessibilityAddTraits(state.isSelected ? .isSelected : [])
   }

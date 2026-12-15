@@ -12,8 +12,9 @@ import SwiftUI
 /// - `today` / `weekStart` / `maxCellSize` 必填：库不读时钟、不按 locale 自算、不测量容器；
 /// - **库内零文案**：月份标题 / 星期符号 / 三个按钮标签 / 每格朗读模板全部由调用方给。
 ///
-/// **动效：本期 not-implemented**（设计 39 §9 的相邻月位移 / 非相邻交叉淡化 / 选中缩放 / 按下缩放 / Reduce Motion 均未实现，
-/// 组件当前零动画）。按规格 §9 的约定，实现批次不做动效时必须在文档标注并删掉对应验收；对应验收项见 T2.5 快照批次的口径。
+/// **动效**（设计 39 §9 / 56 号规格，全部取 `WDMotion` 令牌）：相邻月位移（fast，方向由 month 变化方向决定）、
+/// 非相邻（|Δ|>1）只交叉淡化、选中缩放（spring.snappy）、按下缩放（instant + press-scale 0.97）、
+/// Reduce Motion → 交叉淡化 reduced、无位移无缩放。纯逻辑在 `WDCalendarMonthMotion`（可单测），这里只做挂载。
 public struct WDCalendarMonth: View {
   @Binding private var month: WDMonth
   @Binding private var selection: WDCalendarDay?
@@ -36,6 +37,12 @@ public struct WDCalendarMonth: View {
   @Environment(\.wdAnnouncerText) private var announcer
   /// 读屏焦点（切月后交接给「同一天号 / 1 号」的格子；只在读屏运行时挂，见 `WDA11yRuntime`）。
   @AccessibilityFocusState private var focusedDay: WDCalendarDay?
+  /// 减弱动态（口径 ⑤）：为真时切月只交叉淡化、无位移无缩放。
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  /// 上一次 month（算切月方向/分支用；nil = 尚未切过月）。
+  @State private var previousMonth: WDMonth?
+  /// 选中缩放的一次性脉冲格（nil = 无脉冲；静止值恒为 1）。
+  @State private var pulsingDay: WDCalendarDay?
 
   /// 构造：冻结签名见 `docs/M7-SIGNATURE-FREEZE.md` §2（12 参数，顺序与契约 yaml 一致）。
   public init(
@@ -74,13 +81,25 @@ public struct WDCalendarMonth: View {
       header
       VStack(alignment: .leading, spacing: WDSpacing.s2) {
         weekdayHeader
-        grid
+        monthContent
       }
     }
     .accessibilityElement(children: .contain)
-    .onChange(of: month) { _, _ in
+    .onChange(of: month) { old, _ in
+      // 记录切月方向（下一个 body 里用 previousMonth → month 算分支）。
+      previousMonth = old
       // 切月播报：文本是调用方给的 `title`（库内零文案）。
       announcer?(title, .polite)
+    }
+    .onChange(of: selection) { old, new in
+      // 选中缩放只在「变为选中」触发（口径 ③）；Reduce Motion 下不缩放（口径 ⑤）。
+      guard !reduceMotion else {
+        pulsingDay = nil
+        return
+      }
+      guard let day = WDCalendarMonthMotion.selectionPulse(from: old, to: new) else { return }
+      pulsingDay = day
+      Task { await resetSelectionPulse(day) }
     }
   }
 
@@ -159,6 +178,27 @@ public struct WDCalendarMonth: View {
     WDCalendarCellMetrics.ringDiameter(lineBox: lineBox)
   }
 
+  /// 切月分支（口径 ①②）：由 previousMonth → month 的变化方向决定。
+  private var monthBranch: WDCalendarMonthMotion.MonthBranch {
+    guard let previousMonth else { return .none }
+    return WDCalendarMonthMotion.branch(from: previousMonth, to: month)
+  }
+
+  /// 网格容器：以 month 为 key —— 切入/切出各取方向；初始挂载不带动画（口径 ⑧）。
+  private var monthContent: some View {
+    grid
+      .id(month)
+      .transition(WDCalendarMonthMotion.transition(for: monthBranch, reduceMotion: reduceMotion))
+      .animation(WDCalendarMonthMotion.monthAnimation(reduceMotion: reduceMotion), value: month)
+  }
+
+  /// 选中缩放回落（脉冲结束后把 pulsingDay 清掉；静止值恒为 1）。
+  private func resetSelectionPulse(_ day: WDCalendarDay) async {
+    try? await Task.sleep(for: .seconds(WDCalendarMonthMotion.selectionPulseReset))
+    guard !Task.isCancelled, pulsingDay == day else { return }
+    pulsingDay = nil
+  }
+
   private var grid: some View {
     WDCalendarGridLayout(maxCellSize: maxCellSize, lineBox: lineBox) {
       ForEach(slots, id: \.self) { day in
@@ -170,7 +210,7 @@ public struct WDCalendarMonth: View {
   private func cell(_ day: WDCalendarDay) -> some View {
     let state = WDCalendarMonthGrid.dayState(
       day: day, month: month, marks: marks, today: today, selection: selection)
-    return WDCalendarCell(
+    let cell = WDCalendarCell(
       day: day,
       state: state,
       visibleDotCount: WDCalendarMonthGrid.visibleDotCount(for: marks[day]),
@@ -179,6 +219,16 @@ public struct WDCalendarMonth: View {
       onTap: { tap(day) }
     )
     .wdAccessibilityFocused($focusedDay, equals: day)
+    // 选中脉冲：**只在脉冲期间**挂 scaleEffect —— 静止时不能挂 scaleEffect(1)（会改抗锯齿、漂基线）。
+    return Group {
+      if pulsingDay == day {
+        cell
+          .scaleEffect(WDCalendarMonthMotion.selectionPulseScale)
+          .animation(WDMotion.Spring.snappy, value: pulsingDay)
+      } else {
+        cell
+      }
+    }
   }
 
   // MARK: - 交互（写入顺序由 WDCalendarMonthGrid 单点决定）
