@@ -82,18 +82,21 @@ enum WDCalendarMonthMotion {
     }
   }
 
-  /// 选中缩放触发条件：**只在某格「从非选中变为选中」时**触发。
+  /// 选中入场触发条件：**只在某格「从非选中变为选中」时**触发（58 号 R-1：入場弹入，不再是脉冲）。
   ///
   /// 旧格（变为未选中）不缩放；同格重复点不触发；切月后 selection 保留但未换格也不触发。
-  static func selectionPulse(from old: WDCalendarDay?, to new: WDCalendarDay?) -> WDCalendarDay? {
+  static func selectionEntry(from old: WDCalendarDay?, to new: WDCalendarDay?) -> WDCalendarDay? {
     guard let new, new != old else { return nil }
     return new
   }
 
-  /// 选中缩放幅度（设计 39 §9 的选中反馈；静止值恒为 1）。
-  static let selectionPulseScale: CGFloat = 1.05  // wd-structure-check:disable R7 — 设计 39 §9 选中缩放
-  /// 选中缩放回落到 1.0 的等待（取令牌 `motion.duration.slower`）。
-  static let selectionPulseReset: Double = WDMotion.Duration.slower
+  /// 选中入场的起点缩放（R-1 统一口径：**0.9 → 1.0** 入场弹入，与 Android 一致）。
+  ///
+  /// 为什么不是 1.05 的脉冲：1.05 会超出静态选中圆（AX3 49.57 → 52.05，距单元边仅 0.76pt；
+  /// Android 2.0 44 → 46.2 距 48 仅 0.9pt），且 0.5s 回落会造出「非静态」时段；语义是入场不是脉冲。
+  static let selectionEntryStartScale: CGFloat = 0.9  // wd-structure-check:disable R7 — R-1 入场起点
+  /// 入场动画结束后清掉变换的等待（spring response 0.28，取 `motion.duration.slower` 兜底）。
+  static let selectionEntrySettle: Double = WDMotion.Duration.slower
 
   /// 按下缩放（`motion.component.press-scale` = 0.97，与 `WDButton` / `WDTabBar` 同口径）；Reduce Motion → 不缩放。
   static let pressScale: CGFloat = 0.97  // wd-structure-check:disable R7 — 设计 39 §9 按下缩放

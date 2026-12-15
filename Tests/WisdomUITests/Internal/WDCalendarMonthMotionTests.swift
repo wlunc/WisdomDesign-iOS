@@ -73,16 +73,24 @@ struct WDCalendarMonthMotionTests {
     #expect(WDCalendarMonthMotion.pressScale(reduceMotion: true) == 1)
   }
 
-  // MARK: 选中触发条件
+  // MARK: 选中入场（58 号 R-1：0.9 → 1.0）
 
-  @Test("选中缩放：只在「变为选中」触发；旧格/同格/取消选中都不触发")
-  func selectionPulseTrigger() {
+  @Test("选中入场：只在「变为选中」触发；旧格/同格/取消选中都不触发")
+  func selectionEntryTrigger() {
     let a = WDCalendarDay(year: 2024, month: 9, day: 12)
     let b = WDCalendarDay(year: 2024, month: 9, day: 13)
-    #expect(WDCalendarMonthMotion.selectionPulse(from: nil, to: a) == a)
-    #expect(WDCalendarMonthMotion.selectionPulse(from: b, to: a) == a)
-    #expect(WDCalendarMonthMotion.selectionPulse(from: a, to: a) == nil)
-    #expect(WDCalendarMonthMotion.selectionPulse(from: a, to: nil) == nil)
-    #expect(WDCalendarMonthMotion.selectionPulse(from: nil, to: nil) == nil)
+    #expect(WDCalendarMonthMotion.selectionEntry(from: nil, to: a) == a)
+    #expect(WDCalendarMonthMotion.selectionEntry(from: b, to: a) == a)
+    #expect(WDCalendarMonthMotion.selectionEntry(from: a, to: a) == nil)
+    #expect(WDCalendarMonthMotion.selectionEntry(from: a, to: nil) == nil)
+    #expect(WDCalendarMonthMotion.selectionEntry(from: nil, to: nil) == nil)
+  }
+
+  @Test("选中入场：起点 0.9、终点 1.0（与 Android 同口径，不再是 1.05 脉冲）")
+  func selectionEntryScaleIsNineToTen() {
+    #expect(WDCalendarMonthMotion.selectionEntryStartScale == 0.9)
+    // 终点是 1.0：没有独立的「脉冲幅度」常量，入场只会从 0.9 弹回 1.0。
+    #expect(WDCalendarMonthMotion.selectionEntryStartScale < 1)
+    #expect(WDCalendarMonthMotion.selectionEntrySettle == WDMotion.Duration.slower)
   }
 }

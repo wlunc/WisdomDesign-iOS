@@ -13,7 +13,7 @@ import SwiftUI
 /// - **库内零文案**：月份标题 / 星期符号 / 三个按钮标签 / 每格朗读模板全部由调用方给。
 ///
 /// **动效**（设计 39 §9 / 56 号规格，全部取 `WDMotion` 令牌）：相邻月位移（fast，方向由 month 变化方向决定）、
-/// 非相邻（|Δ|>1）只交叉淡化、选中缩放（spring.snappy）、按下缩放（instant + press-scale 0.97）、
+/// 非相邻（|Δ|>1）只交叉淡化、选中入场（0.9 → 1.0，spring.snappy）、按下缩放（instant + press-scale 0.97）、
 /// Reduce Motion → 交叉淡化 reduced、无位移无缩放。纯逻辑在 `WDCalendarMonthMotion`（可单测），这里只做挂载。
 public struct WDCalendarMonth: View {
   @Binding private var month: WDMonth
@@ -41,8 +41,10 @@ public struct WDCalendarMonth: View {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   /// 上一次 month（算切月方向/分支用；nil = 尚未切过月）。
   @State private var previousMonth: WDMonth?
-  /// 选中缩放的一次性脉冲格（nil = 无脉冲；静止值恒为 1）。
-  @State private var pulsingDay: WDCalendarDay?
+  /// 正在做「入场弹入」的格（nil = 无入场；静止时不挂任何变换）。
+  @State private var enteringDay: WDCalendarDay?
+  /// 入场起点缩放（0.9 → 1.0，spring.snappy）。
+  @State private var entryScale: CGFloat = 1
 
   /// 构造：冻结签名见 `docs/M7-SIGNATURE-FREEZE.md` §2（12 参数，顺序与契约 yaml 一致）。
   public init(
@@ -92,14 +94,18 @@ public struct WDCalendarMonth: View {
       announcer?(title, .polite)
     }
     .onChange(of: selection) { old, new in
-      // 选中缩放只在「变为选中」触发（口径 ③）；Reduce Motion 下不缩放（口径 ⑤）。
-      guard !reduceMotion else {
-        pulsingDay = nil
+      // 选中入场只在「变为选中」触发（口径 ③）；Reduce Motion 下跳过（口径 ⑤）。
+      guard !reduceMotion,
+        let day = WDCalendarMonthMotion.selectionEntry(from: old, to: new)
+      else {
+        enteringDay = nil
+        entryScale = 1
         return
       }
-      guard let day = WDCalendarMonthMotion.selectionPulse(from: old, to: new) else { return }
-      pulsingDay = day
-      Task { await resetSelectionPulse(day) }
+      // 0.9 → 1.0：先无动画落到起点（同一事务里落在首帧），再 spring 弹到 1.0（R-1 口径）。
+      enteringDay = day
+      entryScale = WDCalendarMonthMotion.selectionEntryStartScale
+      Task { await playSelectionEntry(day) }
     }
   }
 
@@ -192,11 +198,14 @@ public struct WDCalendarMonth: View {
       .animation(WDCalendarMonthMotion.monthAnimation(reduceMotion: reduceMotion), value: month)
   }
 
-  /// 选中缩放回落（脉冲结束后把 pulsingDay 清掉；静止值恒为 1）。
-  private func resetSelectionPulse(_ day: WDCalendarDay) async {
-    try? await Task.sleep(for: .seconds(WDCalendarMonthMotion.selectionPulseReset))
-    guard !Task.isCancelled, pulsingDay == day else { return }
-    pulsingDay = nil
+  /// 选中入场：从 0.9 spring 弹到 1.0，动画结束后清掉变换（静止渲染不挂任何仿射变换）。
+  private func playSelectionEntry(_ day: WDCalendarDay) async {
+    await Task.yield()
+    withAnimation(WDMotion.Spring.snappy) { entryScale = 1 }
+    try? await Task.sleep(for: .seconds(WDCalendarMonthMotion.selectionEntrySettle))
+    guard !Task.isCancelled, enteringDay == day else { return }
+    enteringDay = nil
+    entryScale = 1
   }
 
   private var grid: some View {
@@ -221,10 +230,9 @@ public struct WDCalendarMonth: View {
     .wdAccessibilityFocused($focusedDay, equals: day)
     // 选中脉冲：**只在脉冲期间**挂 scaleEffect —— 静止时不能挂 scaleEffect(1)（会改抗锯齿、漂基线）。
     return Group {
-      if pulsingDay == day {
+      if enteringDay == day {
         cell
-          .scaleEffect(WDCalendarMonthMotion.selectionPulseScale)
-          .animation(WDMotion.Spring.snappy, value: pulsingDay)
+          .scaleEffect(entryScale)
       } else {
         cell
       }
