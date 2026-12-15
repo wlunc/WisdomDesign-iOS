@@ -138,11 +138,15 @@ public struct WDCalendarMonth: View {
       flip(by: delta)
     }
     .accessibilityRepresentation {
+      // label 里**不能**放 `Text`：审计的 text-clipped 规则会把 44×44 按钮里的 Text 判成
+      // 「大字号下可能被截断」（t138 实测 `compact=Text clipped`，t105 的写法复现）。
+      // 改用无文本的占位内容 + `.accessibilityLabel`：树里仍是「一个 Button、label = 调用方文本」。
       Button {
         flip(by: delta)
       } label: {
-        label
+        Color.clear
       }
+      .accessibilityLabel(label)
     }
   }
 
