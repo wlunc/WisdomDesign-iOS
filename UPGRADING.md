@@ -4,6 +4,22 @@
 > 每条按 **症状 → 改法 → 验证** 三段写；设计语义与令牌值不在这里（以 skill 包与 `docs/SPEC.md` 为准）。
 > 版本台账与逐版本变更见 [CHANGELOG.md](CHANGELOG.md)；兼容性判定规则见 `docs/SPEC.md` §2.9。
 
+## 0.2.3（2026-12-16）
+
+适用：从 `0.2.2` 升级到 `0.2.3`。**无源级 breaking**。
+
+### 1. 新增 WDCalendarMonth（可选采用）
+
+症状：需要月历浏览 + 受控选中 + 每日标记的页面。改法：`import WisdomUI` 后使用 `WDCalendarMonth` 与值类型（`WDMonth` / `WDCalendarDay` / `WDCalendarMarks` / `WDCalendarDayState` / `WDWeekday`）；13 参数签名见 `docs/M7-SIGNATURE-FREEZE.md`。验证：编译并渲染 6 行网格，读屏每格完整日期。
+
+### 2. 品牌实底前景与选中态观感变化（无需改代码）
+
+症状：WDDatePicker 选中日、WDIconButton.filled、WDTabBarAccessory、WDCalendarMonth 选中日、WDCheckbox 选中态、WDButton.filled / WDFAB 的观感与之前不同。改法：无（库内已统一：实心 brand 底 → `text.on-brand`；渐变底 → `text.on-fill`；Checkbox 选中底改实心 brand）。验证：深色端选中日前景对比度 8.94:1（旧 1.97）、浅色 4.86:1；快照基线见本仓。
+
+### 3. 语义色槽位 32 → 33（自定义主题时）
+
+症状：自建 `WDColorValues` / 覆盖 `WDColorOverrides` 时新增 `text.on-brand`。改法：无需改动（新字段默认值已就位）；若你穷举了 `WDColorSlot` 的 case，需要补 `textOnBrand`。验证：`WDColorSlot.allCases.count == 33`。
+
 ## 0.2.2（2026-12-12）
 
 适用：从 `0.2.1` 升级到 `0.2.2`。**无源级 breaking**，无需改代码。

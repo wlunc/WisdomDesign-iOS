@@ -7,20 +7,43 @@
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-16
+
+**兼容性**：**无源级 breaking**（纯新增公开 API + 视觉/前景修正；新字段均带默认值）。
+
 ### Added
 
-- **`WDCalendarMonth`（第 39 个语义组件）+ 6 个值类型（2026-12-13，M2）**：13 个参数
+- **`WDCalendarMonth`（第 39 个语义组件）+ 6 个值类型**：13 个参数
   （契约 `contracts/WDCalendarMonth.yaml`；含契约变更单 D-2 的可选 `todayButtonTitle: Text? = nil`，nil 时可见文案回落读屏名），
   月历浏览 + 受控选中 + 每日标记 + 固定 6 行。
   - **公开 API**（纯追加、零删除）：`WDCalendarMonth`、`WDMonth`、`WDCalendarDay`、`WDCalendarMark`、
-    `WDCalendarMarks`、`WDCalendarDayState`、`WDWeekday`；`api/WisdomUI.api.json` 按 `dump-api.sh --update` 显式更新
-    （symbols **1476 → 1533**，+57 条）。
-  - **API 卡**：85 → **92** 张（7 张新卡）；provider 重钉到 M2 api（`0dd43793…` / 1533 symbol entries），
-    `snapshot.status` 由 stale 转 current（卡片基线前移的必然结果）。
-    **残留**：跨仓 `wisdomdesign/ai/skill/m0/baseline.json` 仍是 0.2.0，`provider.source.commit/contentHash`
-    只能继续声明 0.2.0，待流水线重钉（见 `ai/skill-provider/SNAPSHOT.md` §4-1）。
-  - **【未验证】** M2 之后未重跑 consumer build / 最小 typecheck / UI 矩阵 / 真机 / VoiceOver；
-    动效按规格 §9 **本批未实现**（组件零动画，待设计侧在规格标注 not-implemented）。
+    `WDCalendarMarks`、`WDCalendarDayState`、`WDWeekday`；`api/WisdomUI.api.json` 显式更新（symbols 1476 → **1537**）。
+  - **API 卡**：85 → **92** 张（7 张新卡）；provider 重钉到内容提交 A‴（api `a26cb5d0…` / 1537 symbols），
+    `snapshot.status = current`，跨仓 `baseline.json` 已重钉到同一内容提交。
+  - **动效**（#39 §9）：相邻月 ±1 横向位移（`motion.duration.fast` 160ms，方向由 month 变化方向决定）、
+    非相邻交叉淡化、选中 0.9→1.0 入场（`motion.spring.snappy`）、按下 0.97（instant 100ms）、
+    Reduce Motion 改为 150ms 淡化且无位移无缩放；标记出现不播动画；中间帧不做基线。
+  - **【未验证】** 真机 / VoiceOver 人工朗读 / 横屏 / 真机 Reduce Motion 未验证；快照与机器门证据见
+    `../redesign/wdcalendar/06-acceptance-report.md`。
+- **语义色 U12 32 → 33：`text.on-brand`**（浅 `#FFFFFF` 4.86:1 / 深 `#0A1B24` 8.94:1）；`WDColorValues` / `WDColorOverrides` 新增字段（默认值）、`WDColorSlot` 33 项。
+- **iOS demo 目录 37 → 39 件**：新增 `WDCalendarMonth` 与 `WDStatusSelector` 的交互预览。
+
+### Changed
+
+- **品牌实底前景统一为 `text.on-brand`**：WDDatePicker 选中日、WDIconButton.filled、WDTabBarAccessory、WDCalendarMonth 选中日；
+  删除按 `colorScheme` / 亮度择一的逻辑（浅 4.86 / 深 8.94）。
+- **按面积分层填充**：小面积选中件实心 brand（WDCheckbox 选中底、图标按钮等）+ on-brand；大面按钮 / FAB 用 `gradient.fill` + `text.on-fill`。
+- **`WDCheckbox` 选中态**：底由 `gradient.mid` 改实心 `text.brand`，勾 `text.on-brand`。
+
+### Fixed
+
+- **WDDatePicker 深色端选中日前景 1.97:1 → 8.94:1**（改用 `text.on-brand`）。
+- **切月按钮无障碍**：`accessibilityRepresentation` 改为单元素（无 `Back`/`Forward` 子节点，也无被审计判 `Text clipped` 的文本节点）。
+- **快照基线**：锁定录制设备（iPhone 17 / iOS 26.5）消除设备假红；重录 128 张历史漂移基线，补 8 张 selected-today 基线。
+
+### Breaking
+
+无源级 breaking；升级无需改代码。
 
 ## [0.2.2] - 2026-12-12
 
@@ -687,9 +710,9 @@
 | 层 | 值 | 来源 |
 | --- | --- | --- |
 | 令牌数据 | `1.1.0`（sha12 `e13e40ce8d8d`） | `../wisdomdesign/dist/tokens.manifest.json` |
-| 契约 | `39` 个 YAML（38 语义组件 + 18-A 行变体） | `../wisdomdesign/contracts/` |
-| 库 | `0.2.2`（tag `0.2.2`） | 本仓 SPM tag |
-| iOS API 基线 | `1474` 符号 | `api/WisdomUI.api.json` |
+| 契约 | `40` 个 YAML（39 语义组件 + 18-A 行变体） | `../wisdomdesign/contracts/` |
+| 库 | `0.2.3`（tag `0.2.3`） | 本仓 SPM tag |
+| iOS API 基线 | `1537` 符号 | `api/WisdomUI.api.json` |
 
 ## 发布 checklist（逐条可勾；口径 = `docs/DEV-PLAN.md` §10）
 
