@@ -57,11 +57,9 @@ public struct WDButton<Label: View>: View {
     self.trailingIcon = trailingIcon
     self.action = action
     self.label = label()
-    #if DEBUG
-      if isLoading && loadingAccessibilityText == nil {
-        assertionFailure("WDButton loading requires loadingAccessibilityText")
-      }
-    #endif
+    if isLoading && loadingAccessibilityText == nil {
+      WDLog.warning("WDButton loading requires loadingAccessibilityText")
+    }
   }
 
   /// 真 `Button`（pressed 的唯一来源）；加载态忽略 `action` 但不改 `isEnabled`（U6 派生②）。

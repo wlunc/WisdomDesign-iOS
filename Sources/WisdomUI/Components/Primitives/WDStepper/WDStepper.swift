@@ -73,7 +73,9 @@ public struct WDStepper: View {
       }
     }
     .onAppear {
-      assert(step >= 1, "WDStepper step 必须 ≥ 1")
+      if step < 1 {
+        WDLog.warning("WDStepper step 必须 ≥ 1")
+      }
     }
   }
 

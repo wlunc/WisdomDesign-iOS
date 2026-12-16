@@ -205,7 +205,9 @@ public struct WDDatePicker: View {
     onClear: (@MainActor @Sendable () -> Void)? = nil,
     mode: WDDatePickerMode = .date
   ) {
-    assert(mode != .time, Self.rangeTimeModeAssertionMessage)
+    if mode == .time {
+      WDLog.warning(Self.rangeTimeModeAssertionMessage)
+    }
     self._date = .constant(nil)
     self._range = range
     self.label = label
@@ -902,7 +904,7 @@ public struct WDDatePicker: View {
   /// 百分数换算的分母。
   private static let percentScale: CGFloat = 100  // wd-structure-check:disable R7 — 百分数
   /// 范围重载收到 `.time` 时的 Debug 断言串（仅开发者可见，不渲染、不朗读）。
-  private static let rangeTimeModeAssertionMessage =  // wd-structure-check:disable R15 — Debug 断言文本
+  private static let rangeTimeModeAssertionMessage =  // wd-structure-check:disable R15 — Debug 日志文本
     "datePicker range initializer does not support time mode"
 }
 

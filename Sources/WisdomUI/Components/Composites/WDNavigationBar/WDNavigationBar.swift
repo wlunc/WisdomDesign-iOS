@@ -111,7 +111,9 @@ public struct WDNavigationBar: View {
     .overlay(alignment: .bottom) { bottomHairline }
     .accessibilityElement(children: .contain)
     .onAppear {
-      assert(actions.count <= Self.maxActions, "WDNavigationBar 右侧最多 2 个动作（设计 33 §6）")
+      if actions.count > Self.maxActions {
+        WDLog.warning("WDNavigationBar 右侧最多 2 个动作（设计 33 §6）")
+      }
     }
   }
 

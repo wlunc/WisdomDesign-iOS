@@ -111,10 +111,9 @@ public struct WDSegmentedControl: View {
     .onKeyPress(.rightArrow) { handleArrow(visualStep: 1) }
     .accessibilityElement(children: .contain)
     .onAppear {
-      assert(
-        (Self.minSegments...Self.maxSegments).contains(items.count),
-        "WDSegmentedControl 段数须为 2–5（设计 21 §4）"
-      )
+      if !(Self.minSegments...Self.maxSegments).contains(items.count) {
+        WDLog.warning("WDSegmentedControl 段数须为 2–5（设计 21 §4）")
+      }
     }
   }
 

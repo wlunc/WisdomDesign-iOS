@@ -4,6 +4,17 @@
 > 每条按 **症状 → 改法 → 验证** 三段写；设计语义与令牌值不在这里（以 skill 包与 `docs/SPEC.md` 为准）。
 > 版本台账与逐版本变更见 [CHANGELOG.md](CHANGELOG.md)；兼容性判定规则见 `docs/SPEC.md` §2.9。
 
+## 0.2.2（2026-12-12）
+
+适用：从 `0.2.1` 升级到 `0.2.2`。**无源级 breaking**，无需改代码。
+
+### 1. 断言改为 DEBUG 诊断日志（无需动作）
+
+- **症状**：无。此前空集合、越界参数等契约违例在 debug 下 `assert` 崩溃；现在改为一条诊断日志，不再中断。
+- **改法**：无需改代码。若 CI 依赖「debug 崩溃」拦截参数错误，改为查调试日志
+  （`subsystem = io.github.wlunc.wisdom`、`category = diagnostics`）。
+- **验证**：release 构建无日志输出；debug 下构造一个项目数越界的 `WDTabBar` 可见一条 warning。
+
 ## 0.2.1（2026-12-06）
 
 适用：从 `0.2.0` 升级到 `0.2.1`。**无源级 breaking**，无需改代码。

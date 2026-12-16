@@ -93,7 +93,9 @@ struct WDActionSheetPanel: View {
     .padding(.top, WDSpacing.s5)
     .padding(.bottom, WDSpacing.s3)
     .onAppear {
-      assert(!items.isEmpty, "WDActionSheet items 不能为空（设计 27 §4）")
+      if items.isEmpty {
+        WDLog.warning("WDActionSheet items 不能为空（设计 27 §4）")
+      }
     }
   }
 
