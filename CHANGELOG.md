@@ -7,6 +7,18 @@
 
 ## [Unreleased]
 
+## [0.2.5] - 2026-12-18
+
+**兼容性**：**无源级 breaking**（仅修正 `WDDatePicker` 内部网格身份；公开签名、符号快照零变化，升级无需改代码）。
+
+### Fixed
+
+- **`WDDatePicker` 展开月历弹层时 SwiftUI 报 `LazyVGridLayout` 重复 ID**：前置补位与尾随补位两个
+  `ForEach` 都从 `0` 开始编号，前后补位同时存在时（例如 2026-12 前置 2、尾补 9）ID `0`、`1` 各被多个
+  子视图复用，运行时输出 `the ID ... is used by multiple child views, this will give undefined results`。
+  网格改为单个 `ForEach` 遍历统一的 `WDDatePickerGridSlot`（补位连续编号 + 日期值），42 个格子身份
+  互不重复；新增回归测试断言 2026-12 网格 42 个 ID 全部唯一。
+
 ## [0.2.4] - 2026-12-18
 
 **兼容性**：**无源级 breaking**（仅修正内部绘制几何与快照；公开签名、符号快照零变化，升级无需改代码）。
@@ -723,7 +735,7 @@
 | --- | --- | --- |
 | 令牌数据 | `1.1.0`（sha12 `e13e40ce8d8d`） | `../wisdomdesign/dist/tokens.manifest.json` |
 | 契约 | `40` 个 YAML（39 语义组件 + 18-A 行变体） | `../wisdomdesign/contracts/` |
-| 库 | `0.2.4`（tag `0.2.4`） | 本仓 SPM tag |
+| 库 | `0.2.5`（tag `0.2.5`） | 本仓 SPM tag |
 | iOS API 基线 | `1537` 符号 | `api/WisdomUI.api.json` |
 
 ## 发布 checklist（逐条可勾；口径 = `docs/DEV-PLAN.md` §10）

@@ -10,7 +10,7 @@
 | 项 | 值 |
 | --- | --- |
 | 内容提交 A‴ | **`aa5b89e94abc0de905c0ffd2b810f72053dba557`**（clean；A′ 内容 + t64 的 `text.on-brand` 33 槽位与 api 1537 + 生成器 pin 前移） |
-| metadata 提交 | B = `4dfefb5`、B′ = `32baaec`、B‴ = 本文件所在提交（分支 `main`，随 `0.2.4` release commit 更新；`libraryVersion 0.2.4`）；metadata-only，不入 trackedContentHash |
+| metadata 提交 | B = `4dfefb5`、B′ = `32baaec`、B‴ = 本文件所在提交（分支 `main`，随 `0.2.5` release commit 更新；`libraryVersion 0.2.5`）；metadata-only，不入 trackedContentHash |
 | 真实 API dump（工作树） | `api/WisdomUI.api.json` sha256 `a26cb5d0…540681` = **1537 symbol entries**（`Scripts/dump-api.sh` 复跑零 diff，symbols=1537） |
 | 卡片 | **92 张** = 原 85 + 7（`WDCalendarMonth` + 6 个值类型；`WDCalendarTodayButtonLabels` 是 internal，无卡） |
 | 卡片覆盖 | **38/39** catalog 组件（`WDAssigneePicker` 仍 spec-only）；foundationEntryPoints = 11 |
@@ -50,7 +50,7 @@ Scripts/dump-api.sh     # → 与基线零 diff（symbols=1537）；未提交时
 
 1. **跨仓 baseline 已重钉到 A‴（2026-12-13，t69 + 本提交 B‴）**：`wisdomdesign/ai/skill/m0/baseline.json` 的 iOS 段 = commit **A‴ `aa5b89e…`** / `trackedContentHash b790b47a…` / `apiSnapshotSha256 a26cb5d0…`（1537）；本仓 `provider.source.commit/contentHash` 同步为 A‴ / `b790b47a…`，`verification.snapshot.baselineCommit` 与 `SOURCES.baseline.iosCommit` 也是 A‴。**两个字段描述同一棵树**（A‴ 的内容；metadata-only 提交被排除在 hash 外）。`currentRepoHead` = A‴（内容提交），`currentTagNote` 明确写「HEAD 可能是其后的 metadata-only 提交」，不再绑定某个 HEAD sha。
 2. **卡片 symbol 长度上限（api-card.schema.json）**：`WDCalendarMonth` 的 13 参数 init 路径约 226 字符（schema `symbol.maxLength = 200`）⇒ `WDCalendarMonth.main` 卡锚在**类型符号** `WDCalendarMonth` 上，init 的逐字 decl 只存在于 api 快照与冻结档 §2。若要卡内直接给 init 签名，需放宽 schema 上限（跨仓）。
-3. **tag / 打包时序**：`0.2.4` 为当前发布 tag（上一版 `0.2.3` 在 `56f4f11`）。`manifest.js#assertProviderTagAlignment` 判 HEAD 上的 tag；`libraryVersion` 为 `0.2.4`，与 tag 对齐（tag 只增不改）。
+3. **tag / 打包时序**：`0.2.5` 为当前发布 tag（上一版 `0.2.4` 在 `317ce8a`）。`manifest.js#assertProviderTagAlignment` 判 HEAD 上的 tag；`libraryVersion` 为 `0.2.5`，与 tag 对齐（tag 只增不改）。
 4. **动效 not-implemented**：组件按规格 §9 本批未实现动效（相邻月位移 / 非相邻交叉淡化 / 选中缩放 / 按下缩放 / Reduce Motion），组件当前零动画；规格侧需 design-lead 补 not-implemented 标记。
 5. **`CI-INTEGRATION.md` 是提交 A 的文件**：其历史行按当时事实保留；当前状态以本文件与 `verification.json#/snapshot` 为准。
 
