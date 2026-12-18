@@ -48,12 +48,11 @@ struct WDCalendarCell: View {
     Button(action: onTap) {
       ZStack {
         if state.isSelected {
-          // 圆形底 = min(单元宽, 单元高) − 2 × space.1。
-          // padding 会得到非正方形 proposal（AX 起单元高 > 宽），必须 aspectRatio(.fit) 才是**圆**而不是椭圆。
-          Circle()
+          // 选中底与日期数字共用环槽中心：圆径 = min(单元宽, 单元高) − 2 × space.1。
+          // 不能按整格居中 —— 宽度主导时环槽由上内距下压，高度主导时环槽又贴近顶部，
+          // 整格中心只在 cellH == ring + 4 × space.1 + 2 × markRowHeight 时才与环槽中心重合。
+          WDCalendarSelectionDisc(ringDiameter: ringDiameter)
             .fill(colors.textBrand)
-            .aspectRatio(1, contentMode: .fit)
-            .padding(WDSpacing.s1)
             .accessibilityHidden(true)
         }
         // R-1 B-refined 的竖直栈：上内距（宽度主导时吸收余量）· 环槽 · 间隙 space.1 · 标记行 · 下内距 space.1。
@@ -130,5 +129,28 @@ struct WDCalendarCell: View {
         }
       }
     }
+  }
+}
+
+/// 选中底：在整格坐标里按环槽中心画实心圆（直径 `min(宽, 高) − 2 × space.1`）。
+///
+/// 用 Shape 直接依据单元 proposal 的 rect 求几何，不让 ZStack 把圆按整格居中；
+/// 也不引入 GeometryReader / onGeometryChange。圆径保持视觉口径不变、不做裁剪：
+/// 宽度主导的默认字号下圆心在格心之下，圆底可略越出单元底，落在下一行顶部的留白区。
+private struct WDCalendarSelectionDisc: Shape {
+  /// 今天环直径（与数字环槽共用）。
+  let ringDiameter: CGFloat
+
+  func path(in rect: CGRect) -> Path {
+    let metrics = WDCalendarCellMetrics(
+      width: rect.width, height: rect.height, ringDiameter: ringDiameter)
+    let diameter = metrics.selectedCircleDiameter
+    return Path(
+      ellipseIn: CGRect(
+        x: rect.midX - diameter / 2,
+        y: rect.minY + metrics.ringSlotCenterY - diameter / 2,
+        width: diameter,
+        height: diameter
+      ))
   }
 }

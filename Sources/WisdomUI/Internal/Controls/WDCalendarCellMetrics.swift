@@ -32,6 +32,21 @@ struct WDCalendarCellMetrics: Equatable, Sendable {
   /// 网格总高 = 6 × 单元高。
   var gridHeight: CGFloat { height * CGFloat(Self.rows) }
 
+  /// 数字环槽（今天环 / 日期数字共用的槽）中心距单元顶部的距离。
+  ///
+  /// 竖直栈：上内距（吸收余量）· 环槽 · 间隙 space.1 · 标记行 · 下内距 space.1。
+  /// 环槽下沿到单元底恒为 `2 × space.1 + 标记行高`，因此环槽中心从底部反推，
+  /// 不随宽度主导 / 高度主导切换而漂移；选中圆也必须跟随这个中心，不能按整格居中。
+  var ringSlotCenterY: CGFloat {
+    height - ringDiameter / 2 - WDSpacing.s1 - WDSpacing.s1 - Self.markRowHeight
+  }
+
+  /// 选中实心圆直径 = `min(单元宽, 单元高) − 2 × space.1`（视觉口径，不随状态改变）。
+  /// 退化输入（宽 / 高小于 2 × space.1）夹到 0，不产生负直径。
+  var selectedCircleDiameter: CGFloat {
+    max(0, min(width, height) - WDSpacing.s1 - WDSpacing.s1)
+  }
+
   /// 今天环直径 = `max(size.icon.lg, 数字行盒 + 2 × space.1)`（环随行盒长，最小 24）。
   static func ringDiameter(lineBox: CGFloat) -> CGFloat {
     max(WDSize.iconLg, lineBox + WDSpacing.s1 + WDSpacing.s1)
