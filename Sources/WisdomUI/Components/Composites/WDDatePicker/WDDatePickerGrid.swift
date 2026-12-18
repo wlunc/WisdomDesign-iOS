@@ -1,5 +1,17 @@
 import Foundation
 
+/// 日网格单元的稳定身份。
+///
+/// 前置补位与尾随补位共用纯整数编号时，两侧会从 0 重新编号而撞号；
+/// SwiftUI 的 `LazyVGridLayout` 会报「ID is used by multiple child views」。
+/// 把补位与日期包进同一个枚举，保证 42 个格子的 ID 互不重复。
+enum WDDatePickerGridSlot: Hashable, Sendable {
+  /// 补位格（前置与尾随共用一条连续编号）。
+  case blank(Int)
+  /// 当月日期格。
+  case day(Date)
+}
+
 /// 月历网格的方向键步进（设计 23 §8/§10：←/→ 前后一天，↑/↓ 前后一周）。
 enum WDDatePickerGridStep: Sendable, Equatable {
   /// ← 前一天。
@@ -108,5 +120,28 @@ enum WDDatePickerGrid {
   static func trailingBlanks(leadingBlanks: Int, dayCount: Int, rowCapacity: Int) -> Int {
     let slots = max(0, leadingBlanks) + max(0, dayCount)
     return max(0, max(0, rowCapacity) * weekLength - slots)
+  }
+
+  /// 组装固定 42 格的日网格身份序列：前置补位 → 当月日期 → 尾随补位。
+  ///
+  /// 补位格用**同一条连续编号**（前置 `0..<leading`，尾随 `leading..<leading+trailing`），
+  /// 日期格用 `.day(Date)`；任何两格的 ID 都不相等。
+  static func slots(monthDays: [Date], leadingBlanks: Int, trailingBlanks: Int)
+    -> [WDDatePickerGridSlot]
+  {
+    let leading = max(0, leadingBlanks)
+    let trailing = max(0, trailingBlanks)
+    var slots: [WDDatePickerGridSlot] = []
+    slots.reserveCapacity(leading + monthDays.count + trailing)
+    for index in 0..<leading {
+      slots.append(.blank(index))
+    }
+    for day in monthDays {
+      slots.append(.day(day))
+    }
+    for index in leading..<(leading + trailing) {
+      slots.append(.blank(index))
+    }
+    return slots
   }
 }

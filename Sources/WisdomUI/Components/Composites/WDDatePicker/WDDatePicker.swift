@@ -497,21 +497,32 @@ public struct WDDatePicker: View {
     // **一次求值只派生一次锚点**（范围端点 / 边界 / 今日 / 选中日都归一到零点），42 格共用。
     // 逐格重复归一化会让一次 body 求值做约 300 次日历运算（review 0.2.0 §2.2）。
     let anchors = gridAnchors()
+    let days = monthDays
+    let leadingBlanks = leadingBlankCount
+    let slots = WDDatePickerGrid.slots(
+      monthDays: days,
+      leadingBlanks: leadingBlanks,
+      trailingBlanks: WDDatePickerGrid.trailingBlanks(
+        leadingBlanks: leadingBlanks,
+        dayCount: days.count,
+        rowCapacity: WDDatePickerGrid.rowCapacity
+      )
+    )
     return LazyVGrid(
       columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: Self.columnCount),
       spacing: 0
     ) {
-      ForEach(0..<leadingBlankCount, id: \.self) { _ in
-        Color.clear.frame(height: Self.dayCellSize)
-      }
-      ForEach(monthDays, id: \.self) { day in
-        dayCell(day, anchors: anchors)
-      }
-      // 尾随空位补满固定行数：翻月时网格高度不变（弹层高度也就不会跟着跳）。
-      // 与 dayCell 同款定高（R9）：补位格必须与日期单元等高，改令牌时两处一起跟随。
-      // wd-structure-check:disable R9 — 补位格必须与日期单元等高（常量由 dayCellSize 单点给）
-      ForEach(0..<trailingBlankCount, id: \.self) { _ in
-        Color.clear.frame(height: Self.dayCellSize)
+      // 单 ForEach：前置补位与尾随补位共用连续编号，杜绝跨 ForEach 撞 ID（SwiftUI LazyVGrid 告警）。
+      ForEach(slots, id: \.self) { slot in
+        switch slot {
+        case .blank:
+          // 尾随空位补满固定行数：翻月时网格高度不变（弹层高度也就不会跟着跳）。
+          // 与 dayCell 同款定高（R9）：补位格必须与日期单元等高，改令牌时两处一起跟随。
+          // wd-structure-check:disable R9 — 补位格必须与日期单元等高（常量由 dayCellSize 单点给）
+          Color.clear.frame(height: Self.dayCellSize)
+        case .day(let day):
+          dayCell(day, anchors: anchors)
+        }
       }
     }
     .accessibilityElement(children: .contain)

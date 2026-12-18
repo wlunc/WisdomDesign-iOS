@@ -260,6 +260,26 @@ struct WDDatePickerTests {
         == Self.day(2026, 3, 16))
   }
 
+  // MARK: - 日网格身份
+
+  @Test("日网格：前置与尾随补位不再撞号（2026-12：前置 2、31 天、尾补 9 ⇒ 42 个唯一 ID）")
+  func gridSlotsHaveUniqueIDs() {
+    let calendar = Self.calendar
+    let first = Self.day(2026, 12, 1)
+    let days = (0..<31).compactMap { calendar.date(byAdding: .day, value: $0, to: first) }
+    let leading = 2
+    let trailing = WDDatePickerGrid.trailingBlanks(
+      leadingBlanks: leading, dayCount: days.count, rowCapacity: WDDatePickerGrid.rowCapacity)
+    #expect(trailing == 9)
+    let slots = WDDatePickerGrid.slots(
+      monthDays: days, leadingBlanks: leading, trailingBlanks: trailing)
+    #expect(slots.count == 42)
+    #expect(Set(slots).count == slots.count)
+    #expect(Array(slots.prefix(2)) == [.blank(0), .blank(1)])
+    #expect(Array(slots[2..<(2 + days.count)]) == days.map { .day($0) })
+    #expect(Array(slots.suffix(9)) == (2..<11).map { .blank($0) })
+  }
+
   @Test("归一化：clamped 只做日归一与边界夹取；月初取当月第一个可选日")
   func clampedAndFirstSelectable() {
     let calendar = Self.calendar
