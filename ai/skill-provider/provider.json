@@ -3,7 +3,7 @@
   "id": "ios",
   "displayName": "WisdomDesign iOS SwiftUI Provider",
   "library": "WisdomUI",
-  "libraryVersion": "0.2.3 (cards pinned @aa5b89e; API a26cb5d0, 1537 symbols)",
+  "libraryVersion": "0.2.4 (cards pinned @aa5b89e; API a26cb5d0, 1537 symbols)",
   "source": {
     "repository": "iOS",
     "commit": "aa5b89e94abc0de905c0ffd2b810f72053dba557",
@@ -22,7 +22,7 @@
   "status": {
     "effective": "experimental",
     "declared": "experimental",
-    "reason": "validate_provider.js: 92 cards=discovered (+7 #39), build+typecheck+library gate passed, device checks unverified. Snapshot=current: cards and api pinned to content commit aa5b89e (api a26cb5d0/1537, text.on-brand). Cross-repo baseline re-pinned to A-triple-prime. Version 0.2.3.",
+    "reason": "validate_provider.js: 92 cards=discovered (+7 #39), build+typecheck+library gate passed, device checks unverified. Snapshot=current: cards and api pinned to content commit aa5b89e (api a26cb5d0/1537, text.on-brand). Cross-repo baseline re-pinned to A-triple-prime. Version 0.2.4.",
     "evidenceRefs": [
       "api/WisdomUI.api.json",
       "ai/skill-provider/api-cards/index.json",
