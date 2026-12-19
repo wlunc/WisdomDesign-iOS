@@ -254,6 +254,7 @@ public struct WDCalendarMonth: View {
       day: day,
       state: state,
       visibleDotCount: WDCalendarMonthGrid.visibleDotCount(for: marks[day]),
+      visibleAccentCount: WDCalendarMonthGrid.visibleAccentCount(for: marks[day]),
       ringDiameter: ringDiameter,
       maxSpanLanes: maxSpanLanes,
       label: dayAccessibilityLabel(day, state),

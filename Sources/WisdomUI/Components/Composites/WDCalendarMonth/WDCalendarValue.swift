@@ -130,20 +130,33 @@ public struct WDCalendarMark: Hashable, Sendable {
   public let count: Int
   /// 当天是否有逾期日程（日级布尔）。
   public let isOverdue: Bool
+  /// 标记行中前若干个「个人来源」强调色点数（品牌蓝；`0...count`，默认 0 = 旧中性色渲染不变）。
+  /// 超过可见上限（3 点）的部分只影响语义，不改变画出的点数。
+  public let accentCount: Int
 
-  /// 构造：条数 + 是否逾期。
-  public init(count: Int, isOverdue: Bool = false) {
+  /// 构造：条数 + 是否逾期 + 强调色点数（默认 0，旧调用与视觉不变）。
+  public init(count: Int, isOverdue: Bool = false, accentCount: Int = 0) {
     let normalized = Self.normalized(count: count)
+    let normalizedAccent = Self.normalized(accentCount: accentCount, count: normalized)
     assert(
       normalized == count,
       "WDCalendarMark count must not be negative")
+    assert(
+      normalizedAccent == accentCount,
+      "WDCalendarMark accentCount must be between 0 and count")
     self.count = normalized
     self.isOverdue = isOverdue
+    self.accentCount = normalizedAccent
   }
 
   /// 归一（Release 口径）：负数夹到 0。
   static func normalized(count: Int) -> Int {
     max(count, 0)
+  }
+
+  /// 归一（Release 口径）：强调色点数夹到 `0...count`。
+  static func normalized(accentCount: Int, count: Int) -> Int {
+    min(max(accentCount, 0), max(count, 0))
   }
 }
 

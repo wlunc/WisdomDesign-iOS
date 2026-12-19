@@ -68,7 +68,7 @@ public struct WDCalendarMonth: View {          // T2.4 实现；本批只冻结�
 | --- | --- | --- | --- | --- | --- |
 | 1 | `WDMonth` | 值类型 | `year: Int`、`month: Int`（1…12）；`advanced(by:)` 纯 Int | `Hashable, Comparable, Sendable` | ✅ 实现 |
 | 2 | `WDCalendarDay` | 值类型 | `year`、`month`、`day: Int` | `Hashable, Comparable, Sendable` | ✅ 实现 |
-| 3 | `WDCalendarMark` | 值类型 | `count: Int`（`>= 0`；0 = 无日程）、`isOverdue: Bool` | `Hashable, Sendable` | ✅ 实现 |
+| 3 | `WDCalendarMark` | 值类型 | `count: Int`（`>= 0`；0 = 无日程）、`isOverdue: Bool`、`accentCount: Int = 0`（0.2.7；前 N 个点为品牌强调色，默认 0 旧渲染不变） | `Hashable, Sendable` | ✅ 实现 |
 | 4 | `WDCalendarMarks` | 值类型（容器） | 私有「日 → 标记」存储；`.empty`、`subscript(day) -> WDCalendarMark?`、`isEmpty` | `Sendable`（**不**暴露裸字典） | ✅ 实现 |
 | 5 | `WDCalendarDayState` | 值类型（回调入参） | **五字段按此序**：`count`、`isOverdue`、`isToday`、`isSelected`、`isOutsideMonth` | `Sendable` | ✅ 实现 |
 | 6 | `WDWeekday` | 枚举 | `sunday…saturday` | `String, CaseIterable, Sendable`（无 `@frozen`） | ✅ 实现 |

@@ -1698,15 +1698,21 @@
     },
     {
       "access" : "public",
+      "decl" : "let accentCount: Int",
+      "kind" : "swift.property",
+      "path" : "WDCalendarMark.accentCount"
+    },
+    {
+      "access" : "public",
       "decl" : "let count: Int",
       "kind" : "swift.property",
       "path" : "WDCalendarMark.count"
     },
     {
       "access" : "public",
-      "decl" : "init(count: Int, isOverdue: Bool = false)",
+      "decl" : "init(count: Int, isOverdue: Bool = false, accentCount: Int = 0)",
       "kind" : "swift.init",
-      "path" : "WDCalendarMark.init(count:isOverdue:)"
+      "path" : "WDCalendarMark.init(count:isOverdue:accentCount:)"
     },
     {
       "access" : "public",

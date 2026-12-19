@@ -80,6 +80,24 @@ struct WDCalendarMonthTests {
     #expect(WDCalendarMark.normalized(count: 2) == 2)
   }
 
+  @Test("WDCalendarMark accentCount：默认 0 保持旧语义，范围夹到 0...count")
+  func markAccentCountDefaultsAndNormalizes() {
+    let legacy = WDCalendarMark(count: 2)
+    #expect(legacy.count == 2)
+    #expect(legacy.accentCount == 0)
+    #expect(!legacy.isOverdue)
+
+    let mixed = WDCalendarMark(count: 3, accentCount: 2)
+    #expect(mixed.count == 3)
+    #expect(mixed.accentCount == 2)
+    #expect(mixed != legacy)
+
+    #expect(WDCalendarMark.normalized(accentCount: -1, count: 3) == 0)
+    #expect(WDCalendarMark.normalized(accentCount: 2, count: 3) == 2)
+    #expect(WDCalendarMark.normalized(accentCount: 9, count: 3) == 3)
+    #expect(WDCalendarMark.normalized(accentCount: 2, count: 0) == 0)
+  }
+
   // MARK: - 身份与比较
 
   @Test("WDCalendarDay 的 Comparable：年 → 月 → 日")

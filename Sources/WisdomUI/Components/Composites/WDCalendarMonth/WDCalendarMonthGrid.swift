@@ -137,6 +137,35 @@ enum WDCalendarMonthGrid {
     return min(max(mark.count, 0), maxVisibleDots)
   }
 
+  /// 点样式：前 `accentCount` 个是强调色（品牌蓝），其余按是否逾期取 danger 方块/中性圆点。
+  enum DotStyle: Equatable, Sendable {
+    case neutral
+    case accent
+    case overdue
+  }
+
+  /// 可见强调色点数（`0...visibleDotCount`）：`accentCount` 默认 0 ⇒ 恒 0，旧视觉不变。
+  static func visibleAccentCount(for mark: WDCalendarMark?) -> Int {
+    guard let mark else { return 0 }
+    return min(max(mark.accentCount, 0), visibleDotCount(for: mark))
+  }
+
+  /// 标记行点样式（纯输入 count / isOverdue / accentCount；可见点数上限 3）。
+  static func dotStyles(count: Int, isOverdue: Bool, accentCount: Int) -> [DotStyle] {
+    let total = min(max(count, 0), maxVisibleDots)
+    let accents = min(max(accentCount, 0), total)
+    return (0..<total).map { index in
+      if index < accents { return .accent }
+      return isOverdue ? .overdue : .neutral
+    }
+  }
+
+  /// 标记行里每个可见点的样式（顺序：前若干个 accent，其余 neutral / overdue）。
+  static func dotStyles(for mark: WDCalendarMark?) -> [DotStyle] {
+    guard let mark else { return [] }
+    return dotStyles(count: mark.count, isOverdue: mark.isOverdue, accentCount: mark.accentCount)
+  }
+
   // MARK: - 跨日事件（v0.4 跨日条纯逻辑）
 
   /// 渲染有效判定：稳定 id 非空、真实跨度至少 2 天（`end > start`，含首尾）。

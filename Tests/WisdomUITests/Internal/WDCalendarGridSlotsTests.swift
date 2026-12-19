@@ -190,6 +190,33 @@ struct WDCalendarGridSlotsTests {
     #expect(WDCalendarMonthGrid.visibleDotCount(for: WDCalendarMark(count: state.count)) == 3)
   }
 
+  @Test("accent 点样式：前 N 个强调色，默认 0 与旧渲染一致")
+  func accentDotStylesPreserveLegacyDefaults() {
+    #expect(WDCalendarMonthGrid.visibleAccentCount(for: nil) == 0)
+    #expect(WDCalendarMonthGrid.dotStyles(for: nil) == [])
+    // 旧调用不传 accentCount：中性圆点 / 逾期方块序列与 0.2.6 完全一致。
+    #expect(WDCalendarMonthGrid.dotStyles(for: WDCalendarMark(count: 2)) == [.neutral, .neutral])
+    #expect(
+      WDCalendarMonthGrid.dotStyles(for: WDCalendarMark(count: 2, isOverdue: true))
+        == [.overdue, .overdue])
+    // accent > 0：个人来源点在最前，其余仍按原中性/逾期规则。
+    #expect(
+      WDCalendarMonthGrid.dotStyles(for: WDCalendarMark(count: 2, accentCount: 1))
+        == [.accent, .neutral])
+    #expect(
+      WDCalendarMonthGrid.dotStyles(for: WDCalendarMark(count: 2, isOverdue: true, accentCount: 1))
+        == [.accent, .overdue])
+    #expect(
+      WDCalendarMonthGrid.dotStyles(for: WDCalendarMark(count: 3, accentCount: 3))
+        == [.accent, .accent, .accent])
+    #expect(
+      WDCalendarMonthGrid.dotStyles(for: WDCalendarMark(count: 5, accentCount: 4))
+        == [.accent, .accent, .accent])
+    let capped = WDCalendarMark(count: 5, accentCount: 2)
+    #expect(WDCalendarMonthGrid.visibleAccentCount(for: capped) == 2)
+    #expect(WDCalendarMark(count: 2, accentCount: 0) == WDCalendarMark(count: 2))
+  }
+
   @Test("dayState：today / selection / 本月外 三个布尔由输入决定（库内不读时钟）")
   func dayStateDerivesFlagsFromInputs() {
     let month = WDMonth(year: 2024, month: 9)

@@ -7,6 +7,21 @@
 
 ## [Unreleased]
 
+## [0.2.7] - 2026-12-19
+
+**兼容性**：**无源级 breaking**（新增公开参数均带默认值，旧调用源码保持兼容）；公开 API 符号快照显式前移（1565 → **1566** symbols）。
+
+### Added
+
+- **`WDCalendarMark.accentCount: Int = 0`**：标记行前若干可见点使用品牌强调色（`text.brand`，供宿主标记「个人来源」单日事项），其余点继续按旧规则渲染中性圆点 / 逾期方块。默认 `0` 时旧调用源码、默认参数与渲染外观不变；`init(count:isOverdue:accentCount:)` 保留原参数顺序与默认值，Release 将 `accentCount` 夹到 `0...count`。
+- **`WDCalendarMonthGrid.visibleAccentCount` / `dotStyles`** 内部纯逻辑覆盖 accent 与中性 / 逾期组合；`WDCalendarCell` 按统一样式序列渲染（accent=品牌蓝圆点、neutral=中性圆点、overdue=danger 方块）。
+- 单测：`WDCalendarMark` 默认/归一/Equatable 语义，以及 accentCount 默认 0 与旧中性/逾期序列一致、`accentCount > 0` 时强调色优先的样式序列。
+
+### Verified / Limits
+
+- `Scripts/check-structure.sh --strict`、`Scripts/check-format.sh`、`xcodebuild build-for-testing`（模拟器目标）通过；`Scripts/dump-api.sh --update` 更新 `api/WisdomUI.api.json` 至 1566 symbols。
+- **未验证**：模拟器 XCTest / 快照套件在当前沙盒因 PTY 限制未执行（沿用 0.2.6 边界）；新强调色点的像素/截图目检与真机未验。旧快照基线未改动。
+
 ## [0.2.6] - 2026-12-19
 
 **兼容性**：**无源级 breaking**（新增公开参数均带默认值，旧调用源码保持兼容）；公开 API 符号快照显式前移（1537 → **1565** symbols），令牌数据对齐设计仓 **v1.2.0**。

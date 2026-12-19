@@ -18,6 +18,8 @@ struct WDCalendarCell: View {
   let state: WDCalendarDayState
   /// 标记点个数（0…3；已按上限裁剪）。
   let visibleDotCount: Int
+  /// 标记行前多少个可见点使用强调色（个人来源品牌蓝；0 = 旧视觉不变）。
+  let visibleAccentCount: Int
   /// 今天环直径（由单元几何给）。
   let ringDiameter: CGFloat
   /// 跨日模式固定泳道容量（0 = 现行默认布局；1...3 = 顶锚栈，圆槽钉在 `metrics.ringSlotCenterY`）。
@@ -135,21 +137,32 @@ struct WDCalendarCell: View {
           ? WDCalendarCellMetrics.digitOpticalOffsetX(ringDiameter: ringDiameter) : 0)
   }
 
-  /// 标记行：逾期整行改方块；点/方块都是 7pt，点距与底距 space.1。
+  /// 标记行：强调色点（品牌蓝圆点，个人来源）在前；其余非逾期中性圆点、逾期 danger 方块。
+  /// 点/方块都是 7pt，点距与底距 space.1；默认 accentCount=0 时与旧渲染完全一致。
   private var marks: some View {
     HStack(spacing: WDSpacing.s1) {
-      ForEach(0..<visibleDotCount, id: \.self) { _ in
-        if state.isOverdue {
+      ForEach(Array(styles.enumerated()), id: \.offset) { _, style in
+        switch style {
+        case .accent:
+          Circle()
+            .fill(colors.textBrand)
+            .frame(width: WDCalendarCellMetrics.dotSize, height: WDCalendarCellMetrics.dotSize)
+        case .overdue:
           Rectangle()
             .fill(colors.statusDanger)
             .frame(width: WDCalendarCellMetrics.dotSize, height: WDCalendarCellMetrics.dotSize)
-        } else {
+        case .neutral:
           Circle()
             .fill(colors.textTertiary)
             .frame(width: WDCalendarCellMetrics.dotSize, height: WDCalendarCellMetrics.dotSize)
         }
       }
     }
+  }
+
+  private var styles: [WDCalendarMonthGrid.DotStyle] {
+    WDCalendarMonthGrid.dotStyles(
+      count: visibleDotCount, isOverdue: state.isOverdue, accentCount: visibleAccentCount)
   }
 }
 
