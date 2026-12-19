@@ -1656,9 +1656,9 @@
     },
     {
       "access" : "public",
-      "decl" : "init(count: Int, isOverdue: Bool, isToday: Bool, isSelected: Bool, isOutsideMonth: Bool)",
+      "decl" : "init(count: Int, isOverdue: Bool, isToday: Bool, isSelected: Bool, isOutsideMonth: Bool, spans: [WDCalendarSpanState] = [])",
       "kind" : "swift.init",
-      "path" : "WDCalendarDayState.init(count:isOverdue:isToday:isSelected:isOutsideMonth:)"
+      "path" : "WDCalendarDayState.init(count:isOverdue:isToday:isSelected:isOutsideMonth:spans:)"
     },
     {
       "access" : "public",
@@ -1683,6 +1683,12 @@
       "decl" : "let isToday: Bool",
       "kind" : "swift.property",
       "path" : "WDCalendarDayState.isToday"
+    },
+    {
+      "access" : "public",
+      "decl" : "let spans: [WDCalendarSpanState]",
+      "kind" : "swift.property",
+      "path" : "WDCalendarDayState.spans"
     },
     {
       "access" : "public",
@@ -1752,9 +1758,9 @@
     },
     {
       "access" : "public",
-      "decl" : "@MainActor init(month: Binding<WDMonth>, selection: Binding<WDCalendarDay?>, marks: WDCalendarMarks = .empty, today: WDCalendarDay, weekStart: WDWeekday, weekdaySymbol: @escaping (WDWeekday) -> Text, title: Text, previousMonthAccessibilityLabel: Text, nextMonthAccessibilityLabel: Text, todayButtonAccessibilityLabel: Text, dayAccessibilityLabel: @escaping (WDCalendarDay, WDCalendarDayState) -> Text, maxCellSize: CGFloat, todayButtonTitle: Text? = nil)",
+      "decl" : "@MainActor init(month: Binding<WDMonth>, selection: Binding<WDCalendarDay?>, marks: WDCalendarMarks = .empty, spans: WDCalendarSpans = .empty, maxSpanLanes: Int = 0, today: WDCalendarDay, weekStart: WDWeekday, weekdaySymbol: @escaping (WDWeekday) -> Text, title: Text, previousMonthAccessibilityLabel: Text, nextMonthAccessibilityLabel: Text, todayButtonAccessibilityLabel: Text, dayAccessibilityLabel: @escaping (WDCalendarDay, WDCalendarDayState) -> Text, maxCellSize: CGFloat, todayButtonTitle: Text? = nil)",
       "kind" : "swift.init",
-      "path" : "WDCalendarMonth.init(month:selection:marks:today:weekStart:weekdaySymbol:title:previousMonthAccessibilityLabel:nextMonthAccessibilityLabel:todayButtonAccessibilityLabel:dayAccessibilityLabel:maxCellSize:todayButtonTitle:)"
+      "path" : "WDCalendarMonth.init(month:selection:marks:spans:maxSpanLanes:today:weekStart:weekdaySymbol:title:previousMonthAccessibilityLabel:nextMonthAccessibilityLabel:todayButtonAccessibilityLabel:dayAccessibilityLabel:maxCellSize:todayButtonTitle:)"
     },
     {
       "access" : "public",
@@ -1851,6 +1857,168 @@
       "decl" : "@MainActor func wdToast(isPresented: Binding<Bool>, variant: WDToastVariant = .neutral, message: Text, action: WDToastAction? = nil, durationMilliseconds: Int = 3000, onDismiss: (() -> Void)? = nil) -> some View",
       "kind" : "swift.method",
       "path" : "WDCalendarMonth.wdToast(isPresented:variant:message:action:durationMilliseconds:onDismiss:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "struct WDCalendarSpan",
+      "kind" : "swift.struct",
+      "path" : "WDCalendarSpan"
+    },
+    {
+      "access" : "public",
+      "decl" : "let end: WDCalendarDay",
+      "kind" : "swift.property",
+      "path" : "WDCalendarSpan.end"
+    },
+    {
+      "access" : "public",
+      "decl" : "let id: String",
+      "kind" : "swift.property",
+      "path" : "WDCalendarSpan.id"
+    },
+    {
+      "access" : "public",
+      "decl" : "init(id: String, start: WDCalendarDay, end: WDCalendarDay, isOverdue: Bool = false, tone: WDCalendarSpanTone = .tone1)",
+      "kind" : "swift.init",
+      "path" : "WDCalendarSpan.init(id:start:end:isOverdue:tone:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "let isOverdue: Bool",
+      "kind" : "swift.property",
+      "path" : "WDCalendarSpan.isOverdue"
+    },
+    {
+      "access" : "public",
+      "decl" : "let start: WDCalendarDay",
+      "kind" : "swift.property",
+      "path" : "WDCalendarSpan.start"
+    },
+    {
+      "access" : "public",
+      "decl" : "let tone: WDCalendarSpanTone",
+      "kind" : "swift.property",
+      "path" : "WDCalendarSpan.tone"
+    },
+    {
+      "access" : "public",
+      "decl" : "struct WDCalendarSpanState",
+      "kind" : "swift.struct",
+      "path" : "WDCalendarSpanState"
+    },
+    {
+      "access" : "public",
+      "decl" : "let dayCount: Int",
+      "kind" : "swift.property",
+      "path" : "WDCalendarSpanState.dayCount"
+    },
+    {
+      "access" : "public",
+      "decl" : "let dayIndex: Int",
+      "kind" : "swift.property",
+      "path" : "WDCalendarSpanState.dayIndex"
+    },
+    {
+      "access" : "public",
+      "decl" : "init(isOverdue: Bool, tone: WDCalendarSpanTone, dayIndex: Int, dayCount: Int)",
+      "kind" : "swift.init",
+      "path" : "WDCalendarSpanState.init(isOverdue:tone:dayIndex:dayCount:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "let isOverdue: Bool",
+      "kind" : "swift.property",
+      "path" : "WDCalendarSpanState.isOverdue"
+    },
+    {
+      "access" : "public",
+      "decl" : "let tone: WDCalendarSpanTone",
+      "kind" : "swift.property",
+      "path" : "WDCalendarSpanState.tone"
+    },
+    {
+      "access" : "public",
+      "decl" : "enum WDCalendarSpanTone",
+      "kind" : "swift.enum",
+      "path" : "WDCalendarSpanTone"
+    },
+    {
+      "access" : "public",
+      "decl" : "var fill: Color { get }",
+      "kind" : "swift.property",
+      "path" : "WDCalendarSpanTone.fill"
+    },
+    {
+      "access" : "public",
+      "decl" : "case tone1",
+      "kind" : "swift.enum.case",
+      "path" : "WDCalendarSpanTone.tone1"
+    },
+    {
+      "access" : "public",
+      "decl" : "case tone2",
+      "kind" : "swift.enum.case",
+      "path" : "WDCalendarSpanTone.tone2"
+    },
+    {
+      "access" : "public",
+      "decl" : "case tone3",
+      "kind" : "swift.enum.case",
+      "path" : "WDCalendarSpanTone.tone3"
+    },
+    {
+      "access" : "public",
+      "decl" : "case tone4",
+      "kind" : "swift.enum.case",
+      "path" : "WDCalendarSpanTone.tone4"
+    },
+    {
+      "access" : "public",
+      "decl" : "case tone5",
+      "kind" : "swift.enum.case",
+      "path" : "WDCalendarSpanTone.tone5"
+    },
+    {
+      "access" : "public",
+      "decl" : "case tone6",
+      "kind" : "swift.enum.case",
+      "path" : "WDCalendarSpanTone.tone6"
+    },
+    {
+      "access" : "public",
+      "decl" : "struct WDCalendarSpans",
+      "kind" : "swift.struct",
+      "path" : "WDCalendarSpans"
+    },
+    {
+      "access" : "public",
+      "decl" : "var count: Int { get }",
+      "kind" : "swift.property",
+      "path" : "WDCalendarSpans.count"
+    },
+    {
+      "access" : "public",
+      "decl" : "static let empty: WDCalendarSpans",
+      "kind" : "swift.type.property",
+      "path" : "WDCalendarSpans.empty"
+    },
+    {
+      "access" : "public",
+      "decl" : "init(_ spans: [WDCalendarSpan] = [])",
+      "kind" : "swift.init",
+      "path" : "WDCalendarSpans.init(_:)"
+    },
+    {
+      "access" : "public",
+      "decl" : "var isEmpty: Bool { get }",
+      "kind" : "swift.property",
+      "path" : "WDCalendarSpans.isEmpty"
+    },
+    {
+      "access" : "public",
+      "decl" : "subscript(index: Int) -> WDCalendarSpan { get }",
+      "kind" : "swift.subscript",
+      "path" : "WDCalendarSpans.subscript(_:)"
     },
     {
       "access" : "public",

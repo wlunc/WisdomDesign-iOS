@@ -23,13 +23,15 @@ struct DemoM7Preview: View {
 
 // MARK: - WDCalendarMonth
 
-/// 日历预览：初始 `selection = 今天`（演示 O-1：选中态不绘制今天环），marks 覆盖数量 / 逾期 / 本月外。
+/// 日历预览：2026 年 12 月，今天 18 日、初始选中 19 日；单日圆点 + 六色跨日条（v0.4）。
+/// 六条跨日事件覆盖四常用（湖蓝 / 青瓷 / 茶金 / 烟紫）+ 两扩展（豆沙 / 苔绿），
+/// `maxSpanLanes = 2`：选中 19 日时外婆（青瓷）与爸爸（茶金）两条仍连续可见；翻到 1 月可看跨月延续。
 private struct DemoCalendarMonthLivePreview: View {
   @Environment(\.wdColors) private var colors
-  @State private var month = WDMonth(year: 2024, month: 9)
-  @State private var selection: WDCalendarDay? = WDCalendarDay(year: 2024, month: 9, day: 12)
+  @State private var month = WDMonth(year: 2026, month: 12)
+  @State private var selection: WDCalendarDay? = WDCalendarDay(year: 2026, month: 12, day: 19)
 
-  private static let today = WDCalendarDay(year: 2024, month: 9, day: 12)
+  private static let today = WDCalendarDay(year: 2026, month: 12, day: 18)
   private static let weekdayNames = [
     "星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六",
   ]
@@ -38,13 +40,42 @@ private struct DemoCalendarMonthLivePreview: View {
     .thursday: "四", .friday: "五", .saturday: "六",
   ]
   private let marks = WDCalendarMarks([
-    WDCalendarDay(year: 2024, month: 9, day: 2): WDCalendarMark(count: 2),
-    WDCalendarDay(year: 2024, month: 9, day: 5): WDCalendarMark(count: 5),
-    WDCalendarDay(year: 2024, month: 9, day: 12): WDCalendarMark(count: 2),
-    WDCalendarDay(year: 2024, month: 9, day: 18): WDCalendarMark(count: 2, isOverdue: true),
-    WDCalendarDay(year: 2024, month: 9, day: 23): WDCalendarMark(count: 1, isOverdue: true),
-    WDCalendarDay(year: 2024, month: 9, day: 30): WDCalendarMark(count: 3),
-    WDCalendarDay(year: 2024, month: 10, day: 1): WDCalendarMark(count: 1),
+    WDCalendarDay(year: 2026, month: 12, day: 2): WDCalendarMark(count: 1),
+    WDCalendarDay(year: 2026, month: 12, day: 5): WDCalendarMark(count: 2),
+    WDCalendarDay(year: 2026, month: 12, day: 8): WDCalendarMark(count: 3),
+    WDCalendarDay(year: 2026, month: 12, day: 9): WDCalendarMark(count: 1),
+    WDCalendarDay(year: 2026, month: 12, day: 13): WDCalendarMark(count: 3),
+    WDCalendarDay(year: 2026, month: 12, day: 16): WDCalendarMark(count: 1, isOverdue: true),
+    WDCalendarDay(year: 2026, month: 12, day: 17): WDCalendarMark(count: 1),
+    WDCalendarDay(year: 2026, month: 12, day: 18): WDCalendarMark(count: 1),
+    WDCalendarDay(year: 2026, month: 12, day: 19): WDCalendarMark(count: 1),
+    WDCalendarDay(year: 2026, month: 12, day: 22): WDCalendarMark(count: 1),
+    WDCalendarDay(year: 2026, month: 12, day: 24): WDCalendarMark(count: 1),
+    WDCalendarDay(year: 2026, month: 12, day: 26): WDCalendarMark(count: 2),
+    WDCalendarDay(year: 2026, month: 12, day: 30): WDCalendarMark(count: 1),
+    WDCalendarDay(year: 2027, month: 1, day: 5): WDCalendarMark(count: 1),
+  ])
+
+  /// 六条跨日事件（顺序 = 优先级）。起止含首尾；跨年 / 跨周的「元旦去三亚」最直观。
+  private let spans = WDCalendarSpans([
+    WDCalendarSpan(
+      id: "reading", start: WDCalendarDay(year: 2026, month: 12, day: 1),
+      end: WDCalendarDay(year: 2026, month: 12, day: 4), tone: .tone5),
+    WDCalendarSpan(
+      id: "volunteer", start: WDCalendarDay(year: 2026, month: 12, day: 9),
+      end: WDCalendarDay(year: 2026, month: 12, day: 11), tone: .tone6),
+    WDCalendarSpan(
+      id: "grandma", start: WDCalendarDay(year: 2026, month: 12, day: 18),
+      end: WDCalendarDay(year: 2026, month: 12, day: 20), tone: .tone2),
+    WDCalendarSpan(
+      id: "dad-trip", start: WDCalendarDay(year: 2026, month: 12, day: 19),
+      end: WDCalendarDay(year: 2026, month: 12, day: 23), tone: .tone3),
+    WDCalendarSpan(
+      id: "mom-crunch", start: WDCalendarDay(year: 2026, month: 12, day: 21),
+      end: WDCalendarDay(year: 2026, month: 12, day: 24), tone: .tone4),
+    WDCalendarSpan(
+      id: "sanya", start: WDCalendarDay(year: 2026, month: 12, day: 28),
+      end: WDCalendarDay(year: 2027, month: 1, day: 2), tone: .tone1),
   ])
 
   private static func weekdayName(_ day: WDCalendarDay) -> String {
@@ -66,19 +97,23 @@ private struct DemoCalendarMonthLivePreview: View {
         month: $month,
         selection: $selection,
         marks: marks,
+        spans: spans,
+        maxSpanLanes: 2,
         today: Self.today,
         weekStart: .sunday,
         weekdaySymbol: { weekday in Text(verbatim: Self.symbols[weekday] ?? "") },
         title: Text(verbatim: titleText),
         previousMonthAccessibilityLabel: Text(verbatim: "上一个月"),
         nextMonthAccessibilityLabel: Text(verbatim: "下一个月"),
-        todayButtonAccessibilityLabel: Text(verbatim: "今天，9 月 12 日"),
+        todayButtonAccessibilityLabel: Text(verbatim: "今天，12 月 18 日"),
         dayAccessibilityLabel: { day, state in
           var parts = ["\(day.month)月\(day.day)日", Self.weekdayName(day)]
           if state.isToday { parts.append("今天") }
           if state.isOutsideMonth { parts.append("本月外") }
-          parts.append(state.count > 0 ? "\(state.count) 个日程" : "无日程")
-          if state.isOverdue { parts.append("已逾期") }
+          let total = state.count + state.spans.count
+          parts.append(total > 0 ? "\(total) 个日程" : "无日程")
+          if !state.spans.isEmpty { parts.append("含 \(state.spans.count) 个跨日日程") }
+          if state.isOverdue || state.spans.contains(where: \.isOverdue) { parts.append("已逾期") }
           if state.isSelected { parts.append("已选中") }
           return Text(verbatim: parts.joined(separator: "，"))
         },
@@ -94,18 +129,23 @@ private struct DemoCalendarMonthLivePreview: View {
         WDButton(verbatim: "下个月", variant: .tonal, size: .sm) {
           month = month.advanced(by: 1)
         }
-        WDButton(verbatim: "跳到 12 月", variant: .tonal, size: .sm) {
-          month = WDMonth(year: 2024, month: 12)
+        WDButton(verbatim: "跳到 1 月", variant: .tonal, size: .sm) {
+          month = WDMonth(year: 2027, month: 1)
         }
         WDButton(verbatim: "选中今天", variant: .tonal, size: .sm) {
-          month = WDMonth(year: 2024, month: 9)
+          month = WDMonth(year: 2026, month: 12)
           selection = Self.today
         }
       }
 
       Text(verbatim: "当前：\(titleText) · 选中 \(selection.map { "\($0.month)月\($0.day)日" } ?? "无")")
         .wdFont(WDType.caption1)
+        .foregroundStyle(colors.textTertiary)
+
+      Text(verbatim: "跨日条：湖蓝 / 青瓷 / 茶金 / 烟紫（常用）+ 豆沙 / 苔绿（扩展）；圆头是真实起止，逾期整条让位 danger + 方头，选中日照常保留条。")
+        .wdFont(WDType.caption1)
         .foregroundStyle(colors.textSecondary)
+        .fixedSize(horizontal: false, vertical: true)
     }
   }
 }

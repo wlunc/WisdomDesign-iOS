@@ -176,7 +176,8 @@ public struct WDCalendarMarks: Sendable {
 
 /// 某一格在「这次渲染」里的状态（`dayAccessibilityLabel` 的第二参数）。
 ///
-/// 五个字段的**顺序是契约**：`count / isOverdue / isToday / isSelected / isOutsideMonth`。
+/// 五个既有字段的**顺序是契约**：`count / isOverdue / isToday / isSelected / isOutsideMonth`；
+/// 跨日增量在末尾追加 `spans`（v0.4 跨日条，只增不改前五个字段的语义）。
 /// 只作回调入参，不进组件参数（架构 F4-amendment-1：否则调用方拿不到条数/逾期，只能由库拼文案）。
 public struct WDCalendarDayState: Sendable {
   /// 当天日程条数（`0` = 无日程；真实数量，不是点的个数）。
@@ -189,20 +190,118 @@ public struct WDCalendarDayState: Sendable {
   public let isSelected: Bool
   /// 是否本月之外（上下月补位格）。
   public let isOutsideMonth: Bool
+  /// 覆盖当日的跨日事件（按调用方优先级顺序；**含超出可见泳道容量的全部渲染有效事件**）。
+  ///
+  /// `count` / `isOverdue` 仍只描述既有的 `marks`；跨日事件计数 = `spans.count`。
+  public let spans: [WDCalendarSpanState]
 
-  /// 构造：五个字段按契约顺序。
+  /// 构造：五个既有字段按契约顺序，末尾追加跨日状态（默认空 = 纯单日场景）。
   public init(
     count: Int,
     isOverdue: Bool,
     isToday: Bool,
     isSelected: Bool,
-    isOutsideMonth: Bool
+    isOutsideMonth: Bool,
+    spans: [WDCalendarSpanState] = []
   ) {
     self.count = count
     self.isOverdue = isOverdue
     self.isToday = isToday
     self.isSelected = isSelected
     self.isOutsideMonth = isOutsideMonth
+    self.spans = spans
+  }
+}
+
+/// 一个真实跨日事件（v0.4 跨日条；`WDCalendarMonth.spans` 的元素）。
+///
+/// 含首尾，要求 `end > start`（跨度至少 2 天）。`id` 仅作稳定身份，不展示；
+/// `tone` 是正常态分类色（默认 `.tone1`），`isOverdue` 为真时渲染让位给 `status.danger` 方头条。
+/// 不满足 `end > start` / `id` 为空 / 不覆盖可见窗口的输入不会崩溃：
+/// 渲染与状态派生（`WDCalendarMonthGrid`）按渲染无效丢弃，不静默改画成圆点或胶囊。
+public struct WDCalendarSpan: Hashable, Sendable {
+  /// 稳定身份（不展示；空 id 视为渲染无效）。
+  public let id: String
+  /// 事件真实首日（含）。
+  public let start: WDCalendarDay
+  /// 事件真实末日（含；必须晚于 `start`）。
+  public let end: WDCalendarDay
+  /// 事件是否已逾期（由调用方给；库不读时钟）。
+  public let isOverdue: Bool
+  /// 正常态分类色槽位；逾期渲染时让位给 `status.danger`，数据本身不改。
+  public let tone: WDCalendarSpanTone
+
+  /// 构造：真实起止 + 可选逾期 / 分类色（默认未逾期、`tone-1`）。
+  public init(
+    id: String,
+    start: WDCalendarDay,
+    end: WDCalendarDay,
+    isOverdue: Bool = false,
+    tone: WDCalendarSpanTone = .tone1
+  ) {
+    self.id = id
+    self.start = start
+    self.end = end
+    self.isOverdue = isOverdue
+    self.tone = tone
+  }
+}
+
+/// 跨日事件的有序值包装（与 `WDCalendarMarks` 同风格：私有存储，不暴露裸数组）。
+///
+/// **保留调用方数组顺序 = 优先级**：泳道分配按此顺序贪心，越靠前越先占低位泳道。
+public struct WDCalendarSpans: Sendable {
+  /// 调用方原始数组（顺序即优先级）。
+  private let storage: [WDCalendarSpan]
+
+  /// 空集合（= 无跨日事件）。
+  public static let empty = WDCalendarSpans()
+
+  /// 构造：按调用方数组顺序建（顺序即优先级，原样保留）。
+  public init(_ spans: [WDCalendarSpan] = []) {
+    self.storage = spans
+  }
+
+  /// 元素个数（调用方传入的原始数量）。
+  public var count: Int {
+    storage.count
+  }
+
+  /// 是否一个元素都没有。
+  public var isEmpty: Bool {
+    storage.isEmpty
+  }
+
+  /// 按下标读取（越界按 Swift 数组语义触发前置条件）。
+  public subscript(index: Int) -> WDCalendarSpan {
+    storage[index]
+  }
+
+  /// 内部读取原始数组（网格逻辑自行过滤渲染无效项）。
+  internal var all: [WDCalendarSpan] {
+    storage
+  }
+}
+
+/// 某一格上「一个覆盖它的跨日事件」的状态（`WDCalendarDayState.spans` 的元素）。
+///
+/// 只作为每格读屏 / 选中日列表的输入：库不拼词序、不读时钟、不按颜色推断类别。
+public struct WDCalendarSpanState: Equatable, Sendable {
+  /// 事件是否已逾期。
+  public let isOverdue: Bool
+  /// 事件分类色槽位（不是状态色）。
+  public let tone: WDCalendarSpanTone
+  /// 本日是该事件第几天（1-based）。
+  public let dayIndex: Int
+  /// 该事件含首尾共几天（>= 2）。
+  public let dayCount: Int
+
+  /// 构造：逾期 / 分类色 / 第几天 / 共几天。
+  public init(isOverdue: Bool, tone: WDCalendarSpanTone, dayIndex: Int, dayCount: Int) {
+    self.isOverdue = isOverdue
+    self.tone = tone
+    self.dayIndex = dayIndex
+    self.dayCount = dayCount
   }
 }
 

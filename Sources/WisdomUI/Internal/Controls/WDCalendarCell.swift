@@ -20,6 +20,8 @@ struct WDCalendarCell: View {
   let visibleDotCount: Int
   /// 今天环直径（由单元几何给）。
   let ringDiameter: CGFloat
+  /// 跨日模式固定泳道容量（0 = 现行默认布局；1...3 = 顶锚栈，圆槽钉在 `metrics.ringSlotCenterY`）。
+  let maxSpanLanes: Int
   /// 调用方给的整格朗读标签。
   let label: Text
   /// 点按。
@@ -51,22 +53,36 @@ struct WDCalendarCell: View {
           // 选中底与日期数字共用环槽中心：圆径 = min(单元宽, 单元高) − 2 × space.1。
           // 不能按整格居中 —— 宽度主导时环槽由上内距下压，高度主导时环槽又贴近顶部，
           // 整格中心只在 cellH == ring + 4 × space.1 + 2 × markRowHeight 时才与环槽中心重合。
-          WDCalendarSelectionDisc(ringDiameter: ringDiameter)
+          WDCalendarSelectionDisc(ringDiameter: ringDiameter, maxSpanLanes: maxSpanLanes)
             .fill(colors.textBrand)
             .accessibilityHidden(true)
         }
-        // R-1 B-refined 的竖直栈：上内距（宽度主导时吸收余量）· 环槽 · 间隙 space.1 · 标记行 · 下内距 space.1。
-        // 环槽与标记行**恒预留**（无今天/无日程时也占位）⇒ 同一行所有格子的数字与点行对齐。
-        VStack(spacing: 0) {
-          Spacer(minLength: WDSpacing.s1)
-          numberSlot
-            .frame(width: ringDiameter, height: ringDiameter)
-          Color.clear
-            .frame(height: WDSpacing.s1)
-          markSlot
-            .frame(height: WDCalendarCellMetrics.markRowHeight)
-          Color.clear
-            .frame(height: WDSpacing.s1)
+        if maxSpanLanes > 0 {
+          // 跨日模式：选中圆安全的顶锚栈。
+          // 默认模式的 VStack 把余量全部交给顶部 Spacer（底部反推环槽中心）；行高追加泳道后那会让
+          // 数字 / 圆点随泳道数向下漂（默认档 C 从 26.79 漂到 39.57）。这里直接按 §3.6.2 顶锚：
+          // 上内距 = ringCenterY − R/2 ≥ space.1，环底 → space.1 → 标记行 → space.1，
+          // 之后到单元底的余量 = H − (ringCenterY − R/2) − R − 2·s1 − markRowHeight ≥ 泳道区。
+          WDCalendarSpanCellLayout(ringDiameter: ringDiameter, maxSpanLanes: maxSpanLanes) {
+            numberSlot
+              .frame(width: ringDiameter, height: ringDiameter)
+            markSlot
+              .frame(height: WDCalendarCellMetrics.markRowHeight)
+          }
+        } else {
+          // R-1 B-refined 的竖直栈：上内距（宽度主导时吸收余量）· 环槽 · 间隙 space.1 · 标记行 · 下内距 space.1。
+          // 环槽与标记行**恒预留**（无今天/无日程时也占位）⇒ 同一行所有格子的数字与点行对齐。
+          VStack(spacing: 0) {
+            Spacer(minLength: WDSpacing.s1)
+            numberSlot
+              .frame(width: ringDiameter, height: ringDiameter)
+            Color.clear
+              .frame(height: WDSpacing.s1)
+            markSlot
+              .frame(height: WDCalendarCellMetrics.markRowHeight)
+            Color.clear
+              .frame(height: WDSpacing.s1)
+          }
         }
       }
       .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -112,6 +128,11 @@ struct WDCalendarCell: View {
       .wdFont(WDType.subheadline)
       .wdLineBox(WDType.subheadline)
       .foregroundStyle(numberColor)
+      // 跨日模式：tabular 数字按 advance 居中后的微小右偏（字形侧留白）做光学左移；
+      // 默认模式不偏移，既有像素 / 快照不变。垂直中心无需补偿（实测墨迹中心与环心齐平）。
+      .offset(
+        x: maxSpanLanes > 0
+          ? WDCalendarCellMetrics.digitOpticalOffsetX(ringDiameter: ringDiameter) : 0)
   }
 
   /// 标记行：逾期整行改方块；点/方块都是 7pt，点距与底距 space.1。
@@ -140,10 +161,13 @@ struct WDCalendarCell: View {
 private struct WDCalendarSelectionDisc: Shape {
   /// 今天环直径（与数字环槽共用）。
   let ringDiameter: CGFloat
+  /// 跨日模式泳道容量（决定环槽中心用顶锚公式还是旧的底部反推公式）。
+  let maxSpanLanes: Int
 
   func path(in rect: CGRect) -> Path {
     let metrics = WDCalendarCellMetrics(
-      width: rect.width, height: rect.height, ringDiameter: ringDiameter)
+      width: rect.width, height: rect.height, ringDiameter: ringDiameter,
+      maxSpanLanes: maxSpanLanes)
     let diameter = metrics.selectedCircleDiameter
     return Path(
       ellipseIn: CGRect(
@@ -152,5 +176,58 @@ private struct WDCalendarSelectionDisc: Shape {
         width: diameter,
         height: diameter
       ))
+  }
+}
+
+/// 跨日模式的单元顶锚竖直栈（仅 `maxSpanLanes > 0` 使用；默认模式仍是既有 `VStack + Spacer`）。
+///
+/// 子视图：`[0]` 日期环槽（尺寸 ringDiameter × ringDiameter）、`[1]` 标记行（高 markRowHeight，内在宽）。
+/// 用 `Layout` 读取 `placeSubviews` 的 bounds（即网格给本格的 proposal，不是测量）求几何：
+/// - 环槽中心 = `metrics.ringSlotCenterY` → 圆顶距行顶 `ringCenterY − R/2 ≥ space.1`；
+/// - 标记行顶 = `metrics.dotsTopY` = 圆环底 + space.1 → 与环的间隙恒 space.1；
+/// - 标记行之后的剩余空间 = `H − (ringCenterY − R/2) − R − 2·s1 − markRowHeight`（≥ 泳道区，含最下 space.1），
+///   与既有底部 `Color.clear(height: space.1)` 一起构成「首条泳道顶 + n 条 7pt 泳道 + 间隔 + 底距」。
+private struct WDCalendarSpanCellLayout: Layout {
+  /// 今天环直径（与数字环槽共用）。
+  let ringDiameter: CGFloat
+  /// 跨日模式固定泳道容量（> 0）。
+  let maxSpanLanes: Int
+
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    let fallbackWidth = subviews.first?.sizeThatFits(.unspecified).width ?? ringDiameter
+    let width = proposal.width ?? fallbackWidth
+    let metrics = WDCalendarCellMetrics.spanMetrics(
+      width: width, ringDiameter: ringDiameter, maxSpanLanes: maxSpanLanes)
+    return CGSize(width: width, height: proposal.height ?? metrics.height)
+  }
+
+  func placeSubviews(
+    in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
+  ) {
+    guard subviews.count >= 2 else { return }
+    let metrics = WDCalendarCellMetrics.spanMetrics(
+      width: bounds.width, ringDiameter: ringDiameter, maxSpanLanes: maxSpanLanes)
+    let ringOrigin = CGPoint(
+      x: bounds.midX - ringDiameter / 2,
+      y: bounds.minY + metrics.ringSlotCenterY - ringDiameter / 2
+    )
+    subviews[0].place(
+      at: ringOrigin,
+      anchor: .topLeading,
+      proposal: ProposedViewSize(width: ringDiameter, height: ringDiameter)
+    )
+    let markHeight = WDCalendarCellMetrics.markRowHeight
+    let markWidth = subviews[1].sizeThatFits(
+      ProposedViewSize(width: nil, height: markHeight)
+    ).width
+    let markOrigin = CGPoint(
+      x: bounds.midX - markWidth / 2,
+      y: bounds.minY + metrics.dotsTopY
+    )
+    subviews[1].place(
+      at: markOrigin,
+      anchor: .topLeading,
+      proposal: ProposedViewSize(width: markWidth, height: markHeight)
+    )
   }
 }

@@ -192,4 +192,210 @@ struct WDCalendarCellMetricsTests {
       #expect(metrics.selectedCircleDiameter <= metrics.width)
     }
   }
+
+  // MARK: - v0.4 跨日模式（maxSpanLanes = n > 0；设计 §3.6 / §3.6.3 实算表）
+
+  @Test(
+    "跨日默认档（375，lineBox 20）：环形心 26.79、laneTop 53.57、H(1/2/3)=62.57/71.57/80.57、网格高 375.43/429.43/483.43"
+  )
+  func spanModeDefaultGeometryMatchesDesignTable() {
+    let expectedHeights: [CGFloat] = [62.571428, 71.571428, 80.571428]
+    let expectedGrid: [CGFloat] = [375.428571, 429.428571, 483.428571]
+    for lanes in 1...3 {
+      let metrics = WDCalendarCellMetrics.resolve(
+        containerWidth: 375, maxCellSize: Self.bigCap, lineBox: 20, maxSpanLanes: lanes)
+      #expect(metrics.maxSpanLanes == lanes)
+      #expect(abs(metrics.width - 375.0 / 7.0) < 0.0001)
+      #expect(metrics.ringDiameter == 24)
+      #expect(abs(metrics.ringSlotCenterY - 26.785714) < 0.001)
+      #expect(abs(metrics.selectedCircleDiameter - 49.571428) < 0.001)
+      #expect(abs(metrics.laneTopY - 53.571428) < 0.001)
+      #expect(metrics.barHeight == WDCalendarCellMetrics.dotSize)
+      #expect(metrics.barHeight == 7)
+      #expect(abs(metrics.dotsTopY - 40.785714) < 0.001)
+      #expect(abs(metrics.dotsBottomY - 47.785714) < 0.001)
+      #expect(abs(metrics.height - expectedHeights[lanes - 1]) < 0.001)
+      #expect(abs(metrics.gridHeight - expectedGrid[lanes - 1]) < 0.001)
+    }
+    // 现行（n = 0）行高 / 环槽中心不变：53.57 / 30.57（C 顶锚只发生在跨日模式）。
+    let legacy = WDCalendarCellMetrics.resolve(
+      containerWidth: 375, maxCellSize: Self.bigCap, lineBox: 20)
+    #expect(abs(legacy.height - 53.571428) < 0.001)
+    #expect(abs(legacy.ringSlotCenterY - 30.571428) < 0.001)
+    #expect(abs(legacy.gridHeight - 321.428571) < 0.001)
+  }
+
+  @Test("跨日 AX3（375，lineBox 48）：环形心仍 28、laneTop 65、H(1/2/3)=74/83/92、网格高 444/498/552")
+  func spanModeAX3GeometryMatchesDesignTable() {
+    let expectedHeights: [CGFloat] = [74, 83, 92]
+    let expectedGrid: [CGFloat] = [444, 498, 552]
+    for lanes in 1...3 {
+      let metrics = WDCalendarCellMetrics.resolve(
+        containerWidth: 375, maxCellSize: Self.bigCap, lineBox: 48, maxSpanLanes: lanes)
+      #expect(metrics.maxSpanLanes == lanes)
+      #expect(abs(metrics.width - 375.0 / 7.0) < 0.0001)
+      #expect(metrics.ringDiameter == 52)
+      #expect(metrics.ringSlotCenterY == 28)
+      #expect(abs(metrics.selectedCircleDiameter - 49.571428) < 0.001)
+      #expect(metrics.laneTopY == 65)
+      #expect(metrics.barHeight == 7)
+      #expect(metrics.height == expectedHeights[lanes - 1])
+      #expect(metrics.gridHeight == expectedGrid[lanes - 1])
+    }
+    let legacy = WDCalendarCellMetrics.resolve(
+      containerWidth: 375, maxCellSize: Self.bigCap, lineBox: 48)
+    #expect(legacy.height == 65)
+    #expect(legacy.ringSlotCenterY == 28)
+    #expect(legacy.gridHeight == 390)
+  }
+
+  @Test("跨日几何：全档全宽满足 2pt 间距约束（环顶/圆顶、环与点行、圆底与首泳道、行底与下一行）")
+  func spanModeMaintainsTwoPointClearances() {
+    let epsilon: CGFloat = 0.0001
+    let configs: [(container: CGFloat, cap: CGFloat)] = [
+      (375, 96), (360, 96), (667, 50.5), (320, 96), (375, 30),
+    ]
+    for lineBox in [CGFloat(20), 28, 33.33, 40, 48, 65.3] {
+      for config in configs {
+        var heights: [CGFloat] = []
+        for lanes in 1...3 {
+          let m = WDCalendarCellMetrics.resolve(
+            containerWidth: config.container, maxCellSize: config.cap, lineBox: lineBox,
+            maxSpanLanes: lanes)
+          heights.append(m.height)
+          let ringRadius = m.ringDiameter / 2
+          let discRadius = m.selectedCircleDiameter / 2
+          let ringTop = m.ringSlotCenterY - ringRadius
+          let ringBottom = m.ringSlotCenterY + ringRadius
+          let discTop = m.ringSlotCenterY - discRadius
+          let discBottom = m.ringSlotCenterY + discRadius
+          // 选中圆安全顶锚：圆顶 / 环顶距行顶 ≥ space.1（2pt）。
+          #expect(discTop >= WDSpacing.s1 - epsilon)
+          #expect(ringTop >= WDSpacing.s1 - epsilon)
+          // 环底 → space.1 → 圆点行 → 圆点行高 7。
+          #expect(abs((m.dotsTopY - ringBottom) - WDSpacing.s1) < epsilon)
+          #expect(abs(m.dotsBottomY - m.dotsTopY - WDCalendarCellMetrics.markRowHeight) < epsilon)
+          #expect(m.dotsBottomY > m.dotsTopY)
+          // 首条泳道顶在圆点行底与选中圆底之下至少 space.1。
+          #expect(m.laneTopY >= m.dotsBottomY + WDSpacing.s1 - epsilon)
+          #expect(m.laneTopY >= discBottom + WDSpacing.s1 - epsilon)
+          #expect(
+            abs(m.laneTopY - max(m.dotsBottomY + WDSpacing.s1, discBottom + WDSpacing.s1)) < epsilon
+          )
+          // 泳道 7pt 高、间隔 space.1、最下方留 space.1；H(n) = laneTop + n·barH + (n−1)·s1 + s1。
+          #expect(m.barHeight == WDCalendarCellMetrics.dotSize)
+          #expect(m.barHeight == 7)
+          let expectedHeight =
+            m.laneTopY + CGFloat(lanes) * m.barHeight
+            + CGFloat(lanes - 1) * WDSpacing.s1 + WDSpacing.s1
+          #expect(abs(m.height - expectedHeight) < epsilon)
+          let lastLaneBottom =
+            m.laneTopY + CGFloat(lanes - 1) * (m.barHeight + WDSpacing.s1) + m.barHeight
+          #expect(abs((m.height - lastLaneBottom) - WDSpacing.s1) < epsilon)
+          // 相邻泳道之间间隔恰 space.1。
+          if lanes > 1 {
+            let lanePitch = m.laneTopY + m.barHeight + WDSpacing.s1
+            #expect(abs((lanePitch - (m.laneTopY + m.barHeight)) - WDSpacing.s1) < epsilon)
+          }
+          // 上一行最后一条底（行底 − 2）到下一行选中圆顶 / 今天环顶至少 4pt（≥ 2 × space.1）。
+          let gapToNextDisc = (m.height + discTop) - lastLaneBottom
+          let gapToNextRing = (m.height + ringTop) - lastLaneBottom
+          #expect(gapToNextDisc >= WDSpacing.s1 + WDSpacing.s1 - epsilon)
+          #expect(gapToNextRing >= WDSpacing.s1 + WDSpacing.s1 - epsilon)
+        }
+        // 每加一条泳道，行高恰 + (barH + space.1) = +9pt；默认档每行只长 9pt，与宽度 / 内容无关。
+        #expect(
+          abs((heights[1] - heights[0]) - (WDCalendarCellMetrics.dotSize + WDSpacing.s1)) < epsilon)
+        #expect(
+          abs((heights[2] - heights[1]) - (WDCalendarCellMetrics.dotSize + WDSpacing.s1)) < epsilon)
+      }
+    }
+  }
+
+  @Test("跨日容量：resolve / 直接 init 夹到 0...3；n=0 路径与旧公式逐值相等；直接 init 与 spanMetrics 可用")
+  func spanModeClampsCapacityAndKeepsLegacyPathExact() {
+    for lineBox in [CGFloat(20), 28, 33.33, 40, 48, 65.3] {
+      let legacy = WDCalendarCellMetrics.resolve(
+        containerWidth: 375, maxCellSize: Self.bigCap, lineBox: lineBox)
+      let explicitZero = WDCalendarCellMetrics.resolve(
+        containerWidth: 375, maxCellSize: Self.bigCap, lineBox: lineBox, maxSpanLanes: 0)
+      let negative = WDCalendarCellMetrics.resolve(
+        containerWidth: 375, maxCellSize: Self.bigCap, lineBox: lineBox, maxSpanLanes: -9)
+      #expect(legacy == explicitZero)
+      #expect(legacy == negative)
+      #expect(legacy.maxSpanLanes == 0)
+      let ring = WDCalendarCellMetrics.ringDiameter(lineBox: lineBox)
+      #expect(legacy.ringDiameter == ring)
+      let expectedHeight = max(
+        375.0 / 7.0, ring + 3 * WDSpacing.s1 + WDCalendarCellMetrics.markRowHeight)
+      #expect(legacy.height == expectedHeight)
+      #expect(
+        legacy.ringSlotCenterY == legacy.height - ring / 2 - 2 * WDSpacing.s1
+          - WDCalendarCellMetrics.markRowHeight)
+
+      // 越界上限夹到 3。
+      let capped = WDCalendarCellMetrics.resolve(
+        containerWidth: 375, maxCellSize: Self.bigCap, lineBox: lineBox, maxSpanLanes: 99)
+      let three = WDCalendarCellMetrics.resolve(
+        containerWidth: 375, maxCellSize: Self.bigCap, lineBox: lineBox, maxSpanLanes: 3)
+      #expect(capped == three)
+      #expect(capped.maxSpanLanes == 3)
+      #expect(WDCalendarCellMetrics.clampedSpanLanes(-1) == 0)
+      #expect(WDCalendarCellMetrics.clampedSpanLanes(0) == 0)
+      #expect(WDCalendarCellMetrics.clampedSpanLanes(1) == 1)
+      #expect(WDCalendarCellMetrics.clampedSpanLanes(3) == 3)
+      #expect(WDCalendarCellMetrics.clampedSpanLanes(4) == 3)
+
+      // 旧直接构造仍编译且 = 旧 resolve；带 maxSpanLanes 的直接构造复现跨日几何（选中圆 Shape 路径用）。
+      let directLegacy = WDCalendarCellMetrics(
+        width: legacy.width, height: legacy.height, ringDiameter: legacy.ringDiameter)
+      #expect(directLegacy == legacy)
+      #expect(directLegacy.ringSlotCenterY == legacy.ringSlotCenterY)
+      #expect(directLegacy.selectedCircleDiameter == legacy.selectedCircleDiameter)
+      #expect(
+        WDCalendarCellMetrics(width: 40, height: 60, ringDiameter: 24, maxSpanLanes: -2)
+          .maxSpanLanes
+          == 0)
+      #expect(
+        WDCalendarCellMetrics(width: 40, height: 60, ringDiameter: 24, maxSpanLanes: 7).maxSpanLanes
+          == 3)
+      for lanes in 1...3 {
+        let resolved = WDCalendarCellMetrics.resolve(
+          containerWidth: 375, maxCellSize: Self.bigCap, lineBox: lineBox, maxSpanLanes: lanes)
+        let direct = WDCalendarCellMetrics(
+          width: resolved.width, height: resolved.height, ringDiameter: resolved.ringDiameter,
+          maxSpanLanes: lanes)
+        let helper = WDCalendarCellMetrics.spanMetrics(
+          width: resolved.width, ringDiameter: resolved.ringDiameter, maxSpanLanes: lanes)
+        #expect(helper == resolved)
+        #expect(direct.laneTopY == resolved.laneTopY)
+        #expect(direct.dotsTopY == resolved.dotsTopY)
+        #expect(direct.selectedCircleDiameter == resolved.selectedCircleDiameter)
+      }
+      let directThree = WDCalendarCellMetrics(
+        width: three.width, height: three.height, ringDiameter: three.ringDiameter,
+        maxSpanLanes: three.maxSpanLanes)
+      #expect(directThree == three)
+      #expect(directThree.ringSlotCenterY == three.ringSlotCenterY)
+      #expect(
+        WDCalendarCellMetrics.spanMetrics(
+          width: legacy.width, ringDiameter: legacy.ringDiameter, maxSpanLanes: 0) == legacy)
+    }
+  }
+
+  @Test("跨日模式数字光学微调：默认 1/3pt、AX3 0.8pt，向左且随行盒缩放")
+  func digitOpticalOffsetFollowsLineBox() {
+    let defaultRing = WDCalendarCellMetrics.resolve(
+      containerWidth: 375, maxCellSize: Self.bigCap, lineBox: 20
+    ).ringDiameter
+    #expect(
+      abs(WDCalendarCellMetrics.digitOpticalOffsetX(ringDiameter: defaultRing) + 1.0 / 3.0) < 0.0001
+    )
+    let ax3Ring = WDCalendarCellMetrics.resolve(
+      containerWidth: 375, maxCellSize: Self.bigCap, lineBox: 48
+    ).ringDiameter
+    #expect(abs(WDCalendarCellMetrics.digitOpticalOffsetX(ringDiameter: ax3Ring) + 0.8) < 0.0001)
+    // 退化环径不反向右移。
+    #expect(WDCalendarCellMetrics.digitOpticalOffsetX(ringDiameter: 0) == 0)
+  }
 }

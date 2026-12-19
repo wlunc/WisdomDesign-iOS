@@ -117,21 +117,22 @@ struct WDCalendarMonthTests {
     }
   }
 
-  @Test("WDCalendarDayState 的存储字段恰为 5 个（count/isOverdue/isToday/isSelected/isOutsideMonth）")
-  func dayStateHasFiveStoredFieldsInContractOrder() {
+  @Test("WDCalendarDayState 的存储字段恰为 6 个（五个既有字段 + 末尾 spans；旧 init 默认空）")
+  func dayStateHasSixStoredFieldsInContractOrder() {
     let state = WDCalendarDayState(
       count: 2, isOverdue: true, isToday: false, isSelected: true, isOutsideMonth: false)
     let children = Array(Mirror(reflecting: state).children)
-    #expect(children.count == 5)
+    #expect(children.count == 6)
     #expect(
       children.map { $0.label ?? "" } == [
-        "count", "isOverdue", "isToday", "isSelected", "isOutsideMonth",
+        "count", "isOverdue", "isToday", "isSelected", "isOutsideMonth", "spans",
       ])
     #expect(state.count == 2)
     #expect(state.isOverdue)
     #expect(!state.isToday)
     #expect(state.isSelected)
     #expect(!state.isOutsideMonth)
+    #expect(state.spans.isEmpty)
   }
 
   // MARK: - WDCalendarMarks 容器

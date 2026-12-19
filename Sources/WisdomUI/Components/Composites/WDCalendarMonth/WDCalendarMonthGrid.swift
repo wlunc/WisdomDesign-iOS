@@ -137,13 +137,121 @@ enum WDCalendarMonthGrid {
     return min(max(mark.count, 0), maxVisibleDots)
   }
 
-  /// 派生某一格的五字段状态（`dayAccessibilityLabel` 的第二参数）。
+  // MARK: - 跨日事件（v0.4 跨日条纯逻辑）
+
+  /// 渲染有效判定：稳定 id 非空、真实跨度至少 2 天（`end > start`，含首尾）。
+  ///
+  /// 误传的单日（`start == end`）/ 倒挂（`end < start`）/ 空 id 一律丢弃：
+  /// 不崩溃、不改画成圆点或胶囊、不计入任何状态或泳道。
+  static func isRenderableSpan(_ span: WDCalendarSpan) -> Bool {
+    !span.id.isEmpty && span.end > span.start
+  }
+
+  /// 过滤出渲染有效的跨日事件（保持调用方顺序 = 优先级）。
+  static func renderableSpans(_ spans: [WDCalendarSpan]) -> [WDCalendarSpan] {
+    spans.filter(isRenderableSpan)
+  }
+
+  /// 过滤出渲染有效的跨日事件（保持调用方顺序 = 优先级）。
+  static func renderableSpans(_ spans: WDCalendarSpans) -> [WDCalendarSpan] {
+    renderableSpans(spans.all)
+  }
+
+  /// 某一天被哪些渲染有效的跨日事件覆盖（含首尾），按调用方顺序返回**全部**覆盖项。
+  ///
+  /// 不做泳道容量截断：超出可见泳道的覆盖事件仍进入 `WDCalendarDayState.spans`。
+  /// `dayIndex` 1-based（本日是该事件第几天）；`dayCount` 含首尾总天数。
+  static func coveringSpanStates(
+    spans: [WDCalendarSpan], day: WDCalendarDay
+  ) -> [WDCalendarSpanState] {
+    let epochDay = daysSinceEpoch(day)
+    var states: [WDCalendarSpanState] = []
+    for span in renderableSpans(spans) where span.start <= day && day <= span.end {
+      let startEpoch = daysSinceEpoch(span.start)
+      let endEpoch = daysSinceEpoch(span.end)
+      states.append(
+        WDCalendarSpanState(
+          isOverdue: span.isOverdue,
+          tone: span.tone,
+          dayIndex: epochDay - startEpoch + 1,
+          dayCount: endEpoch - startEpoch + 1
+        ))
+    }
+    return states
+  }
+
+  /// 某一天被哪些渲染有效的跨日事件覆盖（含首尾），按调用方顺序返回**全部**覆盖项。
+  static func coveringSpanStates(
+    spans: WDCalendarSpans, day: WDCalendarDay
+  ) -> [WDCalendarSpanState] {
+    coveringSpanStates(spans: spans.all, day: day)
+  }
+
+  /// 泳道分配结果：原始事件 + 0-based 泳道号 + 是否在容量内可见。
+  struct WDCalendarSpanAssignment: Equatable, Sendable {
+    /// 原始事件（保持渲染所需身份 / 色调 / 逾期）。
+    let span: WDCalendarSpan
+    /// 0-based 泳道号（从 0 起最小可用道；跨周 / 跨行不变）。
+    let lane: Int
+    /// 是否可见（`lane < capacity`）；不可见事件仍参与确定性分道，只是不画条。
+    let visible: Bool
+  }
+
+  /// 确定性泳道贪心分配（仅渲染有效事件；输入顺序 = 优先级；tone / isOverdue 不参与分道）。
+  ///
+  /// 对每条事件按调用方顺序找**编号最小**且与该泳道**所有已放事件的日期闭区间都无交集**的泳道；
+  /// 没有空闲道则新开一条。日期相邻（A 结束于 D、B 开始于 D+1）不算重叠；
+  /// 任一天相交（含 A 结束日 = B 开始日）必须分道。输入无需按日期排序，
+  /// 因此每条泳道保存全部已占区间，不能只看最后一条的 end。
+  /// 容量只决定 `visible`（`lane < max(0, capacity)`），不改变已给出的分配。
+  static func assignLanes(
+    spans: [WDCalendarSpan], capacity: Int
+  ) -> [WDCalendarSpanAssignment] {
+    let visibleLaneLimit = max(0, capacity)
+    var occupied: [[WDCalendarSpan]] = []
+    var assignments: [WDCalendarSpanAssignment] = []
+    for span in renderableSpans(spans) {
+      var targetLane = occupied.count
+      for lane in occupied.indices {
+        let overlaps = occupied[lane].contains { existing in
+          existing.start <= span.end && span.start <= existing.end
+        }
+        if !overlaps {
+          targetLane = lane
+          break
+        }
+      }
+      if targetLane == occupied.count {
+        occupied.append([])
+      }
+      occupied[targetLane].append(span)
+      assignments.append(
+        WDCalendarSpanAssignment(
+          span: span, lane: targetLane, visible: targetLane < visibleLaneLimit))
+    }
+    return assignments
+  }
+
+  /// 确定性泳道贪心分配（值包装重载，语义同数组版本）。
+  static func assignLanes(
+    spans: WDCalendarSpans, capacity: Int
+  ) -> [WDCalendarSpanAssignment] {
+    assignLanes(spans: spans.all, capacity: capacity)
+  }
+
+  // MARK: - 标记与状态
+
+  /// 派生某一格的状态（`dayAccessibilityLabel` 的第二参数）。
+  ///
+  /// 前五个字段仍只来自 `marks` 与日期身份；`spans` 追加全部覆盖当日的渲染有效跨日事件
+  /// （按调用方优先级顺序，不受 `maxSpanLanes` 容量截断）。
   static func dayState(
     day: WDCalendarDay,
     month: WDMonth,
     marks: WDCalendarMarks,
     today: WDCalendarDay,
-    selection: WDCalendarDay?
+    selection: WDCalendarDay?,
+    spans: WDCalendarSpans = .empty
   ) -> WDCalendarDayState {
     let mark = marks[day]
     return WDCalendarDayState(
@@ -151,7 +259,8 @@ enum WDCalendarMonthGrid {
       isOverdue: mark?.isOverdue ?? false,
       isToday: day == today,
       isSelected: selection == day,
-      isOutsideMonth: isOutside(day, month: month)
+      isOutsideMonth: isOutside(day, month: month),
+      spans: coveringSpanStates(spans: spans, day: day)
     )
   }
 

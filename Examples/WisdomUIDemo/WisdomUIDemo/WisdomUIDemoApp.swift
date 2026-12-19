@@ -66,11 +66,35 @@ struct AuditCalendarView: View {
     WDCalendarDay(year: 2024, month: 9, day: 30): WDCalendarMark(count: 3),
   ])
 
+  /// 无障碍审计也覆盖 v0.4 跨日条：六色（四常用 + 两扩展）、跨周续接与选中 / 逾期组合。
+  private static let spans = WDCalendarSpans([
+    WDCalendarSpan(
+      id: "reading", start: WDCalendarDay(year: 2024, month: 9, day: 2),
+      end: WDCalendarDay(year: 2024, month: 9, day: 5), tone: .tone5),
+    WDCalendarSpan(
+      id: "trip", start: WDCalendarDay(year: 2024, month: 9, day: 8),
+      end: WDCalendarDay(year: 2024, month: 9, day: 12), tone: .tone2),
+    WDCalendarSpan(
+      id: "volunteer", start: WDCalendarDay(year: 2024, month: 9, day: 15),
+      end: WDCalendarDay(year: 2024, month: 9, day: 17), tone: .tone6),
+    WDCalendarSpan(
+      id: "grandma", start: WDCalendarDay(year: 2024, month: 9, day: 18),
+      end: WDCalendarDay(year: 2024, month: 9, day: 21), tone: .tone3),
+    WDCalendarSpan(
+      id: "project", start: WDCalendarDay(year: 2024, month: 9, day: 23),
+      end: WDCalendarDay(year: 2024, month: 9, day: 27), tone: .tone4),
+    WDCalendarSpan(
+      id: "trip-next-month", start: WDCalendarDay(year: 2024, month: 9, day: 26),
+      end: WDCalendarDay(year: 2024, month: 10, day: 2), tone: .tone1),
+  ])
+
   var body: some View {
     WDCalendarMonth(
       month: $month,
       selection: $selection,
       marks: Self.marks,
+      spans: Self.spans,
+      maxSpanLanes: 2,
       today: Self.today,
       weekStart: .sunday,
       weekdaySymbol: { weekday in Text(verbatim: Self.symbols[weekday] ?? "") },
@@ -84,8 +108,10 @@ struct AuditCalendarView: View {
         var parts = ["\(day.month)月\(day.day)日", Self.weekdayName(day)]
         if state.isToday { parts.append("今天") }
         if state.isOutsideMonth { parts.append("本月外") }
-        parts.append(state.count > 0 ? "\(state.count) 个日程" : "无日程")
-        if state.isOverdue { parts.append("已逾期") }
+        let total = state.count + state.spans.count
+        parts.append(total > 0 ? "\(total) 个日程" : "无日程")
+        if !state.spans.isEmpty { parts.append("含 \(state.spans.count) 个跨日日程") }
+        if state.isOverdue || state.spans.contains(where: \.isOverdue) { parts.append("已逾期") }
         if state.isSelected { parts.append("已选中") }
         return Text(verbatim: parts.joined(separator: "，"))
       },

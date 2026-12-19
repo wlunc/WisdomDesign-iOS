@@ -86,4 +86,61 @@ struct WDCalendarMonthTodayButtonTests {
     _ = base
     _ = withTitle
   }
+
+  /// v0.4：`spans` / `maxSpanLanes` 插在 `marks` 之后且带默认值 ⇒ 旧 13 参数调用（见上一用例）继续编译；
+  /// 新签名可按契约顺序显式传 `marks:spans:maxSpanLanes:today:…`；容量在 init 内夹到 0...3。
+  @Test("组件可带 spans / maxSpanLanes 实例化（契约顺序 marks→spans→maxSpanLanes；默认 .empty / 0；容量夹 0...3）")
+  func componentInstantiatesWithSpanParametersAndClampsCapacity() {
+    let month = Binding.constant(WDMonth(year: 2026, month: 12))
+    let selection = Binding<WDCalendarDay?>.constant(nil)
+    let today = WDCalendarDay(year: 2026, month: 12, day: 18)
+    let spans = WDCalendarSpans([
+      WDCalendarSpan(
+        id: "trip", start: WDCalendarDay(year: 2026, month: 12, day: 18),
+        end: WDCalendarDay(year: 2026, month: 12, day: 20), tone: .tone3)
+    ])
+    func make(spans: WDCalendarSpans = .empty, lanes: Int = 0) -> WDCalendarMonth {
+      WDCalendarMonth(
+        month: month,
+        selection: selection,
+        marks: .empty,
+        spans: spans,
+        maxSpanLanes: lanes,
+        today: today,
+        weekStart: .sunday,
+        weekdaySymbol: { _ in Text(verbatim: "日") },
+        title: Text(verbatim: "2026 年 12 月"),
+        previousMonthAccessibilityLabel: Text(verbatim: "上一个月"),
+        nextMonthAccessibilityLabel: Text(verbatim: "下一个月"),
+        todayButtonAccessibilityLabel: Text(verbatim: "今天"),
+        dayAccessibilityLabel: { _, _ in Text(verbatim: "日") },
+        maxCellSize: 96
+      )
+    }
+
+    func stored(_ label: String, in view: WDCalendarMonth) -> Any? {
+      Mirror(reflecting: view).children.first { $0.label == label }?.value
+    }
+
+    let legacy = make()
+    #expect(stored("maxSpanLanes", in: legacy) as? Int == 0)
+    #expect((stored("spans", in: legacy) as? WDCalendarSpans)?.isEmpty == true)
+
+    let explicit = make(spans: spans, lanes: 2)
+    #expect(stored("maxSpanLanes", in: explicit) as? Int == 2)
+    #expect((stored("spans", in: explicit) as? WDCalendarSpans)?.count == 1)
+    #expect((stored("spans", in: explicit) as? WDCalendarSpans)?[0].tone == .tone3)
+
+    // 越界容量夹到 0...3（与单元几何 / 覆盖层同一取值）。
+    #expect(stored("maxSpanLanes", in: make(lanes: -4)) as? Int == 0)
+    #expect(stored("maxSpanLanes", in: make(lanes: 99)) as? Int == 3)
+    #expect(stored("maxSpanLanes", in: make(lanes: 3)) as? Int == 3)
+    // 容量 0 时 spans 仍被保存（状态仍可读；只是不画条）。
+    let hidden = make(spans: spans, lanes: 0)
+    #expect(stored("maxSpanLanes", in: hidden) as? Int == 0)
+    #expect((stored("spans", in: hidden) as? WDCalendarSpans)?.count == 1)
+
+    // 旧调用完全不带 marks/spans/maxSpanLanes 也编译并取默认（见上一用例 base / withTitle）。
+    _ = legacy
+  }
 }

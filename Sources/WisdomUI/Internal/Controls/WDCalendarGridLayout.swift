@@ -10,6 +10,8 @@ struct WDCalendarGridLayout: Layout {
   let maxCellSize: CGFloat
   /// 当前动态字体档下的数字行盒（由 `WDFontMetrics` 给）。
   let lineBox: CGFloat
+  /// 跨日模式固定泳道容量（0 = 现行版；1...3 = 顶锚 + 固定泳道高度）。
+  let maxSpanLanes: Int
 
   /// 子视图数必须等于 42（6 × 7）；不足时按 0 处理，多余的不摆放（组件侧已保证 42）。
   func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) -> CGSize {
@@ -38,6 +40,10 @@ struct WDCalendarGridLayout: Layout {
   private func metrics(for proposal: ProposedViewSize) -> WDCalendarCellMetrics {
     let width = proposal.width ?? (maxCellSize * CGFloat(WDCalendarCellMetrics.columns))
     return WDCalendarCellMetrics.resolve(
-      containerWidth: width, maxCellSize: maxCellSize, lineBox: lineBox)
+      containerWidth: width,
+      maxCellSize: maxCellSize,
+      lineBox: lineBox,
+      maxSpanLanes: maxSpanLanes
+    )
   }
 }

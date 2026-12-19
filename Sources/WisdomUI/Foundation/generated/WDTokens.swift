@@ -1,6 +1,6 @@
 // 本文件由 wisdomdesign/tools/token-build/build.js 生成，请勿手改。
 // 修改请编辑 wisdomdesign/tokens/wisdom.tokens.json 后重新生成。
-// tokens v1.1.0 · sha256:37ddec7e410b
+// tokens v1.2.0 · sha256:e6a3e83c32d4
 
 import SwiftUI
 
@@ -146,6 +146,29 @@ public enum WDMemberTone: String, CaseIterable, Sendable {
         case .tone2: return Color(wdLight: 0x0A1B24, dark: 0x0A1B24)
         case .tone3: return Color(wdLight: 0xFFFFFF, dark: 0x0A1B24)
         case .tone4: return Color(wdLight: 0xFFFFFF, dark: 0xFFFFFF)
+        }
+    }
+}
+
+/// 跨日条分类色（WDCalendarMonth）。组件私有调色板，不进 WDColor（U12 槽位冻结在 33）。
+/// 六色 = 四常用 tone-1…4 + 两扩展 tone-5…6；tone-1 与 text.brand 同值；逾期由 status.danger 覆盖。
+public enum WDCalendarSpanTone: String, CaseIterable, Sendable {
+    case tone1 = "tone-1"
+    case tone2 = "tone-2"
+    case tone3 = "tone-3"
+    case tone4 = "tone-4"
+    case tone5 = "tone-5"
+    case tone6 = "tone-6"
+
+    /// 实心胶囊条填充色（随外观解析）。
+    public var fill: Color {
+        switch self {
+        case .tone1: return Color(wdLight: 0x1677B3, dark: 0x7EC4CF)
+        case .tone2: return Color(wdLight: 0x457F73, dark: 0x85B79A)
+        case .tone3: return Color(wdLight: 0x8A6F4A, dark: 0xCFBA92)
+        case .tone4: return Color(wdLight: 0x6F627F, dark: 0xB2A4C4)
+        case .tone5: return Color(wdLight: 0x835467, dark: 0xB98DA7)
+        case .tone6: return Color(wdLight: 0x67744E, dark: 0x9BA97E)
         }
     }
 }

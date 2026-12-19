@@ -11,6 +11,9 @@ import SwiftUI
 /// - 点本月外补位格：**先写 month 再写 selection**（`handleTap` 是唯一入口）；
 /// - `today` / `weekStart` / `maxCellSize` 必填：库不读时钟、不按 locale 自算、不测量容器；
 /// - **库内零文案**：月份标题 / 星期符号 / 三个按钮标签 / 每格朗读模板全部由调用方给。
+/// - v0.4 跨日条：`spans`（真实起止、含首尾、长度 ≥ 2 天）+ `maxSpanLanes`（固定泳道容量 0...3）。
+///   `maxSpanLanes == 0` 时视觉与旧版逐像素一致（即使传了 `spans` 也不画条；状态仍带覆盖信息）；
+///   1...3 时按设计 §3.6 顶锚 + 固定泳道高度，条以不可命中 / 读屏隐藏的 Canvas 覆盖层绘制。
 ///
 /// **动效**（设计 39 §9 / 56 号规格，全部取 `WDMotion` 令牌）：相邻月位移（fast，方向由 month 变化方向决定）、
 /// 非相邻（|Δ|>1）只交叉淡化、选中入场（0.9 → 1.0，spring.snappy）、按下缩放（instant + press-scale 0.97）、
@@ -19,6 +22,10 @@ public struct WDCalendarMonth: View {
   @Binding private var month: WDMonth
   @Binding private var selection: WDCalendarDay?
   private let marks: WDCalendarMarks
+  /// 跨日事件（顺序 = 优先级；与 `marks` 并存不互替）。
+  private let spans: WDCalendarSpans
+  /// 跨日模式固定泳道容量（已夹到 `0...3`；0 = 现行版）。
+  private let maxSpanLanes: Int
   private let today: WDCalendarDay
   private let weekStart: WDWeekday
   private let weekdaySymbol: (WDWeekday) -> Text
@@ -46,11 +53,14 @@ public struct WDCalendarMonth: View {
   /// 入场起点缩放（0.9 → 1.0，spring.snappy）。
   @State private var entryScale: CGFloat = 1
 
-  /// 构造：冻结签名见 `docs/M7-SIGNATURE-FREEZE.md` §2（12 参数，顺序与契约 yaml 一致）。
+  /// 构造：签名顺序与 `contracts/WDCalendarMonth.yaml` 的 `params` 一致（v0.4 在 `marks` 后追加
+  /// `spans` / `maxSpanLanes`，带默认值 ⇒ 旧调用源码兼容；公开签名快照随基线更新）。
   public init(
     month: Binding<WDMonth>,
     selection: Binding<WDCalendarDay?>,
     marks: WDCalendarMarks = .empty,
+    spans: WDCalendarSpans = .empty,
+    maxSpanLanes: Int = 0,
     today: WDCalendarDay,
     weekStart: WDWeekday,
     weekdaySymbol: @escaping (WDWeekday) -> Text,
@@ -65,6 +75,8 @@ public struct WDCalendarMonth: View {
     self._month = month
     self._selection = selection
     self.marks = marks
+    self.spans = spans
+    self.maxSpanLanes = WDCalendarCellMetrics.clampedSpanLanes(maxSpanLanes)
     self.today = today
     self.weekStart = weekStart
     self.weekdaySymbol = weekdaySymbol
@@ -213,21 +225,37 @@ public struct WDCalendarMonth: View {
   }
 
   private var grid: some View {
-    WDCalendarGridLayout(maxCellSize: maxCellSize, lineBox: lineBox) {
+    WDCalendarGridLayout(
+      maxCellSize: maxCellSize, lineBox: lineBox, maxSpanLanes: maxSpanLanes
+    ) {
       ForEach(slots, id: \.self) { day in
         cell(day)
+      }
+    }
+    .overlay {
+      if maxSpanLanes > 0 {
+        WDCalendarSpanLayer(
+          slots: slots,
+          spans: spans,
+          maxCellSize: maxCellSize,
+          lineBox: lineBox,
+          maxSpanLanes: maxSpanLanes
+        )
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
       }
     }
   }
 
   private func cell(_ day: WDCalendarDay) -> some View {
     let state = WDCalendarMonthGrid.dayState(
-      day: day, month: month, marks: marks, today: today, selection: selection)
+      day: day, month: month, marks: marks, today: today, selection: selection, spans: spans)
     let cell = WDCalendarCell(
       day: day,
       state: state,
       visibleDotCount: WDCalendarMonthGrid.visibleDotCount(for: marks[day]),
       ringDiameter: ringDiameter,
+      maxSpanLanes: maxSpanLanes,
       label: dayAccessibilityLabel(day, state),
       onTap: { tap(day) }
     )
