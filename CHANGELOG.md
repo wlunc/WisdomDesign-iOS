@@ -7,6 +7,28 @@
 
 ## [Unreleased]
 
+## [0.2.6] - 2026-12-19
+
+**兼容性**：**无源级 breaking**（新增公开参数均带默认值，旧调用源码保持兼容）；公开 API 符号快照显式前移（1537 → **1565** symbols），令牌数据对齐设计仓 **v1.2.0**。
+
+### Added
+
+- **`WDCalendarMonth` v0.4 跨日条与六色分类**：新增 `spans: WDCalendarSpans = .empty` 与 `maxSpanLanes: Int = 0`（夹取 0…3），旧调用不画条、默认几何与快照路径不变。
+  - 新公开值类型：`WDCalendarSpan { id, start, end, isOverdue, tone }`、`WDCalendarSpans`、`WDCalendarSpanState { isOverdue, tone, dayIndex, dayCount }`；`WDCalendarDayState` 末尾追加 `spans`（默认 `[]`）；新增生成枚举 `WDCalendarSpanTone`（tone-1…tone-6，组件私有六色 `calendarSpanTone`，不进 U12 语义槽）。
+  - `maxSpanLanes` 1…3 时固定预留泳道并按顶锚公式长高；每事件每行绘制一条连续 Canvas 路径：真实首尾内缩 `space.2` 圆头、续接 / 跨周 / 裁剪端平切、逾期整条 `status.danger` 方头（覆盖 tone 不改数据）、RTL 镜像、选中 / 今天 / 本月外保留条且不改色。
+  - 输入顺序即优先级，按同泳道全部已占区间（含首尾）分配；溢出事件不画条但仍计入状态 / 读屏 / 列表。
+  - 无障碍：`WDCalendarDayState.spans` 提供当天全部有效覆盖事件；新增单测覆盖值类型、乱序优先级、几何、RTL、逾期与隐藏溢出。
+- **iOS demo**：日历预览改为 2026-12 六色跨日示例（今天 12/18、初始选中 12/19、14 个单日标记 + 6 条跨日事件、`maxSpanLanes = 2`），可翻到 1 月查看跨月延续；`-audit-calendar` 审计屏同步加入 6 条 spans 与跨日朗读模板。
+
+### Fixed
+
+- **跨日模式日期数字光学居中**：tabular 数字墨迹在 3x 下偏右约 1px，跨日模式统一左移 `lineBox / 60`（默认 1/3pt、AX3 0.8pt），环与选中圆仍严格对齐格中线；仅 `maxSpanLanes > 0` 生效，旧路径不变。
+
+### Verified / Limits
+
+- 结构 / 格式 / 令牌溯源检查通过，`xcodebuild build-for-testing`（模拟器目标）编译通过，`dump-api.sh` 与更新后的 API 基线零 diff（1565 symbols）。
+- **未验证**：模拟器 XCTest / 快照套件在当前沙盒因 `openpty: Operation not permitted` 未执行；真机 VoiceOver 与目视验收未执行。Provider API 卡 / 元数据本次未重钉至新 API，见 `ai/skill-provider/SNAPSHOT.md` 已知偏差。
+
 ## [0.2.5] - 2026-12-18
 
 **兼容性**：**无源级 breaking**（仅修正 `WDDatePicker` 内部网格身份；公开签名、符号快照零变化，升级无需改代码）。
@@ -733,10 +755,10 @@
 
 | 层 | 值 | 来源 |
 | --- | --- | --- |
-| 令牌数据 | `1.1.0`（sha12 `e13e40ce8d8d`） | `../wisdomdesign/dist/tokens.manifest.json` |
+| 令牌数据 | `1.2.0`（sha12 `e6a3e83c32d4`） | `../wisdomdesign/dist/tokens.manifest.json` |
 | 契约 | `40` 个 YAML（39 语义组件 + 18-A 行变体） | `../wisdomdesign/contracts/` |
-| 库 | `0.2.5`（tag `0.2.5`） | 本仓 SPM tag |
-| iOS API 基线 | `1537` 符号 | `api/WisdomUI.api.json` |
+| 库 | `0.2.6`（tag `0.2.6`） | 本仓 SPM tag |
+| iOS API 基线 | `1565` 符号 | `api/WisdomUI.api.json` |
 
 ## 发布 checklist（逐条可勾；口径 = `docs/DEV-PLAN.md` §10）
 
