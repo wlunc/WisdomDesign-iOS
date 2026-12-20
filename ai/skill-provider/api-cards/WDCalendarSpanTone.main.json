@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "platform": "ios",
+  "component": "WDCalendarSpanTone",
+  "canonicalParam": "tone",
+  "symbol": "WDCalendarSpanTone",
+  "signature": "enum WDCalendarSpanTone",
+  "callShape": "WDCalendarSpanTone.tone1",
+  "evidence": "discovered",
+  "sourceRefs": [
+    "api/WisdomUI.api.json#WDCalendarSpanTone",
+    "ai/skill-provider/api-cards/SOURCES.json#/baseline/apiSnapshotSha256"
+  ],
+  "limitations": [
+    "Public symbol graph only; overloads and associated types preserved verbatim.",
+    "iOS label mapping: enum tone1...tone6 (raw tone-1...tone-6)",
+    "Closed six-case category palette: tone1..tone4 are common, tone5/tone6 extended; raw values tone-1..tone-6; String, CaseIterable, Sendable.",
+    "fill is the scheme-resolved bar color; tone1 equals text.brand. The host maps categories stably and never auto-assigns by lane index or input order. This is a private component palette, not a status color and not a new semantic color slot.",
+    "Event-level isOverdue overrides the rendered bar to status.danger; accentCount is a separate single-day source-emphasis attribute, not a tone. Value-type card: canonicalParam names the primary accessor; it is not a C-15 controlled value."
+  ]
+}

@@ -26,6 +26,8 @@ struct DemoM7Preview: View {
 /// 日历预览：2026 年 12 月，今天 18 日、初始选中 19 日；单日圆点 + 六色跨日条（v0.4）。
 /// 六条跨日事件覆盖四常用（湖蓝 / 青瓷 / 茶金 / 烟紫）+ 两扩展（豆沙 / 苔绿），
 /// `maxSpanLanes = 2`：选中 19 日时外婆（青瓷）与爸爸（茶金）两条仍连续可见；翻到 1 月可看跨月延续。
+/// 单日 marks 另演示 accentCount（个人来源）：品牌蓝圆点在前，其余按中性圆点 / 逾期方块绘制；
+/// 16 日是纯逾期，17 日是「1 个个人来源 + 1 个逾期」混合，30 日保留纯中性。
 private struct DemoCalendarMonthLivePreview: View {
   @Environment(\.wdColors) private var colors
   @State private var month = WDMonth(year: 2026, month: 12)
@@ -40,20 +42,21 @@ private struct DemoCalendarMonthLivePreview: View {
     .thursday: "四", .friday: "五", .saturday: "六",
   ]
   private let marks = WDCalendarMarks([
-    WDCalendarDay(year: 2026, month: 12, day: 2): WDCalendarMark(count: 1),
-    WDCalendarDay(year: 2026, month: 12, day: 5): WDCalendarMark(count: 2),
-    WDCalendarDay(year: 2026, month: 12, day: 8): WDCalendarMark(count: 3),
+    WDCalendarDay(year: 2026, month: 12, day: 2): WDCalendarMark(count: 1, accentCount: 1),
+    WDCalendarDay(year: 2026, month: 12, day: 5): WDCalendarMark(count: 2, accentCount: 1),
+    WDCalendarDay(year: 2026, month: 12, day: 8): WDCalendarMark(count: 3, accentCount: 2),
     WDCalendarDay(year: 2026, month: 12, day: 9): WDCalendarMark(count: 1),
-    WDCalendarDay(year: 2026, month: 12, day: 13): WDCalendarMark(count: 3),
+    WDCalendarDay(year: 2026, month: 12, day: 13): WDCalendarMark(count: 3, accentCount: 3),
     WDCalendarDay(year: 2026, month: 12, day: 16): WDCalendarMark(count: 1, isOverdue: true),
-    WDCalendarDay(year: 2026, month: 12, day: 17): WDCalendarMark(count: 1),
+    WDCalendarDay(year: 2026, month: 12, day: 17): WDCalendarMark(
+      count: 2, isOverdue: true, accentCount: 1),
     WDCalendarDay(year: 2026, month: 12, day: 18): WDCalendarMark(count: 1),
     WDCalendarDay(year: 2026, month: 12, day: 19): WDCalendarMark(count: 1),
-    WDCalendarDay(year: 2026, month: 12, day: 22): WDCalendarMark(count: 1),
+    WDCalendarDay(year: 2026, month: 12, day: 22): WDCalendarMark(count: 1, accentCount: 1),
     WDCalendarDay(year: 2026, month: 12, day: 24): WDCalendarMark(count: 1),
-    WDCalendarDay(year: 2026, month: 12, day: 26): WDCalendarMark(count: 2),
+    WDCalendarDay(year: 2026, month: 12, day: 26): WDCalendarMark(count: 2, accentCount: 2),
     WDCalendarDay(year: 2026, month: 12, day: 30): WDCalendarMark(count: 1),
-    WDCalendarDay(year: 2027, month: 1, day: 5): WDCalendarMark(count: 1),
+    WDCalendarDay(year: 2027, month: 1, day: 5): WDCalendarMark(count: 1, accentCount: 1),
   ])
 
   /// 六条跨日事件（顺序 = 优先级）。起止含首尾；跨年 / 跨周的「元旦去三亚」最直观。
@@ -113,6 +116,7 @@ private struct DemoCalendarMonthLivePreview: View {
           let total = state.count + state.spans.count
           parts.append(total > 0 ? "\(total) 个日程" : "无日程")
           if !state.spans.isEmpty { parts.append("含 \(state.spans.count) 个跨日日程") }
+          if state.accentCount > 0 { parts.append("含 \(state.accentCount) 条个人来源日程") }
           if state.isOverdue || state.spans.contains(where: \.isOverdue) { parts.append("已逾期") }
           if state.isSelected { parts.append("已选中") }
           return Text(verbatim: parts.joined(separator: "，"))
@@ -143,6 +147,11 @@ private struct DemoCalendarMonthLivePreview: View {
         .foregroundStyle(colors.textTertiary)
 
       Text(verbatim: "跨日条：湖蓝 / 青瓷 / 茶金 / 烟紫（常用）+ 豆沙 / 苔绿（扩展）；圆头是真实起止，逾期整条让位 danger + 方头，选中日照常保留条。")
+        .wdFont(WDType.caption1)
+        .foregroundStyle(colors.textSecondary)
+        .fixedSize(horizontal: false, vertical: true)
+
+      Text(verbatim: "单日标记：品牌蓝圆点 = 个人来源（accentCount）；其余为中性圆点，逾期日为 danger 方块。蓝点优先保留，逾期仍由读屏模板播报。")
         .wdFont(WDType.caption1)
         .foregroundStyle(colors.textSecondary)
         .fixedSize(horizontal: false, vertical: true)

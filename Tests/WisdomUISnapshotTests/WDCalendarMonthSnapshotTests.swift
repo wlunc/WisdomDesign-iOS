@@ -52,6 +52,7 @@ struct WDCalendarMonthSnapshotTests {
           if state.isToday { parts.append("今天") }
           if state.isOutsideMonth { parts.append("本月外") }
           if state.count > 0 { parts.append("\(state.count) 个日程") }
+          if state.accentCount > 0 { parts.append("含 \(state.accentCount) 条个人来源日程") }
           if state.isOverdue { parts.append("已逾期") }
           if state.isSelected { parts.append("已选中") }
           return Text(verbatim: parts.joined(separator: " "))
@@ -72,6 +73,26 @@ struct WDCalendarMonthSnapshotTests {
     WDCalendarDay(year: 2024, month: 10, day: 1): WDCalendarMark(count: 1),
   ])
 
+  /// accentCount 专项（与旧 `marks` 分离，旧基线保持不动）：覆盖混合中性 / 混合逾期 /
+  /// accentCount 覆盖整行 && 逾期 / 超可见上限 / 今天 / 选中隐藏 / 本月外。
+  static let accentMarks = WDCalendarMarks([
+    WDCalendarDay(year: 2024, month: 9, day: 2): WDCalendarMark(count: 2, accentCount: 1),
+    WDCalendarDay(year: 2024, month: 9, day: 3): WDCalendarMark(
+      count: 2, isOverdue: true, accentCount: 1),
+    WDCalendarDay(year: 2024, month: 9, day: 4): WDCalendarMark(
+      count: 1, isOverdue: true, accentCount: 1),
+    WDCalendarDay(year: 2024, month: 9, day: 5): WDCalendarMark(count: 3, accentCount: 2),
+    WDCalendarDay(year: 2024, month: 9, day: 6): WDCalendarMark(count: 3, accentCount: 3),
+    WDCalendarDay(year: 2024, month: 9, day: 7): WDCalendarMark(count: 5, accentCount: 4),
+    WDCalendarDay(year: 2024, month: 9, day: 9): WDCalendarMark(count: 2),
+    WDCalendarDay(year: 2024, month: 9, day: 12): WDCalendarMark(count: 2, accentCount: 1),
+    WDCalendarDay(year: 2024, month: 9, day: 18): WDCalendarMark(count: 2, isOverdue: true),
+    WDCalendarDay(year: 2024, month: 9, day: 23): WDCalendarMark(
+      count: 1, isOverdue: true, accentCount: 1),
+    WDCalendarDay(year: 2024, month: 9, day: 30): WDCalendarMark(count: 3, accentCount: 2),
+    WDCalendarDay(year: 2024, month: 10, day: 1): WDCalendarMark(count: 1),
+  ])
+
   @Test("WDCalendarMonth：8 态基线一致（缺失 = fail）")
   func snapshots() {
     for state in SnapshotSupport.matrix {
@@ -81,6 +102,19 @@ struct WDCalendarMonthSnapshotTests {
       SnapshotSupport.verify(
         name: "calendar-\(state.id)",
         view: Sample(marks: Self.marks).wdTheme(theme),
+        state: state,
+        size: Self.canvas
+      )
+    }
+  }
+
+  @Test("WDCalendarMonth 强调色点：8 态基线一致（缺失 = fail）")
+  func accentSnapshots() {
+    for state in SnapshotSupport.matrix {
+      let theme = WDTheme(colors: SnapshotSupport.values(for: state))
+      SnapshotSupport.verify(
+        name: "calendar-accent-\(state.id)",
+        view: Sample(marks: Self.accentMarks).wdTheme(theme),
         state: state,
         size: Self.canvas
       )

@@ -1650,15 +1650,21 @@
     },
     {
       "access" : "public",
+      "decl" : "let accentCount: Int",
+      "kind" : "swift.property",
+      "path" : "WDCalendarDayState.accentCount"
+    },
+    {
+      "access" : "public",
       "decl" : "let count: Int",
       "kind" : "swift.property",
       "path" : "WDCalendarDayState.count"
     },
     {
       "access" : "public",
-      "decl" : "init(count: Int, isOverdue: Bool, isToday: Bool, isSelected: Bool, isOutsideMonth: Bool, spans: [WDCalendarSpanState] = [])",
+      "decl" : "init(count: Int, isOverdue: Bool, isToday: Bool, isSelected: Bool, isOutsideMonth: Bool, spans: [WDCalendarSpanState] = [], accentCount: Int = 0)",
       "kind" : "swift.init",
-      "path" : "WDCalendarDayState.init(count:isOverdue:isToday:isSelected:isOutsideMonth:spans:)"
+      "path" : "WDCalendarDayState.init(count:isOverdue:isToday:isSelected:isOutsideMonth:spans:accentCount:)"
     },
     {
       "access" : "public",

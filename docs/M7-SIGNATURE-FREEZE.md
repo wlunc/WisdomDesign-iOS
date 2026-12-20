@@ -68,19 +68,19 @@ public struct WDCalendarMonth: View {          // T2.4 实现；本批只冻结�
 | --- | --- | --- | --- | --- | --- |
 | 1 | `WDMonth` | 值类型 | `year: Int`、`month: Int`（1…12）；`advanced(by:)` 纯 Int | `Hashable, Comparable, Sendable` | ✅ 实现 |
 | 2 | `WDCalendarDay` | 值类型 | `year`、`month`、`day: Int` | `Hashable, Comparable, Sendable` | ✅ 实现 |
-| 3 | `WDCalendarMark` | 值类型 | `count: Int`（`>= 0`；0 = 无日程）、`isOverdue: Bool`、`accentCount: Int = 0`（0.2.7；前 N 个点为品牌强调色，默认 0 旧渲染不变） | `Hashable, Sendable` | ✅ 实现 |
+| 3 | `WDCalendarMark` | 值类型 | `count: Int`（`>= 0`；0 = 无日程）、`isOverdue: Bool`、`accentCount: Int = 0`（0.2.7；前 N 个可见点为 `text.brand` 强调圆点、优先于逾期，默认 0 旧渲染不变；归一 `0...count`） | `Hashable, Sendable` | ✅ 实现 |
 | 4 | `WDCalendarMarks` | 值类型（容器） | 私有「日 → 标记」存储；`.empty`、`subscript(day) -> WDCalendarMark?`、`isEmpty` | `Sendable`（**不**暴露裸字典） | ✅ 实现 |
-| 5 | `WDCalendarDayState` | 值类型（回调入参） | **五字段按此序**：`count`、`isOverdue`、`isToday`、`isSelected`、`isOutsideMonth` | `Sendable` | ✅ 实现 |
+| 5 | `WDCalendarDayState` | 值类型（回调入参） | **七字段按此序**：既有五字段 `count`、`isOverdue`、`isToday`、`isSelected`、`isOutsideMonth`；末尾先追加 `spans`（0.2.6）、再追加 `accentCount: Int`（0.2.8，默认 0；取 `marks[day]` 的完整归一值，不随可见点数截断，`spans` 不计入） | `Sendable` | ✅ 实现 |
 | 6 | `WDWeekday` | 枚举 | `sunday…saturday` | `String, CaseIterable, Sendable`（无 `@frozen`） | ✅ 实现 |
 | 7 | `WDCalendarMonth` | 组件（`View`） | 13 参数 init（§3；第 13 个 = `todayButtonTitle`） | `@MainActor` | ✅ T2.4 已实现，D-2 跟随完成 |
 
-**「不用 `Date` 作身份」的机械保证**：`WDCalendarValue.swift` / `WDCalendarMonthGrid.swift` **不 import Foundation / SwiftUI**（值类型只用 `Int` / `Bool` / `String`）；单测用 `Mirror` 断言 `WDCalendarDay` 恰 3 个 `Int` 字段、`WDCalendarDayState` 恰 5 个字段且 label 顺序为契约序。
+**「不用 `Date` 作身份」的机械保证**：`WDCalendarValue.swift` / `WDCalendarMonthGrid.swift` **不 import Foundation / SwiftUI**（值类型只用 `Int` / `Bool` / `String`）；单测用 `Mirror` 断言 `WDCalendarDay` 恰 3 个 `Int` 字段、`WDCalendarDayState` 恰 7 个字段且 label 顺序为契约序（五字段 → `spans` → `accentCount`）。
 
 ## 5. 两个 amendment（架构 F4 的增补，已定案）
 
 | 编号 | 增补 | 理由 | 若被拒的后果 |
 | --- | --- | --- | --- |
-| **F4-amendment-1** | `dayAccessibilityLabel` 的第二参数 = `WDCalendarDayState`（五字段） | 模板只给日期时，调用方拿不到 `count` / `isOverdue`，只能由库拼「2 个日程」「已逾期」⇒ 违反 09 §6-1 零文案 | 零文案硬约束被迫破一条（不接受） |
+| **F4-amendment-1** | `dayAccessibilityLabel` 的第二参数 = `WDCalendarDayState`（原始五字段；后续只在末尾追加 `spans` 与 `accentCount`，见 §4 表） | 模板只给日期时，调用方拿不到 `count` / `isOverdue`，只能由库拼「2 个日程」「已逾期」⇒ 违反 09 §6-1 零文案 | 零文案硬约束被迫破一条（不接受） |
 | **F4-amendment-2** | `maxCellSize` 进参数且**必填** | 无它 667×375 横屏 = 544pt 高、物理溢出（03-ios-review B2 推导）；`content.maxWidth` 只管宽，救不了横屏 | 横屏必坏，或组件内私设常量（违反 09 §6-7 令牌） |
 
 ## 6. `maxCellSize` 取值规则（v2.1 修正）与两条限定

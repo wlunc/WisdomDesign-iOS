@@ -137,7 +137,8 @@ enum WDCalendarMonthGrid {
     return min(max(mark.count, 0), maxVisibleDots)
   }
 
-  /// 点样式：前 `accentCount` 个是强调色（品牌蓝），其余按是否逾期取 danger 方块/中性圆点。
+  /// 点样式：前 `accentCount` 个是强调色（品牌蓝圆点，优先于逾期），其余按是否逾期取 danger 方块 / 中性圆点。
+  /// `accentCount == count` 且 `isOverdue` 时整行都是强调色圆点（无 danger 方块）；逾期事实仍由状态 `isOverdue` 保留。
   enum DotStyle: Equatable, Sendable {
     case neutral
     case accent
@@ -274,6 +275,7 @@ enum WDCalendarMonthGrid {
   ///
   /// 前五个字段仍只来自 `marks` 与日期身份；`spans` 追加全部覆盖当日的渲染有效跨日事件
   /// （按调用方优先级顺序，不受 `maxSpanLanes` 容量截断）。
+  /// `accentCount` 来自 `marks[day]` 的归一完整值，不按可见点数上限截断，也不含 `spans`。
   static func dayState(
     day: WDCalendarDay,
     month: WDMonth,
@@ -289,7 +291,8 @@ enum WDCalendarMonthGrid {
       isToday: day == today,
       isSelected: selection == day,
       isOutsideMonth: isOutside(day, month: month),
-      spans: coveringSpanStates(spans: spans, day: day)
+      spans: coveringSpanStates(spans: spans, day: day),
+      accentCount: mark?.accentCount ?? 0
     )
   }
 

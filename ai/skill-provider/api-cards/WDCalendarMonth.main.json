@@ -16,8 +16,8 @@
     "iOS label mapping: type symbol (init signature in freeze doc 2 / api snapshot)",
     "C-15 canonical controlled value = selection; month is the secondary value entry (C-15 row 39).",
     "todayButtonTitle (D-2) is a copy param, not a C-15 controlled value: nil falls back to todayButtonAccessibilityLabel; the accessible name never depends on it.",
-    "The 13-param init symbol path exceeds the api-card schema limit (symbol maxLength 200), so this card anchors on the type; the init decl is verbatim in the api snapshot.",
-    "Grid/gridcell accessibility roles are unavailable in SwiftUI: the container is a group (.contain) and each cell is one focusable element with .isSelected.",
-    "Motion spec 9 (month displacement / selection scale / press scale) is not implemented in this batch: the component is animation-free by design."
+    "The 15-param init symbol path exceeds the api-card schema limit (symbol maxLength 200), so this card anchors on the type; the init decl (including spans: WDCalendarSpans = .empty, maxSpanLanes: Int = 0 and todayButtonTitle: Text? = nil) is verbatim in the api snapshot.",
+    "Multi-day spans use the separate WDCalendarSpan / WDCalendarSpans / WDCalendarSpanState / WDCalendarSpanTone cards; single-day marks stay in WDCalendarMark and never become span bars.",
+    "Grid/gridcell accessibility roles are unavailable in SwiftUI: the container is a group (.contain) and each cell is one focusable element with .isSelected. The component emits zero copy; dayAccessibilityLabel receives WDCalendarDayState."
   ]
 }

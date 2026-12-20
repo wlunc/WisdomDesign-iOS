@@ -217,6 +217,26 @@ struct WDCalendarGridSlotsTests {
     #expect(WDCalendarMark(count: 2, accentCount: 0) == WDCalendarMark(count: 2))
   }
 
+  @Test("dayState.accentCount：完整语义值不随可见 3 点截断，缺键默认 0，供读屏模板识别个人来源")
+  func dayStateKeepsFullAccentCountForAccessibility() {
+    let day = Self.day(2024, 9, 15)
+    let month = WDMonth(year: 2024, month: 9)
+    let mark = WDCalendarMark(count: 5, isOverdue: true, accentCount: 4)
+    let marks = WDCalendarMarks([day: mark])
+    let state = WDCalendarMonthGrid.dayState(
+      day: day, month: month, marks: marks, today: day, selection: nil)
+    #expect(WDCalendarMonthGrid.visibleDotCount(for: mark) == 3)
+    #expect(WDCalendarMonthGrid.visibleAccentCount(for: mark) == 3)
+    #expect(state.count == 5)
+    #expect(state.isOverdue)
+    #expect(state.accentCount == 4)
+    #expect(state.spans.isEmpty)
+    let missing = WDCalendarMonthGrid.dayState(
+      day: Self.day(2024, 9, 16), month: month, marks: marks, today: day, selection: nil)
+    #expect(missing.count == 0)
+    #expect(missing.accentCount == 0)
+  }
+
   @Test("dayState：today / selection / 本月外 三个布尔由输入决定（库内不读时钟）")
   func dayStateDerivesFlagsFromInputs() {
     let month = WDMonth(year: 2024, month: 9)

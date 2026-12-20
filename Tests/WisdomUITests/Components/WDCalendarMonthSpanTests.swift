@@ -92,22 +92,24 @@ struct WDCalendarMonthSpanTests {
     #expect(children.map { $0.label ?? "" } == ["isOverdue", "tone", "dayIndex", "dayCount"])
   }
 
-  @Test("WDCalendarDayState：新增 spans 默认 []、追加在五个既有字段之后、旧 init 仍编译")
+  @Test("WDCalendarDayState：spans 默认 []、accentCount 默认 0，依次追加在五个既有字段之后")
   func dayStateAppendsSpansWithEmptyDefault() {
     let legacy = WDCalendarDayState(
       count: 2, isOverdue: true, isToday: false, isSelected: true, isOutsideMonth: false)
     #expect(legacy.spans.isEmpty)
+    #expect(legacy.accentCount == 0)
     let spanState = WDCalendarSpanState(
       isOverdue: false, tone: .tone6, dayIndex: 1, dayCount: 2)
     let withSpans = WDCalendarDayState(
       count: 0, isOverdue: false, isToday: true, isSelected: false, isOutsideMonth: true,
       spans: [spanState])
     #expect(withSpans.spans == [spanState])
+    #expect(withSpans.accentCount == 0)
     let children = Array(Mirror(reflecting: withSpans).children)
-    #expect(children.count == 6)
+    #expect(children.count == 7)
     #expect(
       children.map { $0.label ?? "" } == [
-        "count", "isOverdue", "isToday", "isSelected", "isOutsideMonth", "spans",
+        "count", "isOverdue", "isToday", "isSelected", "isOutsideMonth", "spans", "accentCount",
       ])
   }
 

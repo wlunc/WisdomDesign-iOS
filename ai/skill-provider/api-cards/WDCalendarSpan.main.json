@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "platform": "ios",
+  "component": "WDCalendarSpan",
+  "canonicalParam": "id",
+  "symbol": "WDCalendarSpan.init(id:start:end:isOverdue:tone:)",
+  "signature": "init(id: String, start: WDCalendarDay, end: WDCalendarDay, isOverdue: Bool = false, tone: WDCalendarSpanTone = .tone1)",
+  "callShape": "WDCalendarSpan(id: \"trip\", start: startDay, end: endDay, isOverdue: false, tone: .tone2)",
+  "evidence": "discovered",
+  "sourceRefs": [
+    "api/WisdomUI.api.json#WDCalendarSpan.init(id:start:end:isOverdue:tone:)",
+    "ai/skill-provider/api-cards/SOURCES.json#/baseline/apiSnapshotSha256"
+  ],
+  "limitations": [
+    "Public symbol graph only; overloads and associated types preserved verbatim.",
+    "iOS label mapping: id/start/end/isOverdue/tone",
+    "id is the stable, non-empty, non-displayed identity. start and end are inclusive WDCalendarDay values; end must be later than start (at least 2 days) or render / state derivation drops the span.",
+    "isOverdue defaults to false and is event-level. An overdue span renders as status.danger with square ends, overriding tone visually without mutating the stored tone. tone defaults to .tone1 and is a host-defined category, never assigned by lane number or input order.",
+    "Only true multi-day events belong in spans; never duplicate a single-day event or a multi-day event in marks. Value-type card: canonicalParam names the primary accessor; it is not a C-15 controlled value."
+  ]
+}

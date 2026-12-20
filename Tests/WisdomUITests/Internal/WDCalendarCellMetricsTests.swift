@@ -314,6 +314,7 @@ struct WDCalendarCellMetricsTests {
 
   @Test("跨日容量：resolve / 直接 init 夹到 0...3；n=0 路径与旧公式逐值相等；直接 init 与 spanMetrics 可用")
   func spanModeClampsCapacityAndKeepsLegacyPathExact() {
+    let epsilon: CGFloat = 0.0001
     for lineBox in [CGFloat(20), 28, 33.33, 40, 48, 65.3] {
       let legacy = WDCalendarCellMetrics.resolve(
         containerWidth: 375, maxCellSize: Self.bigCap, lineBox: lineBox)
@@ -328,7 +329,8 @@ struct WDCalendarCellMetricsTests {
       #expect(legacy.ringDiameter == ring)
       let expectedHeight = max(
         375.0 / 7.0, ring + 3 * WDSpacing.s1 + WDCalendarCellMetrics.markRowHeight)
-      #expect(legacy.height == expectedHeight)
+      // 旧路径公式与直接展开式仅差浮点结合顺序（ULP 级），按同文件其它断言的 epsilon 比较。
+      #expect(abs(legacy.height - expectedHeight) < epsilon)
       #expect(
         legacy.ringSlotCenterY == legacy.height - ring / 2 - 2 * WDSpacing.s1
           - WDCalendarCellMetrics.markRowHeight)

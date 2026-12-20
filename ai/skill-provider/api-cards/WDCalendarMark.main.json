@@ -3,18 +3,21 @@
   "platform": "ios",
   "component": "WDCalendarMark",
   "canonicalParam": "count",
-  "symbol": "WDCalendarMark.init(count:isOverdue:)",
-  "signature": "init(count: Int, isOverdue: Bool = false)",
-  "callShape": "WDCalendarMark(count: 2, isOverdue: false)",
+  "symbol": "WDCalendarMark.init(count:isOverdue:accentCount:)",
+  "signature": "init(count: Int, isOverdue: Bool = false, accentCount: Int = 0)",
+  "callShape": "WDCalendarMark(count: 2, isOverdue: false, accentCount: 1)",
   "evidence": "discovered",
   "sourceRefs": [
-    "api/WisdomUI.api.json#WDCalendarMark.init(count:isOverdue:)",
+    "api/WisdomUI.api.json#WDCalendarMark.init(count:isOverdue:accentCount:)",
     "ai/skill-provider/api-cards/SOURCES.json#/baseline/apiSnapshotSha256"
   ],
   "limitations": [
     "Public symbol graph only; overloads and associated types preserved verbatim.",
-    "iOS label mapping: count/isOverdue",
-    "count = 0 equals a missing key (no events). At most 3 dots are drawn; the true count only goes to the accessibility label.",
+    "iOS label mapping: count/isOverdue/accentCount",
+    "count = 0 equals a missing key (no events). At most 3 dots are drawn; the true count goes to WDCalendarDayState.count for the accessibility / list template.",
+    "accentCount defaults to 0 (legacy visuals unchanged) and is clamped to 0...count in Release (Debug asserts out-of-range input). It counts personal-source events within count, not extra events.",
+    "Leading min(accentCount, visible dots) dots are text.brand circles and take precedence over overdue; the rest are text.tertiary circles, or status.danger squares on non-accent dots when isOverdue.",
+    "When accentCount covers every visible dot and isOverdue is true, only brand circles are drawn (no danger square); WDCalendarDayState still reports both isOverdue and the full normalized accentCount so a host template can announce overdue and personal source without color-only reliance.",
     "Value-type card: canonicalParam names the primary accessor; it is not a C-15 controlled value."
   ]
 }

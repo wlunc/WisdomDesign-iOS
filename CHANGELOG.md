@@ -7,6 +7,28 @@
 
 ## [Unreleased]
 
+## [0.2.8] - 2026-12-20
+
+**兼容性**：**无源级 breaking**（普通旧调用源码兼容：`WDCalendarDayState` 只在末尾追加带默认值的 `accentCount`，`WDCalendarMark` 沿用 0.2.7 签名与默认值）；公开 API 符号快照 additive 前移（1566 → **1567** symbols），无新增令牌、组件参数或枚举。
+
+### Added
+
+- **`WDCalendarDayState.accentCount: Int`（默认 0）**：补齐 0.2.7 个人来源强调点的语义出口。`WDCalendarMonthGrid.dayState` 从 `marks[day]?.accentCount` 填入归一后的**完整值**（`0...count`，不按可见 3 点截断；缺键 / 未传 = 0），在既有 `count / isOverdue / isToday / isSelected / isOutsideMonth / spans` 之后追加，供 `dayAccessibilityLabel` 模板识别个人来源并补充朗读。`count` 已包含 accent 子集，不再额外相加；`spans` 不计入 `accentCount`。库内仍零文案。
+- **强调色优先级与无障碍口径显式化**：前 `min(accentCount, 可见点数)` 个为 `text.brand` 圆点，优先于逾期；其余可见点才按 `isOverdue` 画 `status.danger` 方块 / `text.tertiary` 中性圆点。`accentCount == count` 且逾期时无 danger 方块，但 `state.isOverdue` 与完整 `state.accentCount` 保留，读屏 / 列表模板同时播报。默认 `accentCount = 0` 时旧视觉与旧状态不变。
+- **Demo / 预览 / 审计屏 / 专项快照**：demo 与审计屏混入「全强调 / 混合中性 / 混合逾期 / 纯逾期」样本并在朗读模板追加「含 N 条个人来源日程」；源码预览展示同样组合。新增 `calendar-accent-<state>` 8 态快照（浅 / 深 × 默认 / AX3 × LTR / RTL），覆盖今天、选中隐藏、本月外、超可见上限；0.2.6/0.2.7 旧基线保持不动。
+
+### Fixed
+
+- **发布与设计资料补齐**：CHANGELOG 版本台账更新到本版本；`UPGRADING.md` 与 `docs/M7-SIGNATURE-FREEZE.md` 同步新状态字段；设计仓契约 / 规范 / 生成组件卡登记 accentCount 语义；iOS provider API 卡、生成器 pin、验证证据、跨仓 baseline 与本地 skill 重钉到本版本 API。
+- **旧单测浮点断言**：`WDCalendarCellMetricsTests` 的 `legacy.height == expectedHeight` 改为按同文件 `epsilon` 容忍浮点结合顺序差（值相等、旧几何未改）。
+
+### Verified / Limits
+
+- 环境：Xcode 27.2（27B52）/ Swift 6.4.2，iPhone 17 · iOS 26.5 模拟器 `4FB9B249-76EC-4722-8D6B-75CEA9ABE82A`。`Scripts/check-format.sh`（258 文件）、`Scripts/check-structure.sh --strict`（errors=0 / warnings=0）、`Scripts/check-changelog.sh` 通过；`xcodebuild build-for-testing`（含 `WD_API_SMOKE`）exit 0。
+- `xcodebuild test-without-building -only-testing:WisdomUITests`：**544 tests / 64 suites passed**（2 个既有 known issue，exit 0），包含新增的 `WDCalendarDayState.accentCount` 与旧浮点断言修复。
+- 快照：新增 `calendar-accent-<state>` **8 张**（浅 / 深 × 默认 / AX3 × LTR / RTL）在固定模拟器记录并回放通过；同一轮重跑 `WDCalendarMonthSnapshotTests` 与 `WDCalendarMonthSelectedTodaySnapshotTests` 共 **7 tests / 2 suites passed**，既有 16 张日历基线与新增 8 张全部一致；`dump-api.sh --update` 从新编译模块生成 **1567 symbols**，新基线 sha256 `9d01f130…ceaa10f`。
+- **未验证**：全量 400+ 张快照套件未整批重录 / 重跑；demo XCUITest 无障碍审计、真机、VoiceOver 实听与独立设计签发未执行。真机 / 独立设计评审仍为未验证，不由逻辑测试、快照或文档登记替代。
+
 ## [0.2.7] - 2026-12-19
 
 **兼容性**：**无源级 breaking**（新增公开参数均带默认值，旧调用源码保持兼容）；公开 API 符号快照显式前移（1565 → **1566** symbols）。
@@ -772,8 +794,8 @@
 | --- | --- | --- |
 | 令牌数据 | `1.2.0`（sha12 `e6a3e83c32d4`） | `../wisdomdesign/dist/tokens.manifest.json` |
 | 契约 | `40` 个 YAML（39 语义组件 + 18-A 行变体） | `../wisdomdesign/contracts/` |
-| 库 | `0.2.6`（tag `0.2.6`） | 本仓 SPM tag |
-| iOS API 基线 | `1565` 符号 | `api/WisdomUI.api.json` |
+| 库 | `0.2.8`（tag `0.2.8`） | 本仓 SPM tag |
+| iOS API 基线 | `1567` 符号 | `api/WisdomUI.api.json` |
 
 ## 发布 checklist（逐条可勾；口径 = `docs/DEV-PLAN.md` §10）
 

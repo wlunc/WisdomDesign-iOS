@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "platform": "ios",
+  "component": "WDCalendarSpans",
+  "canonicalParam": "spans",
+  "symbol": "WDCalendarSpans.init(_:)",
+  "signature": "init(_ spans: [WDCalendarSpan] = [])",
+  "callShape": "WDCalendarSpans([span])",
+  "evidence": "discovered",
+  "sourceRefs": [
+    "api/WisdomUI.api.json#WDCalendarSpans.init(_:)",
+    "ai/skill-provider/api-cards/SOURCES.json#/baseline/apiSnapshotSha256"
+  ],
+  "limitations": [
+    "Public symbol graph only; overloads and associated types preserved verbatim.",
+    "iOS label mapping: ordered spans array",
+    "Ordered value wrapper around WDCalendarSpan values; caller order is priority and is never auto-sorted. The init defaults to empty; count / isEmpty / subscript read the stored items.",
+    "Render and state derivation drop invalid spans (empty id or end <= start); the wrapper itself does not mutate input.",
+    "Value-type card: canonicalParam names the primary accessor; it is not a C-15 controlled value."
+  ]
+}

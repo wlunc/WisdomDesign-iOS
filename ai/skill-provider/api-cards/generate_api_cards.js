@@ -2,10 +2,9 @@
 /**
  * Generate the iOS API cards from the checked-in public API snapshot only.
  *
- * The pins below name the baseline this card set belongs to: iOS content commit on the
- * 0.2.0 release line (tag 0.2.0, provider release 0.2.0) with
- * apiSnapshotSha256=fabc9aa9… (1463 symbols, 85 cards, 38 semantic components) and
- * generatedIconNamesSha256=fc89ad39… (47 icons).
+ * The pins below name the baseline this card set belongs to: content commit A on the
+ * 0.2.8 line with apiSnapshotSha256=9d01f130… (1567 symbols, 96 cards) and
+ * generatedIconNamesSha256=4b4798f9… (49 icons).
  * Regenerating from any other API/icon pair fails on purpose instead of silently
  * producing a card set that no commit can reproduce; see ai/skill-provider/SNAPSHOT.md.
  *
@@ -29,9 +28,10 @@ const path = require("node:path");
 const ROOT = path.resolve(path.dirname(fs.realpathSync(__filename)), "..", "..", "..");
 const API = path.join(ROOT, "api", "WisdomUI.api.json");
 const OUT = path.join(ROOT, "ai", "skill-provider", "api-cards");
-// M2 baseline (2026-12-13): re-pinned from the 0.2.0 card baseline to the snapshot that contains
-// #39 WDCalendarMonth and its value types, so the new public types can be carded at all.
-const EXPECTED_API_SHA = "a26cb5d02c4f2d981ec1a778526fda03f04929b135ab86f015421d0827540681";
+// 0.2.8 baseline (2026-12-20): re-pinned from the stale 0.2.5-era baseline (aa5b89e) to the
+// 0.2.8 API, covering v0.4 spans / six tones, accentCount on WDCalendarMark and its
+// WDCalendarDayState accessibility outlet. The icon set is unchanged (same 49-icon hash).
+const EXPECTED_API_SHA = "9d01f1300e45b1b2e7c1e891e56fc79a2841383294fbb8702e02ceec0ceaa10f";
 const EXPECTED_ICON_SHA = "4b4798f91bbf27abf4fe84df458044f49a114690bc588230adfe2cee35a06df7";
 // All cards point at the same pinned snapshot evidence (M0 baseline); the
 // canonical per-card symbol evidence is the api/WisdomUI.api.json entry.
@@ -128,18 +128,22 @@ const CARD_SPECS = [
   // catalog component (contracts/WDTabBar.yaml, D-2/A2). Both cards belong to the 0.2.0 set.
   ["WDTabBar.accessory","WDTabBar","accessory","WDTabBar.init(items:selection:accessory:)","items/selection/accessory","WDTabBar(items: items, selection: $current, accessory: WDTabBarAccessory(icon: .add, label: Text(verbatim: \"记一下\"), action: {}))",["动作位重载（0.2.0 新增）：只新增 init(items:selection:accessory:)，旧 init 签名与默认路径不变（contracts/WDTabBar.yaml，A2）。","accessory 无默认值：必须显式走本重载；不给旧 init 追加带默认值的参数，也不做独立 composite（拿不到栏内第 k 格）。","动作位占第 k 格间隔（k 缺省 floor(n/2)、越界夹取）：Tab 仍单行等分，动作位叠加定位，默认字号单行时不改变栏高。","语义：胶囊容器 → 一个 tab 组容器（m 个 tab）+ 同级 button；动作位不计数、不标 selected，读「label，按钮」，禁用读「label，不可用」。","点击只执行调用方 action：不切换页面、不改 selection、不滚动内容；面板关闭后的焦点归还属调用方职责。","未做 consumer build / UI 矩阵验证（沿用 0.1.1 证据）；真机读屏与视觉截图仍为未验证。"]],
   ["WDTabBarAccessory.main","WDTabBar","accessory","WDTabBarAccessory.init(icon:label:slotIndex:isEnabled:action:)","icon/label/slotIndex/isEnabled/action","WDTabBarAccessory(icon: .add, label: Text(verbatim: \"记一下\"), slotIndex: 2, action: {})",["值类型（0.2.0 新增）：icon/label/slotIndex/isEnabled/action，@MainActor，未声明 Equatable/Sendable。","label 必填（Text，2–6 字动词短语，由调用方给；库内零文案）——缺失即无名称按钮，API 不给 nil 兜底（F-08/L-B）。","slotIndex 省略时取 floor(n/2)，组件内夹取到 0…n；isEnabled 省略时为 true，禁用不隐藏、保留可读性且不可激活。","action 是单一动作：不改变 WDTabBar.selection、不切换页面、不重置导航栈；无圆底放大成面板的联动动画。","未做 consumer build / UI 矩阵验证（沿用 0.1.1 证据）；真机 VoiceOver 朗读与视觉截图仍为未验证。"]],
-  // --- M2 specs: #39 WDCalendarMonth (contracts/WDCalendarMonth.yaml, 13 params) ---
-  // One card per public type in the frozen signature (docs/M7-SIGNATURE-FREEZE.md §4):
-  // WDCalendarMonth + 6 value types. WDCalendarTodayButtonLabels is internal, so it has no card.
-  // Symbol note: the 13-param init path is ~226 chars and api-card.schema.json caps symbol at 200,
-  // so this card anchors on the public type symbol; the full init signature stays verbatim in
-  // api/WisdomUI.api.json (WDCalendarMonth.init(...)) and docs/M7-SIGNATURE-FREEZE.md 2.
-  ["WDCalendarMonth.main","WDCalendarMonth","selection","WDCalendarMonth","type symbol (init signature in freeze doc 2 / api snapshot)","WDCalendarMonth(month: $month, selection: $day, today: today, weekStart: .monday, weekdaySymbol: { Text(verbatim: \"日\") }, title: title, previousMonthAccessibilityLabel: prev, nextMonthAccessibilityLabel: next, todayButtonAccessibilityLabel: todayLabel, dayAccessibilityLabel: { day, state in label }, maxCellSize: 53.6)",["C-15 canonical controlled value = selection; month is the secondary value entry (C-15 row 39).","todayButtonTitle (D-2) is a copy param, not a C-15 controlled value: nil falls back to todayButtonAccessibilityLabel; the accessible name never depends on it.","The 13-param init symbol path exceeds the api-card schema limit (symbol maxLength 200), so this card anchors on the type; the init decl is verbatim in the api snapshot.","Grid/gridcell accessibility roles are unavailable in SwiftUI: the container is a group (.contain) and each cell is one focusable element with .isSelected.","Motion spec 9 (month displacement / selection scale / press scale) is not implemented in this batch: the component is animation-free by design."]],
+  // --- 0.2.8 specs: #39 WDCalendarMonth (contracts/WDCalendarMonth.yaml, 15 params + v0.4 spans + accentCount) ---
+  // One card per public type in the current API: WDCalendarMonth + ten value types
+  // (WDCalendarTodayButtonLabels is internal, so it has no card).
+  // Symbol note: the 15-param init path exceeds api-card.schema.json symbol.maxLength (200),
+  // so the component card anchors on the public type symbol; the full init signature stays
+  // verbatim in api/WisdomUI.api.json (WDCalendarMonth.init(...)) and docs/M7-SIGNATURE-FREEZE.md.
+  ["WDCalendarMonth.main","WDCalendarMonth","selection","WDCalendarMonth","type symbol (init signature in freeze doc 2 / api snapshot)","WDCalendarMonth(month: $month, selection: $day, today: today, weekStart: .monday, weekdaySymbol: { Text(verbatim: \"日\") }, title: title, previousMonthAccessibilityLabel: prev, nextMonthAccessibilityLabel: next, todayButtonAccessibilityLabel: todayLabel, dayAccessibilityLabel: { day, state in label }, maxCellSize: 53.6)",["C-15 canonical controlled value = selection; month is the secondary value entry (C-15 row 39).","todayButtonTitle (D-2) is a copy param, not a C-15 controlled value: nil falls back to todayButtonAccessibilityLabel; the accessible name never depends on it.","The 15-param init symbol path exceeds the api-card schema limit (symbol maxLength 200), so this card anchors on the type; the init decl (including spans: WDCalendarSpans = .empty, maxSpanLanes: Int = 0 and todayButtonTitle: Text? = nil) is verbatim in the api snapshot.","Multi-day spans use the separate WDCalendarSpan / WDCalendarSpans / WDCalendarSpanState / WDCalendarSpanTone cards; single-day marks stay in WDCalendarMark and never become span bars.","Grid/gridcell accessibility roles are unavailable in SwiftUI: the container is a group (.contain) and each cell is one focusable element with .isSelected. The component emits zero copy; dayAccessibilityLabel receives WDCalendarDayState."]],
   ["WDMonth.main","WDMonth","month","WDMonth.init(year:month:)","year/month","WDMonth(year: 2024, month: 9)",["Identity is integer year+month; no Date, no time zone. advanced(by:) is pure Int arithmetic.","Value-type card: canonicalParam names the primary accessor; it is not a C-15 controlled value."]],
   ["WDCalendarDay.main","WDCalendarDay","day","WDCalendarDay.init(year:month:day:)","year/month/day","WDCalendarDay(year: 2024, month: 9, day: 23)",["Identity is integer y/m/d; no Date or time zone (09 6-8). Debug asserts and Release normalizes out-of-range values.","Value-type card: canonicalParam names the primary accessor; it is not a C-15 controlled value."]],
-  ["WDCalendarMark.main","WDCalendarMark","count","WDCalendarMark.init(count:isOverdue:)","count/isOverdue","WDCalendarMark(count: 2, isOverdue: false)",["count = 0 equals a missing key (no events). At most 3 dots are drawn; the true count only goes to the accessibility label.","Value-type card: canonicalParam names the primary accessor; it is not a C-15 controlled value."]],
+  ["WDCalendarMark.main","WDCalendarMark","count","WDCalendarMark.init(count:isOverdue:accentCount:)","count/isOverdue/accentCount","WDCalendarMark(count: 2, isOverdue: false, accentCount: 1)",["count = 0 equals a missing key (no events). At most 3 dots are drawn; the true count goes to WDCalendarDayState.count for the accessibility / list template.","accentCount defaults to 0 (legacy visuals unchanged) and is clamped to 0...count in Release (Debug asserts out-of-range input). It counts personal-source events within count, not extra events.","Leading min(accentCount, visible dots) dots are text.brand circles and take precedence over overdue; the rest are text.tertiary circles, or status.danger squares on non-accent dots when isOverdue.","When accentCount covers every visible dot and isOverdue is true, only brand circles are drawn (no danger square); WDCalendarDayState still reports both isOverdue and the full normalized accentCount so a host template can announce overdue and personal source without color-only reliance.","Value-type card: canonicalParam names the primary accessor; it is not a C-15 controlled value."]],
   ["WDCalendarMarks.main","WDCalendarMarks","marks","WDCalendarMarks.init(_:)","storage day-to-mark dictionary","WDCalendarMarks([day: WDCalendarMark(count: 2)])",["Value wrapper around a day-to-mark dictionary; the raw dictionary is not part of the API (Android G6 stability). Missing key means no events; the 42-day window may span 1-3 months.","Value-type card: canonicalParam names the primary accessor; it is not a C-15 controlled value."]],
-  ["WDCalendarDayState.main","WDCalendarDayState","state","WDCalendarDayState.init(count:isOverdue:isToday:isSelected:isOutsideMonth:)","count/isOverdue/isToday/isSelected/isOutsideMonth","WDCalendarDayState(count: 2, isOverdue: false, isToday: true, isSelected: false, isOutsideMonth: false)",["Second parameter of dayAccessibilityLabel (F4-amendment-1). The five fields are one contract order: count, isOverdue, isToday, isSelected, isOutsideMonth.","Value-type card: canonicalParam names the primary accessor; it is not a C-15 controlled value."]],
+  ["WDCalendarSpans.main","WDCalendarSpans","spans","WDCalendarSpans.init(_:)","ordered spans array","WDCalendarSpans([span])",["Ordered value wrapper around WDCalendarSpan values; caller order is priority and is never auto-sorted. The init defaults to empty; count / isEmpty / subscript read the stored items.","Render and state derivation drop invalid spans (empty id or end <= start); the wrapper itself does not mutate input.","Value-type card: canonicalParam names the primary accessor; it is not a C-15 controlled value."]],
+  ["WDCalendarSpan.main","WDCalendarSpan","id","WDCalendarSpan.init(id:start:end:isOverdue:tone:)","id/start/end/isOverdue/tone","WDCalendarSpan(id: \"trip\", start: startDay, end: endDay, isOverdue: false, tone: .tone2)",["id is the stable, non-empty, non-displayed identity. start and end are inclusive WDCalendarDay values; end must be later than start (at least 2 days) or render / state derivation drops the span.","isOverdue defaults to false and is event-level. An overdue span renders as status.danger with square ends, overriding tone visually without mutating the stored tone. tone defaults to .tone1 and is a host-defined category, never assigned by lane number or input order.","Only true multi-day events belong in spans; never duplicate a single-day event or a multi-day event in marks. Value-type card: canonicalParam names the primary accessor; it is not a C-15 controlled value."]],
+  ["WDCalendarSpanState.main","WDCalendarSpanState","state","WDCalendarSpanState.init(isOverdue:tone:dayIndex:dayCount:)","isOverdue/tone/dayIndex/dayCount","WDCalendarSpanState(isOverdue: false, tone: .tone2, dayIndex: 1, dayCount: 3)",["One valid span covering the cell day: event-level isOverdue, category tone, dayIndex (1-based within the event) and inclusive dayCount.","WDCalendarDayState.spans lists every valid covering span in caller priority order, including entries hidden by maxSpanLanes overflow. count / isOverdue on the state describe single-day marks only; total events = state.count + state.spans.count.","Value-type card: canonicalParam names the primary accessor; it is not a C-15 controlled value."]],
+  ["WDCalendarSpanTone.main","WDCalendarSpanTone","tone","WDCalendarSpanTone","enum tone1...tone6 (raw tone-1...tone-6)","WDCalendarSpanTone.tone1",["Closed six-case category palette: tone1..tone4 are common, tone5/tone6 extended; raw values tone-1..tone-6; String, CaseIterable, Sendable.","fill is the scheme-resolved bar color; tone1 equals text.brand. The host maps categories stably and never auto-assigns by lane index or input order. This is a private component palette, not a status color and not a new semantic color slot.","Event-level isOverdue overrides the rendered bar to status.danger; accentCount is a separate single-day source-emphasis attribute, not a tone. Value-type card: canonicalParam names the primary accessor; it is not a C-15 controlled value."]],
+  ["WDCalendarDayState.main","WDCalendarDayState","state","WDCalendarDayState.init(count:isOverdue:isToday:isSelected:isOutsideMonth:spans:accentCount:)","count/isOverdue/isToday/isSelected/isOutsideMonth/spans/accentCount","WDCalendarDayState(count: 2, isOverdue: false, isToday: true, isSelected: false, isOutsideMonth: false, accentCount: 1)",["Second parameter of dayAccessibilityLabel (F4-amendment-1). Field order is a contract: count, isOverdue, isToday, isSelected, isOutsideMonth, then appended spans, then appended accentCount.","spans defaults to [] and carries every valid covering multi-day span (tone / isOverdue / 1-based dayIndex / dayCount), untruncated by visible lanes.","accentCount defaults to 0 and is the full normalized marks[day]?.accentCount ?? 0; it may exceed the 3-dot cap and never includes spans. count already includes accentCount, so total events = count + spans.count.","Personal source is color-only in dots (text.brand vs text.tertiary, same circle). Host templates can append a phrase like 含 N 条个人来源日程 before overdue when accentCount > 0, and still announce isOverdue even if no danger square is drawn. The library emits zero copy.","Value-type card: canonicalParam names the primary accessor; it is not a C-15 controlled value."]],
   ["WDWeekday.main","WDWeekday","weekday","WDWeekday","enum sunday...saturday (String raw)","WDWeekday.monday",["String rawValue + CaseIterable + Sendable; no @frozen (a new case is source-breaking, F-20).","The case order is the internal ordinal source (sunday = 0); weekStart decides column order only.","Value-type card: canonicalParam names the primary accessor; it is not a C-15 controlled value."]],
 ];
 
@@ -173,9 +177,9 @@ function resolveSnapshot(apiSha, iconSha) {
     process.exit(1);
   }
   if (apiSha === EXPECTED_API_SHA) {
-    return {name: "baseline", label: "M2 baseline (post-#39 WDCalendarMonth)"};
+    return {name: "baseline", label: "0.2.8 baseline (WDCalendarMonth 15-param / v0.4 spans / accentCount)"};
   }
-  console.error("public snapshot drift: api=" + apiSha + " is not the pinned M2 baseline ("
+  console.error("public snapshot drift: api=" + apiSha + " is not the pinned 0.2.8 baseline ("
     + EXPECTED_API_SHA + "); regenerate from a pinned snapshot (see ai/skill-provider/SNAPSHOT.md)");
   process.exit(1);
 }
@@ -184,7 +188,7 @@ function printHelp() {
   console.log(usage());
   console.log("");
   console.log("Generate the pinned iOS API card set from the public API snapshot.");
-  console.log("  pinned snapshot (M2 api blob) -> 92 cards");
+  console.log("  pinned snapshot (0.2.8 api blob) -> 96 cards");
   console.log("");
   console.log("options:");
   console.log("  -h, --help  show this help message and exit");

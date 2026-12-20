@@ -4,6 +4,23 @@
 > 每条按 **症状 → 改法 → 验证** 三段写；设计语义与令牌值不在这里（以 skill 包与 `docs/SPEC.md` 为准）。
 > 版本台账与逐版本变更见 [CHANGELOG.md](CHANGELOG.md)；兼容性判定规则见 `docs/SPEC.md` §2.9。
 
+## 0.2.8（2026-12-20）
+
+适用：从 `0.2.7` 升级（或从 `0.2.6` 直接跳到 `0.2.8`）。**无源级 breaking**，旧调用无需改代码；两项均为可选采用。
+
+### 1. 单日「个人来源」强调点（0.2.7 引入，可选采用）
+
+- **症状**：宿主需要在月历单日标记里区分个人来源事项，默认中性圆点 / 逾期方块不足。
+- **改法**：构造 `WDCalendarMark(count: 2, isOverdue: false, accentCount: 1)`；`accentCount` 最后追加、默认 `0`（旧调用视觉不变），Release 夹到 `0...count`，Debug 对越界值断言。前 `min(accentCount, 可见点数上限 3)` 个可见点画 `text.brand` 圆点，其余点仍按原规则画 `text.tertiary` 圆点 / `status.danger` 方块。
+- **规则**：强调色优先于逾期——`count: 1, isOverdue: true, accentCount: 1` 只画品牌蓝圆点，无 danger 方块，但状态的 `isOverdue` 仍为真；选中格照旧隐藏全部单日标记。不要用 accent 表达颜色分类 `tone`（六色分类仍只属于 `spans`）。
+- **验证**：默认 `accentCount: 0` 的旧快照 / 旧标签不变；需要个人来源语义时继续第 2 条。
+
+### 2. 读屏 / 列表模板读取 `WDCalendarDayState.accentCount`（可选采用）
+
+- **症状**：只靠品牌蓝圆点传达「个人来源」对 VoiceOver 不可见，且旧模板只能拿到 `count` / `isOverdue`。
+- **改法**：`WDCalendarDayState` 在既有 `spans` 之后追加 `accentCount: Int`（默认 `0`，归一完整值，可大于可见 3 点）。在 `dayAccessibilityLabel` 模板按需补充，例如 `if state.accentCount > 0 { parts.append("含 \(state.accentCount) 条个人来源日程") }`；库内仍零文案。`count` 已包含 accent 子集，不要再与 `accentCount` 相加；跨日 `spans` 不计入。既有 init 调用（省略新参数）保持源码兼容；若曾把旧的长 init 直接当函数值保存，需改为匹配新标签列表。
+- **验证**：`WDCalendarDayState` 现在 7 个存储字段（前五个既有顺序 + `spans` + `accentCount`）；`accentCount: 0` 时旧状态字段值与朗读均无变化。
+
 ## 0.2.3（2026-12-16）
 
 适用：从 `0.2.2` 升级到 `0.2.3`。**无源级 breaking**。

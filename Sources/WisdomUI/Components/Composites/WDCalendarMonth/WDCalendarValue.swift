@@ -131,7 +131,9 @@ public struct WDCalendarMark: Hashable, Sendable {
   /// 当天是否有逾期日程（日级布尔）。
   public let isOverdue: Bool
   /// 标记行中前若干个「个人来源」强调色点数（品牌蓝；`0...count`，默认 0 = 旧中性色渲染不变）。
-  /// 超过可见上限（3 点）的部分只影响语义，不改变画出的点数。
+  /// 渲染只取前 `min(accentCount, 可见点数上限 3)` 个；完整值经 `WDCalendarDayState.accentCount`
+  /// 交给调用方的读屏 / 列表模板，不随可见点数截断。强调色优先于逾期：前 N 个总画品牌蓝圆点，
+  /// 其余才按 `isOverdue` 画 danger 方块 / 中性圆点（详见 `WDCalendarMonthGrid.dotStyles`）。
   public let accentCount: Int
 
   /// 构造：条数 + 是否逾期 + 强调色点数（默认 0，旧调用与视觉不变）。
@@ -190,7 +192,8 @@ public struct WDCalendarMarks: Sendable {
 /// 某一格在「这次渲染」里的状态（`dayAccessibilityLabel` 的第二参数）。
 ///
 /// 五个既有字段的**顺序是契约**：`count / isOverdue / isToday / isSelected / isOutsideMonth`；
-/// 跨日增量在末尾追加 `spans`（v0.4 跨日条，只增不改前五个字段的语义）。
+/// 增量只追加在末尾：先 `spans`（v0.4 跨日条），再 `accentCount`（0.2.8 个人来源强调色条数），
+/// 只增不改旧字段的顺序与语义。
 /// 只作回调入参，不进组件参数（架构 F4-amendment-1：否则调用方拿不到条数/逾期，只能由库拼文案）。
 public struct WDCalendarDayState: Sendable {
   /// 当天日程条数（`0` = 无日程；真实数量，不是点的个数）。
@@ -207,15 +210,20 @@ public struct WDCalendarDayState: Sendable {
   ///
   /// `count` / `isOverdue` 仍只描述既有的 `marks`；跨日事件计数 = `spans.count`。
   public let spans: [WDCalendarSpanState]
+  /// 当天 `marks` 中「个人来源」强调色条数（`0...count`；完整值，不按可见点数上限 3 截断）。
+  /// 只描述单日 `marks`，`spans` 不计入；缺键 / 未传时默认 0。供调用方读屏或列表模板识别个人来源。
+  public let accentCount: Int
 
-  /// 构造：五个既有字段按契约顺序，末尾追加跨日状态（默认空 = 纯单日场景）。
+  /// 构造：五个既有字段按契约顺序；末尾依次追加跨日状态（默认空）与强调色条数（默认 0）。
+  /// 两个增量都有默认值 ⇒ 旧调用保持源码兼容。
   public init(
     count: Int,
     isOverdue: Bool,
     isToday: Bool,
     isSelected: Bool,
     isOutsideMonth: Bool,
-    spans: [WDCalendarSpanState] = []
+    spans: [WDCalendarSpanState] = [],
+    accentCount: Int = 0
   ) {
     self.count = count
     self.isOverdue = isOverdue
@@ -223,6 +231,7 @@ public struct WDCalendarDayState: Sendable {
     self.isSelected = isSelected
     self.isOutsideMonth = isOutsideMonth
     self.spans = spans
+    self.accentCount = accentCount
   }
 }
 
