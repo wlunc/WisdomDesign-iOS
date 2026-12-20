@@ -5,7 +5,7 @@
   "apiEvidenceMinimumScope": "golden-page",
   "apiEvidenceMinimumNote": "The minimum applies to API usage in the golden page/consumer build; individual API cards remain 'discovered' (public symbol graph only).",
   "statusPolicy": "effective status is recomputed by ai/skill-provider/validate_provider.js from card/capability/verification evidence; no self-verified claim.",
-  "updatedAt": "2026-12-13T09:20:00+08:00",
+  "updatedAt": "2026-12-20T11:12:00+08:00",
   "commands": [
     {
       "id": "ios-consumer-xcodebuild-release",
@@ -14,7 +14,7 @@
       "purpose": "Consumer app build against real WisdomUI public module",
       "status": "passed",
       "exitCode": 0,
-      "evidence": "BUILD SUCCEEDED on 2026-11-21 18:45; independently re-run 2026-11-22 10:31 with exit 0. AIStarterApp.o/APIMinimalExample.o/TaskListView.o compiled and AIStarter.app linked."
+      "evidence": "BUILD SUCCEEDED exit 0 on 2026-12-20 against WisdomUI 0.2.8 content a6d2b13 (Xcode 27.2, Release, generic iOS Simulator, CODE_SIGNING_ALLOWED=NO; AIStarter.app linked)."
     },
     {
       "id": "ios-minimal-typecheck",
@@ -23,7 +23,7 @@
       "purpose": "Consumer-source typecheck against built WisdomUI public module",
       "status": "passed",
       "exitCode": 0,
-      "evidence": "exit 0 on 2026-11-21; independently re-run 2026-11-22 10:32 from the workspace root with the command above: 4 source files typecheck without SwiftUI previews (rc=0)."
+      "evidence": "exit 0 on 2026-12-20 against the freshly built 0.2.8 Release-iphonesimulator module: AIStarterApp.swift, ContentView.swift, APIMinimalExample.swift and TaskListView.swift typecheck in Swift 6 mode."
     },
     {
       "id": "ios-scaffold-safety",
@@ -41,7 +41,7 @@
       "purpose": "Platform-owned library build/test/API gate",
       "status": "passed",
       "exitCode": 0,
-      "evidence": "Scripts/ci.sh pr exit 0 on 2026-11-27 (Xcode 27.2): structure 0 error, swift-format 212 files OK, build-for-testing OK, WisdomUITests passed=400 failed=0 skipped=0, API freeze zero diff (symbols=1404), coverage gate 3 targets OK."
+      "evidence": "Scripts/ci.sh pr exit 0 on 2026-12-20 (Xcode 27.2 / iPhone 17 iOS 26.5 simulator): structure strict errors=0 warnings=0, swift-format 258 files OK, build-for-testing with WD_API_SMOKE OK, WisdomUITests 544 tests in 64 suites passed (2 known issues; xcresult passed=542 failed=0 skipped=0), API freeze zero diff symbols=1567, coverage gate 3 targets OK."
     },
     {
       "id": "ios-ui-matrix",
@@ -63,7 +63,7 @@
     "computedBy": "ai/skill-provider/validate_provider.js",
     "command": "node iOS/ai/skill-provider/validate_provider.js",
     "cwd": ".",
-    "computedAt": "2026-12-13T09:20:00+08:00",
+    "computedAt": "2026-12-20T11:12:00+08:00",
     "derivedEffective": "experimental",
     "inputs": [
       "api-cards/index.json + api-cards/*.json evidence",
@@ -76,18 +76,18 @@
   },
   "snapshot": {
     "status": "current",
-    "baselineCommit": "aa5b89e94abc0de905c0ffd2b810f72053dba557",
+    "baselineCommit": "a6d2b13e17d365c7dedcd5b3a239a459b2db23c4",
     "baselineDirty": false,
     "baselineDirtyFiles": [],
-    "baselineApiSnapshotSha256": "a26cb5d02c4f2d981ec1a778526fda03f04929b135ab86f015421d0827540681",
-    "baselineSymbolCount": 1537,
-    "currentRepoHead": "aa5b89e94abc0de905c0ffd2b810f72053dba557",
+    "baselineApiSnapshotSha256": "9d01f1300e45b1b2e7c1e891e56fc79a2841383294fbb8702e02ceec0ceaa10f",
+    "baselineSymbolCount": 1567,
+    "currentRepoHead": "a6d2b13e17d365c7dedcd5b3a239a459b2db23c4",
     "currentTag": "none",
-    "currentTagNote": "A-triple-prime aa5b89e is the content commit (api + cards + generator pin); HEAD may be a later metadata-only commit excluded from trackedContentHash",
-    "currentApiSnapshotSha256": "a26cb5d02c4f2d981ec1a778526fda03f04929b135ab86f015421d0827540681",
-    "currentSymbolCount": 1537,
-    "cardCount": 92,
-    "replayCommand": "node iOS/ai/skill-provider/api-cards/generate_api_cards.js --api iOS/api/WisdomUI.api.json --out /tmp/api-cards-m2  # 92 cards; pinned M2 api sha256=0dd43793; deterministic (re-run 2026-12-13, exit 0)",
+    "currentTagNote": "a6d2b13 is content commit A (docs/source/tests + API snapshot + 96 regenerated cards + generator pin). Release tag 0.2.8 sits on the metadata-only commit B, excluded from trackedContentHash.",
+    "currentApiSnapshotSha256": "9d01f1300e45b1b2e7c1e891e56fc79a2841383294fbb8702e02ceec0ceaa10f",
+    "currentSymbolCount": 1567,
+    "cardCount": 96,
+    "replayCommand": "node iOS/ai/skill-provider/api-cards/generate_api_cards.js --api iOS/api/WisdomUI.api.json --out /tmp/api-cards-0.2.8  # 96 cards; pinned 0.2.8 api sha256=9d01f130; deterministic (replayed 2026-12-20, exit 0)",
     "replayExitCode": 0,
     "toolchain": {
       "xcode": "27.2",
@@ -97,23 +97,34 @@
     }
   },
   "distAudit": {
-    "auditedAt": "2026-11-29T00:25:00+08:00",
+    "auditedAt": "2026-12-20T11:12:00+08:00",
     "readOnly": true,
     "manifestPath": "wisdomdesign/dist/ai-skill/v1.0.0/checksums.json",
-    "sourcesIosCommit": "6c67b27761406d94503b6b21d428105b22369fdb",
-    "apiCardFiles": 83,
-    "actualCards": 83,
-    "embeddedProviderSha256": "9f26ee666c6325aef30476a30257918e866d7eda1c3b19b0df9734a09453ce50",
-    "sourceProviderSha256": "9ac92d77d5b1da3e62cbc3cfa09ef269752d12c6580f592f6c8afd2307a4333a",
-    "status": "core-only-not-embedded",
-    "note": "dist/ai-skill/v1.0.0 is a core-only build (packages/wisdom-page-core.zip); the iOS provider payload is not embedded there yet, so the old wisdom-page-ios manifest audit no longer applies. Pipeline owner rebuilds platform payloads after this re-baseline."
+    "status": "full-local-package-rebuilt-and-installed",
+    "platforms": [
+      "core",
+      "ios",
+      "android",
+      "all"
+    ],
+    "apiCardFiles": 96,
+    "actualCards": 96,
+    "packageFileCounts": {
+      "wisdom-page-core": 103,
+      "wisdom-page-ios": 208,
+      "wisdom-page-android": 131,
+      "wisdom-page-all": 236
+    },
+    "embeddedProviderVersion": "0.2.8 (cards pinned @a6d2b13; API 9d01f130, 1567 symbols)",
+    "sourceProviderSha256": "517f3b36fd104c32558be2192e35b64e6197f4ee5043980e970e0714530d9861",
+    "note": "Rebuilt all four packages from clean trees with node tools/ai-skill/package.js (exit 0) and installed them locally with bash tools/install-skills.sh (exit 0). Built manifest declares providers.ios=0.2.8 and dirty=false; the iOS metadata commit is tag 0.2.8 on content commit A a6d2b13. Embedded provider matches this source. Dist manifests record the packaging-time HEAD; host loading outside local install smoke was not executed."
   },
   "apiCardCoverage": {
-    "cards": 92,
+    "cards": 96,
     "catalogComponentsTotal": 39,
     "catalogComponentsWithCards": 38,
     "catalogComponentsWithoutCards": 1,
-    "foundationEntryPoints": 11,
+    "foundationEntryPoints": 15,
     "withCards": [
       "WDActionSheet",
       "WDAlert",
@@ -157,7 +168,7 @@
     "withoutCards": [
       "WDAssigneePicker"
     ],
-    "note": "92 cards = 85 previous + 7 for #39 WDCalendarMonth (component + 6 value types: WDMonth, WDCalendarDay, WDCalendarMark, WDCalendarMarks, WDCalendarDayState, WDWeekday; WDCalendarTodayButtonLabels is internal so it has no card). Catalog 39: 38 carded, WDAssigneePicker spec-only. Card baseline = M2 api (sha 0dd43793 / 1533 symbol entries), re-pinned from 0.2.0 because the new public types do not exist in the old blob."
+    "note": "96 cards = 92 prior (including the 7 #39 WDCalendarMonth type cards) + 4 new v0.4 span value-type cards (WDCalendarSpans, WDCalendarSpan, WDCalendarSpanState, WDCalendarSpanTone). All cards regenerated from content commit A a6d2b13 at API sha256 9d01f130 / 1567 symbol entries; the three changed value-type cards now expose WDCalendarMark.accentCount, the WDCalendarDayState accessibility outlet and the 15-param WDCalendarMonth API. Catalog 39: 38 carded, WDAssigneePicker remains spec-only."
   },
   "ciIntegration": {
     "status": "exempt-registered",
